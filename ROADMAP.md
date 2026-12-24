@@ -9,6 +9,9 @@ Development plan for LinuxAndroidEnv. Work is incremental: each phase ends with 
 | 1 | **Notes** | Obsidian-like note taking (Markdown, links between notes), synced everywhere |
 | 2 | **Files** | Sync of all files between devices |
 | 3 | **Finance** | Expense tracking and financial management |
+| 4 | **Reminders** | Tasks and reminders that notify on every device |
+| 5 | **Calendar** | Events and agenda synced across devices |
+| 6 | **Alarms** | Alarms synced across devices; based on an existing Ionic app (see below) |
 
 **Cross-cutting requirement:** notifications must reach **both** the PC and the Android phone. This is a core engine service, not a per-app feature, and it is built before the apps.
 
@@ -17,7 +20,9 @@ Development plan for LinuxAndroidEnv. Work is incremental: each phase ends with 
 - **Engine first.** Apps only talk to the engine through one shared sync protocol. No app implements sync on its own.
 - **Offline-first.** Every app works without a connection and syncs when it can. This requires a conflict resolution strategy (decided in Phase 1).
 - **Notifications are self-hosted.** Android delivery must not depend on Google services (Phase 2 evaluates a persistent connection and UnifiedPush).
-- **Suggested app order: Notes → Finance → Files.** Notes validates the sync model with text, Finance with structured data, and Files (large binaries, chunking, resumable transfers) is the hardest, so it comes last. This differs from the order listed by the owner; it can be changed.
+- **Alarms start from an existing app.** The author already has an Ionic alarms app in a separate repository (MyAlarm, hosted in a separate GitHub repository). It will be forked into this repository and adapted to the sync engine and the notification service, instead of being rewritten.
+- **Suggested app order: Notes → Finance → Files → Reminders → Calendar → Alarms.** Alarms could move earlier since a working app already exists.
+- **Suggested order of the first three apps: Notes → Finance → Files.** Notes validates the sync model with text, Finance with structured data, and Files (large binaries, chunking, resumable transfers) is the hardest, so it comes last. This differs from the order listed by the owner; it can be changed.
 
 ---
 
@@ -25,12 +30,12 @@ Development plan for LinuxAndroidEnv. Work is incremental: each phase ends with 
 
 Goal: a repository where anyone can build, test and contribute.
 
-- [ ] Repository layout: `engine/`, `desktop/`, `mobile/`, `docs/`.
-- [ ] CI for every component: format, lint, unit tests, build (Rust, Java, TypeScript).
-- [ ] Branch protection on `main`, PR template, issue templates, `CONTRIBUTING` pointer to `REGLAS.md`.
-- [ ] `CHANGELOG.md` and `docs/adr/` with the first ADRs (tech stack, license).
-- [ ] Docker Compose with the engine and PostgreSQL 18.
-- [ ] Hello-world skeletons: Rust service, JavaFX window, Ionic app, each with one passing test.
+- [x] Repository layout: `engine/`, `desktop/`, `mobile/`, `docs/`.
+- [x] CI for every component: format, lint, unit tests, build (Rust, Java, TypeScript).
+- [ ] Branch protection on `main` (PR and issue templates and `CONTRIBUTING.md` are done; branch protection must be set on GitHub).
+- [x] `CHANGELOG.md` and `docs/adr/` with the first ADRs (tech stack, license).
+- [x] Docker Compose with the engine and PostgreSQL 18 (image build not yet verified).
+- [x] Hello-world skeletons: Rust service, JavaFX window, Ionic app, each with one passing test.
 
 **Done when:** a PR on any component runs CI green and `docker compose up` starts the engine and database.
 
@@ -102,7 +107,44 @@ Goal: keep chosen folders in sync across devices.
 
 **Done when:** a folder syncs both ways between laptop and phone, including large files and interrupted transfers.
 
-## Phase 6 — Hardening and release
+## Phase 6 — Reminders app
+
+Goal: tasks and reminders that reach every device.
+
+- [ ] Model: reminders with due date/time, repeat rules, completion state, lists.
+- [ ] Desktop (JavaFX) and mobile (Ionic-Angular) apps.
+- [ ] Delivery through the Phase 2 notification service, with snooze and complete actions that sync across devices.
+- [ ] Recurring reminders and time zone handling.
+- [ ] Integration with Notes (link a reminder to a note) and Calendar (show reminders in the agenda).
+
+**Done when:** a reminder created on one device fires on both devices and completing it on one clears it on the other.
+
+## Phase 7 — Calendar app
+
+Goal: a synced agenda.
+
+- [ ] Model: calendars, events, all-day events, recurrence, time zones.
+- [ ] Day, week and month views on desktop and mobile.
+- [ ] Event notifications through the notification service.
+- [ ] Import/export of iCalendar (`.ics`).
+- [ ] Optional two-way sync with external calendars (CalDAV), to be decided in an ADR.
+
+**Done when:** an event created on one device appears on the other and notifies on both.
+
+## Phase 8 — Alarms app
+
+Goal: bring the author's existing Ionic alarms app into the suite.
+
+- [ ] Fork the existing alarms repository into this repository (under `mobile/`), keeping its history and license compatibility (GPL-3.0).
+- [ ] Review the fork against `REGLAS.md`: Clean Code, unit tests, English-only code and docs.
+- [ ] Define the alarm data model and sync it through the engine.
+- [ ] Desktop (JavaFX) counterpart.
+- [ ] Reliable alarm firing on Android (exact alarms, battery optimizations) and on desktop.
+- [ ] Alarm state (enabled, snoozed, dismissed) syncs across devices; dismissing on one stops the other.
+
+**Done when:** an alarm created on any device rings on both and dismissing it on one silences the other.
+
+## Phase 9 — Hardening and release
 
 - [ ] Security review (pairing, encryption, authorization).
 - [ ] Performance review of the engine under load.
@@ -115,7 +157,7 @@ Goal: keep chosen folders in sync across devices.
 
 - iOS apps (Ionic-Angular allows reuse).
 - Optional end-to-end encryption of all user data.
-- Additional apps (calendar, contacts, clipboard sharing).
+- Additional apps (contacts, clipboard sharing).
 
 ---
 

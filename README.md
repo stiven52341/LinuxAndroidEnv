@@ -20,6 +20,9 @@ Existing tools such as KDE Connect are very good but limited, and most alternati
 1. **Notes** — Obsidian-like note taking.
 2. **Files** — file synchronization.
 3. **Finance** — expense tracking.
+4. **Reminders** — tasks and reminders.
+5. **Calendar** — events and agenda.
+6. **Alarms** — alarms synced across devices (based on an existing Ionic app).
 
 Notifications from all apps are delivered to both the desktop and the Android phone. See [`ROADMAP.md`](./ROADMAP.md) for the development plan.
 
@@ -52,7 +55,7 @@ Notifications from all apps are delivered to both the desktop and the Android ph
 | Deployment | Docker | Simple self-hosting on your own server |
 | Storage | PostgreSQL 18 | Reliable, well-understood data store |
 
-## Repository layout (planned)
+## Repository layout
 
 ```
 .
@@ -61,12 +64,14 @@ Notifications from all apps are delivered to both the desktop and the Android ph
 ├── mobile/     # Ionic-Angular apps
 ├── docs/       # Architecture, protocol, ADRs
 ├── REGLAS.md   # Project rules (mandatory)
+├── ROADMAP.md  # Development plan
+├── CONTRIBUTING.md
 └── README.md
 ```
 
 ## Status
 
-Early stage: the project is being defined. Nothing is usable yet.
+Early stage: Phase 0 (foundation) is in place; see [`ROADMAP.md`](./ROADMAP.md). Nothing is usable yet.
 
 ## Contributing
 

@@ -1,0 +1,14 @@
+.env
+# Rust
+target/
+# Java / Maven
+desktop/**/target/
+# Node / Ionic
+node_modules/
+mobile/**/www/
+mobile/**/dist/
+.angular/
+# IDEs
+.idea/
+.vscode/
+*.iml
