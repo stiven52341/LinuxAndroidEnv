@@ -15,6 +15,14 @@ Existing tools such as KDE Connect are very good but limited, and most alternati
 - A fast, efficient sync engine written in Rust.
 - Free and open source under GPL-3.0.
 
+## Planned apps
+
+1. **Notes** — Obsidian-like note taking.
+2. **Files** — file synchronization.
+3. **Finance** — expense tracking.
+
+Notifications from all apps are delivered to both the desktop and the Android phone. See [`ROADMAP.md`](./ROADMAP.md) for the development plan.
+
 ## Architecture
 
 ```

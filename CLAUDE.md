@@ -23,7 +23,7 @@ LinuxAndroidEnv is an open-source (GPL-3.0) suite of apps that sync important da
    - Java: project formatter, Checkstyle, SpotBugs
    - TypeScript: Prettier, ESLint
 2. **Unit tests:** every new behavior and every bug fix comes with unit tests in the same change. Tests are fast, deterministic and independent. Run the relevant suite before declaring work done.
-3. **Pull Requests only:** never commit to or push `main` directly. Work on a branch named `<type>/<short-description>` (`feat`, `fix`, `docs`, `refactor`, `test`, `chore`). Use Conventional Commits.
+3. **Pull Requests only:** changes reach `main` through Pull Requests. Do **not** create a new branch for every small change: commit on the current branch and only create a new branch when the user asks for it. Use Conventional Commits.
 4. **Documentation:** document public APIs (rustdoc, Javadoc, TSDoc), modules, architecture decisions (`docs/`, `docs/adr/`), DB migrations and user-visible changes (`CHANGELOG.md`). Behavior changes without doc updates are incomplete.
 
 ## How to work
@@ -34,7 +34,7 @@ LinuxAndroidEnv is an open-source (GPL-3.0) suite of apps that sync important da
 - Add dependencies deliberately, only with GPL-3.0-compatible licenses, and justify them.
 - Keep desktop and mobile behavior consistent for each app.
 - Database changes go through versioned migrations.
-- Do not commit, push, or open a PR unless the user asks. When asked, do it on a branch, never on `main`.
+- Do not commit, push, or open a PR unless the user asks. When asked, commit on the current branch; do not create a branch per task.
 - Commit messages end with the attribution line required by the session instructions.
 - Report results honestly: if tests or lint fail, or something was skipped, say so with the output.
 - Ask before destructive or hard-to-reverse actions (deleting files, force-push, rewriting history).
