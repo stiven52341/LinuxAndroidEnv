@@ -33,7 +33,7 @@ All code must be maintainable and scalable. This applies equally to Rust, Java a
 | Component | Language | Formatter | Linter | Must pass with no warnings |
 |---|---|---|---|---|
 | Sync engine | Rust | `cargo fmt` | `cargo clippy -- -D warnings` | Yes |
-| Desktop apps | Java (JavaFX) | Project formatter config | Checkstyle / SpotBugs | Yes |
+| Desktop apps | Java (JavaFX) | google-java-format (`./mvnw spotless:apply`) | Checkstyle and SpotBugs (`./mvnw verify`) | Yes |
 | Mobile apps | TypeScript (Ionic-Angular) | Prettier | ESLint | Yes |
 
 ---

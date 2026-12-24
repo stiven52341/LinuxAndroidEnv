@@ -47,9 +47,9 @@ Goal: devices can securely connect and exchange data.
 - [ ] Data model and versioned DB migrations.
 - [ ] Authentication and device pairing (QR code / pairing code); encrypted transport (TLS).
 - [ ] Sync protocol design documented in `docs/` (changes feed, per-device cursors, offline queue).
-- [ ] Conflict resolution strategy (ADR) and implementation.
+- [ ] Conflict resolution implementation, as decided in [ADR 0003](./docs/adr/0003-sync-model.md).
 - [ ] Generic sync API usable by any app (per-app data namespaces).
-- [ ] Shared client libraries/specs for Java and TypeScript, kept consistent with the protocol docs.
+- [ ] Protocol specification precise enough for each app to implement its own client (no shared client libraries), with language-neutral conformance test cases.
 - [ ] Unit tests for protocol, conflict handling and storage; basic integration test with PostgreSQL.
 
 **Done when:** two test clients can pair, make offline edits and converge to the same state.
@@ -157,7 +157,7 @@ Goal: bring the author's existing Ionic alarms app into the suite.
 ## Future ideas
 
 - iOS apps (Ionic-Angular allows reuse).
-- Optional end-to-end encryption of all user data.
+- Optional end-to-end encryption of all user data (requires moving merges to the clients, see [ADR 0003](./docs/adr/0003-sync-model.md)).
 - Additional apps (contacts, clipboard sharing).
 
 ---

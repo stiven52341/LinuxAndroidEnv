@@ -21,7 +21,7 @@ LinuxAndroidEnv is an open-source (GPL-3.0) suite of apps that sync important da
 
 1. **Clean Code:** meaningful names, small single-purpose functions, Single Responsibility, no duplication, no magic values, explicit error handling, no dead code, comments explain *why*. Format and lint must pass with no warnings:
    - Rust: `cargo fmt`, `cargo clippy -- -D warnings`
-   - Java: project formatter, Checkstyle, SpotBugs
+   - Java: `./mvnw spotless:apply`, then `./mvnw verify` (format check, Checkstyle, SpotBugs)
    - TypeScript: Prettier, ESLint
 2. **Unit tests:** every new behavior and every bug fix comes with unit tests in the same change. Tests are fast, deterministic and independent. Run the relevant suite before declaring work done.
 3. **Pull Requests only:** changes reach `main` through Pull Requests. Do **not** create a new branch for every small change: commit on the current branch and only create a new branch when the user asks for it. Use Conventional Commits.
