@@ -1,0 +1,44 @@
+# CLAUDE.md
+
+Instructions for Claude Code when working in this repository. Read `REGLAS.md` and `README.md` first; they are the source of truth.
+
+## Project
+
+LinuxAndroidEnv is an open-source (GPL-3.0) suite of apps that sync important data between desktop and mobile through a self-hosted engine.
+
+- Sync engine: **Rust**, run with **Docker**, storing data in **PostgreSQL 18**.
+- Desktop apps: **JavaFX** (Linux, Windows, macOS).
+- Mobile apps: **Ionic-Angular** (Android now, iOS maybe later).
+- Every app has a desktop equivalent and a mobile equivalent.
+
+## Language
+
+- All code, comments, identifiers, log/error messages, commit messages, PR text and documentation are written in **English**.
+- Talk to the user in the language they use (Spanish), but never put Spanish in the repository. The only exception is the file name `REGLAS.md`.
+
+## Mandatory rules (from `REGLAS.md`)
+
+1. **Clean Code:** meaningful names, small single-purpose functions, Single Responsibility, no duplication, no magic values, explicit error handling, no dead code, comments explain *why*. Format and lint must pass with no warnings:
+   - Rust: `cargo fmt`, `cargo clippy -- -D warnings`
+   - Java: project formatter, Checkstyle, SpotBugs
+   - TypeScript: Prettier, ESLint
+2. **Unit tests:** every new behavior and every bug fix comes with unit tests in the same change. Tests are fast, deterministic and independent. Run the relevant suite before declaring work done.
+3. **Pull Requests only:** never commit to or push `main` directly. Work on a branch named `<type>/<short-description>` (`feat`, `fix`, `docs`, `refactor`, `test`, `chore`). Use Conventional Commits.
+4. **Documentation:** document public APIs (rustdoc, Javadoc, TSDoc), modules, architecture decisions (`docs/`, `docs/adr/`), DB migrations and user-visible changes (`CHANGELOG.md`). Behavior changes without doc updates are incomplete.
+
+## How to work
+
+- Keep changes small and focused on one concern. Don't refactor or add features beyond what was asked.
+- Follow existing patterns and structure before introducing new ones.
+- Never commit secrets or personal data, and never log personal data. Data in transit must be encrypted.
+- Add dependencies deliberately, only with GPL-3.0-compatible licenses, and justify them.
+- Keep desktop and mobile behavior consistent for each app.
+- Database changes go through versioned migrations.
+- Do not commit, push, or open a PR unless the user asks. When asked, do it on a branch, never on `main`.
+- Commit messages end with the attribution line required by the session instructions.
+- Report results honestly: if tests or lint fail, or something was skipped, say so with the output.
+- Ask before destructive or hard-to-reverse actions (deleting files, force-push, rewriting history).
+
+## Definition of Done
+
+Clean Code and linters pass, unit tests cover the change and pass, documentation is updated, and the change goes through a reviewed Pull Request with green CI.
