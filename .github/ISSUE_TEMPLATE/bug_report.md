@@ -4,7 +4,7 @@ about: Report something that does not work
 labels: bug
 ---
 
-**Component** (engine / desktop / mobile):
+**Component** (engine / app name + desktop or mobile):
 
 **What happened**
 

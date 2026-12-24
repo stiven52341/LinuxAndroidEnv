@@ -10,6 +10,7 @@ LinuxAndroidEnv is an open-source (GPL-3.0) suite of apps that sync important da
 - Desktop apps: **JavaFX** (Linux, Windows, macOS).
 - Mobile apps: **Ionic-Angular** (Android now, iOS maybe later).
 - Every app has a desktop equivalent and a mobile equivalent.
+- **Every app is a separate project** in `apps/<app>/desktop` and `apps/<app>/mobile`, created from `templates/`. Never share code or build files between apps; more code is accepted on purpose.
 
 ## Language
 
@@ -32,6 +33,7 @@ LinuxAndroidEnv is an open-source (GPL-3.0) suite of apps that sync important da
 - Follow existing patterns and structure before introducing new ones.
 - Never commit secrets or personal data, and never log personal data. Data in transit must be encrypted.
 - Add dependencies deliberately, only with GPL-3.0-compatible licenses, and justify them.
+- Use **pnpm** for all JavaScript/TypeScript work; never use npm or commit `package-lock.json`.
 - Keep desktop and mobile behavior consistent for each app.
 - Database changes go through versioned migrations.
 - Do not commit, push, or open a PR unless the user asks. When asked, commit on the current branch; do not create a branch per task.

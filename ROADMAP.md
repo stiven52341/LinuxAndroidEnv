@@ -18,6 +18,7 @@ Development plan for LinuxAndroidEnv. Work is incremental: each phase ends with 
 ## Guiding decisions
 
 - **Engine first.** Apps only talk to the engine through one shared sync protocol. No app implements sync on its own.
+- **Every app is a separate project.** Each app lives in `apps/<app>/` with its own `desktop/` (JavaFX) and `mobile/` (Ionic-Angular) projects, created from `templates/`. Projects do not share code; this means more code, which is an accepted trade-off.
 - **Offline-first.** Every app works without a connection and syncs when it can. This requires a conflict resolution strategy (decided in Phase 1).
 - **Notifications are self-hosted.** Android delivery must not depend on Google services (Phase 2 evaluates a persistent connection and UnifiedPush).
 - **Alarms start from an existing app.** The author already has an Ionic alarms app in a separate repository (MyAlarm, hosted in a separate GitHub repository). It will be forked into this repository and adapted to the sync engine and the notification service, instead of being rewritten.
@@ -30,7 +31,7 @@ Development plan for LinuxAndroidEnv. Work is incremental: each phase ends with 
 
 Goal: a repository where anyone can build, test and contribute.
 
-- [x] Repository layout: `engine/`, `desktop/`, `mobile/`, `docs/`.
+- [x] Repository layout: `engine/`, `apps/`, `templates/`, `docs/`.
 - [x] CI for every component: format, lint, unit tests, build (Rust, Java, TypeScript).
 - [ ] Branch protection on `main` (PR and issue templates and `CONTRIBUTING.md` are done; branch protection must be set on GitHub).
 - [x] `CHANGELOG.md` and `docs/adr/` with the first ADRs (tech stack, license).
@@ -135,7 +136,7 @@ Goal: a synced agenda.
 
 Goal: bring the author's existing Ionic alarms app into the suite.
 
-- [ ] Fork the existing alarms repository into this repository (under `mobile/`), keeping its history and license compatibility (GPL-3.0).
+- [ ] Fork the existing alarms repository into this repository (as `apps/alarms/mobile`), keeping its history and license compatibility (GPL-3.0).
 - [ ] Review the fork against `REGLAS.md`: Clean Code, unit tests, English-only code and docs.
 - [ ] Define the alarm data model and sync it through the engine.
 - [ ] Desktop (JavaFX) counterpart.

@@ -12,7 +12,7 @@ The project needs apps for desktop (Linux, Windows, macOS) and mobile (Android, 
 - **Sync engine:** Rust, for efficiency; served over HTTP with axum; deployed with Docker.
 - **Storage:** PostgreSQL 18.
 - **Desktop apps:** JavaFX (Maven), for cross-platform support.
-- **Mobile apps:** Ionic-Angular with Capacitor, for cross-platform support.
+- **Mobile apps:** Ionic-Angular with Capacitor, for cross-platform support. The JavaScript package manager is **pnpm** (not npm).
 
 ## Consequences
 

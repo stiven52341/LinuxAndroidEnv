@@ -60,8 +60,8 @@ Notifications from all apps are delivered to both the desktop and the Android ph
 ```
 .
 ├── engine/     # Rust sync engine
-├── desktop/    # JavaFX apps
-├── mobile/     # Ionic-Angular apps
+├── apps/       # One folder per app, each with separate desktop/ (JavaFX) and mobile/ (Ionic-Angular) projects
+├── templates/  # Starter projects (desktop, mobile) to copy when creating a new app
 ├── docs/       # Architecture, protocol, ADRs
 ├── REGLAS.md   # Project rules (mandatory)
 ├── ROADMAP.md  # Development plan

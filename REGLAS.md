@@ -93,6 +93,7 @@ Code that touches PostgreSQL may additionally have integration tests, but these 
 ## 5. Project-wide conventions
 
 - **License:** GPL-3.0. Every contribution is released under it. Do not add code or dependencies that are incompatible with GPL-3.0.
+- **Separate projects:** every app is its own project (`apps/<app>/desktop` and `apps/<app>/mobile`) with its own build, tests and documentation. Apps do not share code; they only share the sync protocol.
 - **Parity:** every app has a desktop equivalent and a mobile equivalent. A feature is not complete until its protocol and behavior are consistent on both sides.
 - **Security and privacy:** user data is sensitive. No secrets in the repository, no plaintext credentials, no logging of personal data. Data in transit is encrypted.
 - **Dependencies:** add them deliberately. Prefer well-maintained libraries with compatible licenses, and justify new ones in the PR.
