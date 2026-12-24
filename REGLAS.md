@@ -64,7 +64,7 @@ Code that touches PostgreSQL may additionally have integration tests, but these 
 ## 3. Changes only through Pull Requests
 
 1. **No direct pushes** to `main`. The branch is protected.
-2. Work happens on a short-lived branch named `<type>/<short-description>`, where type is one of `feat`, `fix`, `docs`, `refactor`, `test`, `chore` (e.g. `feat/contacts-sync`).
+2. A new branch is **not** required for every small change. Work is committed on the current branch, and a branch may group several related changes into a single Pull Request. When a dedicated branch is created, it is named `<type>/<short-description>`, where type is one of `feat`, `fix`, `docs`, `refactor`, `test`, `chore` (e.g. `feat/contacts-sync`).
 3. Every PR:
    - has a clear title and a description explaining **what** changed and **why**;
    - is small and focused on one concern;
