@@ -53,3 +53,20 @@
 ion-content:has(ion-fab) ion-list {
   margin-bottom: 80px;
 }
+
+/* Labels must fit in narrow phones and with large system fonts. */
+ion-tab-button {
+  --padding-start: 2px;
+  --padding-end: 2px;
+  flex: 1 1 0;
+  letter-spacing: 0;
+  min-width: 0;
+}
+
+ion-segment-button {
+  --padding-start: 4px;
+  --padding-end: 4px;
+  letter-spacing: 0;
+  min-width: 0;
+  text-transform: none;
+}

@@ -88,7 +88,8 @@ Goal: track expenses and understand spending.
 
 - [x] Model: accounts, categories, transactions, budgets; exact handling of money (no floating point).
 - [x] Mobile app: quick entry of expenses, income and transfers.
-- [ ] Android project and test on a real device.
+- [x] Android project.
+- [x] Tested on a real Android device (Android 14).
 - [ ] Desktop app.
 - [x] Monthly summary with expenses by category (mobile).
 - [x] Monthly budgets with an alert inside the app (mobile).

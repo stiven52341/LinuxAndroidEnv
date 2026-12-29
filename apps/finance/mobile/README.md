@@ -14,7 +14,16 @@ Requires Node.js 22.13+ (the tests use its built-in SQLite) and pnpm.
 | `pnpm run lint`, `pnpm run format:check` | Lint and format check                  |
 | `pnpm run build`                         | Production build for a device          |
 
-The Android project has not been created yet.
+## Android
+
+Requires JDK 25 and the Android SDK (platform 37), found through `ANDROID_HOME`. Android 8 (API 26) is the oldest supported version.
+
+```bash
+pnpm run android:build    # builds the web app, copies it and creates the APK
+adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+The APK is a debug build signed with the local debug key. Uninstalling the app deletes its data, and Android backup is disabled so that financial data does not leave the phone.
 
 ## Structure
 

@@ -11,7 +11,7 @@ All notable changes to this project are documented here, following [Keep a Chang
 - JavaFX desktop project template (Maven, JUnit 5, google-java-format, Checkstyle, SpotBugs).
 - Ionic-Angular mobile project template (pnpm, ESLint, Prettier, Vitest).
 - Local SQLite database in the desktop and mobile templates.
-- Finance mobile app: accounts in any currency, expenses, income, transfers, recurring transactions, monthly budgets and monthly summary. It works on the device only; it does not sync yet.
+- Finance mobile app: accounts in any currency, expenses, income, transfers, recurring transactions, monthly budgets and monthly summary. It works on the device only; it does not sync yet. Includes the Android project.
 - Docker Compose setup with the engine and a volume for its database.
 - Continuous integration for every component.
 - Project documentation: rules, roadmap, contributing guide, ADRs.

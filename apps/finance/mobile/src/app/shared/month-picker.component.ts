@@ -22,6 +22,9 @@ import { addMonths, formatMonth } from './dates';
       </ion-buttons>
     </ion-toolbar>
   `,
+  // Ionic adds the space of the status bar to the first toolbar of each parent, but here the
+  // toolbar of the page above already has it.
+  styles: ':host ion-toolbar { padding-top: 0; }',
 })
 export class MonthPickerComponent {
   /** Month shown, as `YYYY-MM`. */

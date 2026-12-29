@@ -9,7 +9,7 @@ import { IonicModule } from '@ionic/angular/lazy';
 })
 export class TabsPage {
   protected readonly tabs = [
-    { path: 'transactions', label: 'Transactions', icon: 'swap-vertical' },
+    { path: 'transactions', label: 'Activity', icon: 'swap-vertical' },
     { path: 'summary', label: 'Summary', icon: 'bar-chart' },
     { path: 'budgets', label: 'Budgets', icon: 'speedometer' },
     { path: 'accounts', label: 'Accounts', icon: 'wallet' },

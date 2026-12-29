@@ -76,7 +76,11 @@ jobs:
       - run: pnpm run format:check
       - run: pnpm run lint
       - run: pnpm test --no-watch
-      - run: pnpm run build
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+      - run: pnpm run android:build
 
   docker:
     runs-on: ubuntu-latest
