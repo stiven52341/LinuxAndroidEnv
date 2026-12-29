@@ -1,4 +1,5 @@
 import {
+  addDays,
   addMonths,
   formatDate,
   formatDateRange,
@@ -64,5 +65,11 @@ describe('monthsBetween', () => {
 describe('formatDateRange', () => {
   it('shows both days', () => {
     expect(formatDateRange('2026-01-01', '2026-01-15')).toMatch(/1.*15/);
+  });
+});
+
+describe('addDays', () => {
+  it('crosses months and years', () => {
+    expect(addDays('2025-12-31', 1)).toBe('2026-01-01');
   });
 });

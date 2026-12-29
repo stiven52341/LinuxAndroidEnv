@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
+import { Component, OnInit, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { IonicModule, NavController } from '@ionic/angular/lazy';
 
@@ -6,11 +6,12 @@ import { AccountRepository } from '../accounts/account.repository';
 import { Category } from '../categories/category';
 import { CategoryRepository } from '../categories/category.repository';
 import { ConfirmService } from '../shared/confirm.service';
-import { monthOf, today } from '../shared/dates';
+import { today } from '../shared/dates';
+import { DaysPickerComponent } from '../shared/days-picker.component';
 import { InvalidInputError, requireText, toFormError } from '../shared/form-error';
 import { parseAmount, toAmountText } from '../shared/money';
 import { Budget } from './budget';
-import { BudgetInterval, halfMonthOf, intervalPresets, toSchedule } from './budget-interval';
+import { halfMonthOf, toSchedule } from '../shared/schedule';
 import { BudgetRepository } from './budget.repository';
 
 const LIST_URL = '/tabs/budgets';
@@ -18,9 +19,8 @@ const LIST_URL = '/tabs/budgets';
 /** Form to create, edit or delete a budget. */
 @Component({
   selector: 'app-budget-form',
-  imports: [FormsModule, IonicModule],
+  imports: [DaysPickerComponent, FormsModule, IonicModule],
   templateUrl: 'budget-form.page.html',
-  styleUrl: 'budget-form.page.scss',
 })
 export class BudgetFormPage implements OnInit {
   private readonly repository = inject(BudgetRepository);
@@ -31,6 +31,13 @@ export class BudgetFormPage implements OnInit {
 
   /** Id of the budget to edit, from the route. Not present when creating one. */
   readonly id = input<string>();
+  /** Values for a new budget, from the pay period that opens the form. */
+  readonly from = input<string>();
+  readonly to = input<string>();
+  readonly currencyCode = input<string>();
+  readonly repeats = input<string>();
+  /** Page to open at the end. */
+  readonly returnTo = input<string>();
 
   protected readonly categories = signal<Category[]>([]);
   protected readonly currencies = signal<string[]>([]);
@@ -40,10 +47,6 @@ export class BudgetFormPage implements OnInit {
   protected readonly startDate = signal(halfMonthOf(today()).start);
   protected readonly endDate = signal(halfMonthOf(today()).end);
   protected readonly repeatsMonthly = signal(true);
-  /** Shortcuts for the month of the chosen first day. */
-  protected readonly presets = computed(() =>
-    intervalPresets(monthOf(this.startDate() || today())),
-  );
   protected readonly loaded = signal(false);
   protected readonly error = signal('');
 
@@ -51,7 +54,9 @@ export class BudgetFormPage implements OnInit {
     const id = this.id();
     const budget = id ? await this.repository.find(id) : undefined;
     const accountCurrencies = (await this.accounts.list()).map(({ currency }) => currency);
-    this.currencies.set([...new Set(accountCurrencies.concat(budget?.currency ?? []))]);
+    this.currencies.set([
+      ...new Set(accountCurrencies.concat(budget?.currency ?? this.currencyCode() ?? [])),
+    ]);
     this.categories.set(
       (await this.categoryRepository.list()).filter(({ type }) => type === 'expense'),
     );
@@ -62,26 +67,17 @@ export class BudgetFormPage implements OnInit {
       this.startDate.set(budget.startDate);
       this.endDate.set(budget.endDate);
       this.repeatsMonthly.set(budget.repeatsMonthly);
-    } else if (this.currencies().length === 1) {
-      this.currency.set(this.currencies()[0]);
+    } else {
+      this.fillNew();
     }
     this.loaded.set(true);
-  }
-
-  protected isChosen({ start, end }: BudgetInterval): boolean {
-    return start === this.startDate() && end === this.endDate();
-  }
-
-  protected choose({ start, end }: BudgetInterval): void {
-    this.startDate.set(start);
-    this.endDate.set(end);
   }
 
   protected async save(): Promise<void> {
     this.error.set('');
     try {
       await this.repository.save(this.toBudget());
-      await this.navigation.navigateBack(LIST_URL);
+      await this.navigation.navigateBack(this.returnTo() ?? LIST_URL);
     } catch (error) {
       this.error.set(toFormError(error));
     }
@@ -90,7 +86,19 @@ export class BudgetFormPage implements OnInit {
   protected async delete(id: string): Promise<void> {
     if (await this.confirm.confirmDeletion('Delete this budget?', 'Your expenses are kept.')) {
       await this.repository.delete(id);
-      await this.navigation.navigateBack(LIST_URL);
+      await this.navigation.navigateBack(this.returnTo() ?? LIST_URL);
+    }
+  }
+
+  private fillNew(): void {
+    const onlyCurrency = this.currencies().length === 1 ? this.currencies()[0] : '';
+    this.currency.set(this.currencyCode() ?? onlyCurrency);
+    const from = this.from();
+    const to = this.to();
+    if (from && to) {
+      this.startDate.set(from);
+      this.endDate.set(to);
+      this.repeatsMonthly.set(this.repeats() === 'true');
     }
   }
 

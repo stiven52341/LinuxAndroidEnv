@@ -24,6 +24,7 @@ What is done and what is left in the Finance app. The plan of the whole project 
 ### Budgets and summary
 
 - [x] Budget per category and currency for any days (half month, month or custom), once or every month, with an alert inside the app when it is exceeded.
+- [x] Pay periods: money for some days, planned expenses and what is left.
 - [x] Monthly summary: spent, income, balance and expenses by category.
 
 ### Foundation

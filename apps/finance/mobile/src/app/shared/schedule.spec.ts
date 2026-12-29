@@ -1,6 +1,13 @@
-import { BudgetSchedule, halfMonthOf, intervalsIn, toSchedule } from './budget-interval';
+import {
+  Schedule,
+  contains,
+  halfMonthOf,
+  intervalsIn,
+  intervalsWithin,
+  toSchedule,
+} from './schedule';
 
-function monthly(startDate: string, endDate: string): BudgetSchedule {
+function monthly(startDate: string, endDate: string): Schedule {
   return { startDate, endDate, repeatsMonthly: true };
 }
 
@@ -61,5 +68,30 @@ describe('toSchedule', () => {
     ['repetitions that overlap', '2026-01-01', '2026-02-01', true, 'more than a month'],
   ])('rejects %s', (_, start, end, repeats, message) => {
     expect(() => toSchedule(start, end, repeats)).toThrow(message);
+  });
+});
+
+describe('intervalsWithin', () => {
+  it('finds every repetition in a long range', () => {
+    const intervals = intervalsWithin(monthly('2026-01-01', '2026-01-15'), {
+      start: '2026-01-10',
+      end: '2026-04-01',
+    });
+
+    expect(intervals.map(({ start }) => start)).toEqual([
+      '2026-01-01',
+      '2026-02-01',
+      '2026-03-01',
+      '2026-04-01',
+    ]);
+  });
+});
+
+describe('contains', () => {
+  it('accepts the same days and rejects any day outside', () => {
+    const days = { start: '2025-12-30', end: '2026-01-15' };
+
+    expect(contains(days, days)).toBe(true);
+    expect(contains(days, { start: '2026-01-01', end: '2026-01-16' })).toBe(false);
   });
 });

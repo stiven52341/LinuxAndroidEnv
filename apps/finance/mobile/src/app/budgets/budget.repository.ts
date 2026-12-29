@@ -1,10 +1,9 @@
 import { Injectable, inject } from '@angular/core';
 
 import { Database } from '../database/database';
-import { Budget, BudgetStatus } from './budget';
-import { BudgetInterval, intervalsIn } from './budget-interval';
+import { Budget, BudgetStatus, NamedBudget } from './budget';
+import { Interval, intervalsIn } from '../shared/schedule';
 
-type NamedBudget = Budget & { categoryName: string };
 /** SQLite has no booleans: it stores 0 or 1. */
 type BudgetRow = Omit<NamedBudget, 'repeatsMonthly'> & { repeatsMonthly: number };
 
@@ -62,7 +61,8 @@ export class BudgetRepository {
     return this.database.run('DELETE FROM budgets WHERE id = ?', [id]);
   }
 
-  private async list(): Promise<NamedBudget[]> {
+  /** All the budgets by category. */
+  async list(): Promise<NamedBudget[]> {
     const rows = await this.database.query<BudgetRow>(
       `SELECT b.id, b.category_id AS categoryId, b.currency, b.amount_limit AS "limit",
          b.start_date AS startDate, b.end_date AS endDate, b.repeats_monthly AS repeatsMonthly,
@@ -73,7 +73,7 @@ export class BudgetRepository {
     return rows.map((row) => ({ ...row, repeatsMonthly: row.repeatsMonthly === 1 }));
   }
 
-  private async spentIn(budget: Budget, { start, end }: BudgetInterval): Promise<number> {
+  private async spentIn(budget: Budget, { start, end }: Interval): Promise<number> {
     const [{ spent }] = await this.database.query<{ spent: number }>(
       `SELECT COALESCE(SUM(t.amount), 0) AS spent
        FROM transactions t JOIN accounts a ON a.id = t.account_id

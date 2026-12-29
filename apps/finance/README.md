@@ -16,6 +16,7 @@ See the [roadmap](./ROADMAP.md) for what is done and what is left.
 - **Categories** for expenses and income.
 - **Recurring transactions**, every week, month or year.
 - **Budgets**: a limit per category and currency for any days, such as each half of the month, that can repeat every month, with an alert when a new expense exceeds it.
+- **Pay periods**: the money available for some days, such as each half-month pay, and what is left after the expenses planned with budgets.
 - **Monthly summary**: income, expenses, and expenses by category.
 
 ## Data model
@@ -28,6 +29,7 @@ Both projects must follow this model so that they can sync later.
 | `categories` | Name and type (`expense` or `income`) |
 | `transactions` | Type, account, amount, date and note, plus a category or a destination |
 | `budgets` | Category, currency, limit, first and last day, and whether it repeats every month |
+| `pay_periods` | Currency, amount, first and last day, and whether it repeats every month |
 | `recurring_transactions` | Transaction to repeat, frequency, first date and occurrences already created |
 | `schema_migrations` | Versions of the schema already applied |
 
@@ -42,4 +44,5 @@ Rules:
 - **Balances** are calculated from the transactions, never stored.
 - **Occurrences** of a recurring transaction are created when the app starts or returns to the foreground, including the missed ones. Their ids are derived from the rule and the occurrence number, so two devices do not duplicate them. A monthly rule that starts on the 31st uses the last day of shorter months.
 - **A repeated budget** covers the same days of each month. Ending on the last day of a month means until the end of every month.
+- **What is left in a pay period** is its money minus the budgets in the same currency with all their days inside it. Budgets that only share some days are shown but not counted.
 - Accounts and categories in use cannot be deleted, and the currency of an account in use cannot change.

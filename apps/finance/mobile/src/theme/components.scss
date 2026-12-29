@@ -176,6 +176,10 @@ ion-tab-button {
     line-height: 1.25;
     overflow-wrap: anywhere;
   }
+
+  .negative {
+    color: var(--ion-color-danger);
+  }
 }
 
 .form-error {
@@ -207,4 +211,31 @@ ion-content:has(ion-fab) {
   justify-content: center;
   margin-inline-end: 16px;
   width: 40px;
+}
+
+// Secondary figures of a page, side by side.
+.totals {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  margin: 0 16px 24px;
+
+  div {
+    background: var(--app-surface);
+    border-radius: var(--app-group-radius);
+    padding: 16px;
+  }
+
+  dt {
+    color: var(--app-muted);
+    font-size: 0.875rem;
+  }
+
+  dd {
+    font-size: 1.125rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    margin: 4px 0 0;
+    overflow-wrap: anywhere;
+  }
 }

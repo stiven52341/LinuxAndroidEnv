@@ -1,0 +1,96 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/budgets"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Pay period</ion-title>
+    <ion-buttons slot="end">
+      <ion-button [routerLink]="['/pay-periods', id(), 'edit']">Edit</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+<ion-content>
+  @if (plan(); as plan) {
+    <div class="figure">
+      <p>Left after planned expenses</p>
+      <strong [class.negative]="plan.left < 0">
+        {{ plan.left | money: plan.period.currency }}
+      </strong>
+      <p>{{ daysOf(plan.interval) }}</p>
+    </div>
+    <dl class="totals">
+      <div>
+        <dt>Money</dt>
+        <dd>{{ plan.period.amount | money: plan.period.currency }}</dd>
+      </div>
+      <div>
+        <dt>Planned</dt>
+        <dd>{{ plan.planned | money: plan.period.currency }}</dd>
+      </div>
+    </dl>
+    <h2 class="group-title">Planned expenses</h2>
+    @if (plan.expenses.length === 0) {
+      <p class="form-note">Add what you expect to spend in these days.</p>
+    } @else {
+      <ion-list class="group">
+        @for (expense of plan.expenses; track expense.budget.id + expense.interval.start) {
+          <ion-item
+            [routerLink]="['/budgets', expense.budget.id]"
+            [queryParams]="{ returnTo: returnTo() }"
+            [detail]="false"
+          >
+            <ion-label>
+              <h2>{{ expense.budget.categoryName }}</h2>
+              <p>{{ daysOf(expense.interval) }}</p>
+            </ion-label>
+            <span slot="end" class="amount">
+              {{ expense.budget.limit | money: expense.budget.currency }}
+            </span>
+          </ion-item>
+        }
+      </ion-list>
+    }
+    @if (plan.partialExpenses.length > 0) {
+      <h2 class="group-title">Not counted</h2>
+      <p class="form-note">These budgets also cover days outside this period.</p>
+      <ion-list class="group">
+        @for (expense of plan.partialExpenses; track expense.budget.id + expense.interval.start) {
+          <ion-item
+            [routerLink]="['/budgets', expense.budget.id]"
+            [queryParams]="{ returnTo: returnTo() }"
+            [detail]="false"
+          >
+            <ion-label>
+              <h2>{{ expense.budget.categoryName }}</h2>
+              <p>{{ daysOf(expense.interval) }}</p>
+            </ion-label>
+            <span slot="end" class="amount">
+              {{ expense.budget.limit | money: expense.budget.currency }}
+            </span>
+          </ion-item>
+        }
+      </ion-list>
+    }
+  } @else if (loaded()) {
+    <p class="empty">This pay period no longer exists.</p>
+  }
+</ion-content>
+@if (plan(); as plan) {
+  <ion-footer>
+    <ion-toolbar>
+      <ion-button
+        expand="block"
+        routerLink="/budgets/new"
+        [queryParams]="{
+          from: plan.interval.start,
+          to: plan.interval.end,
+          currencyCode: plan.period.currency,
+          repeats: plan.period.repeatsMonthly,
+          returnTo: returnTo(),
+        }"
+      >
+        Add planned expense
+      </ion-button>
+    </ion-toolbar>
+  </ion-footer>
+}

@@ -90,6 +90,16 @@ export const MIGRATIONS: readonly string[] = [
   DROP TABLE budgets;
   ALTER TABLE new_budgets RENAME TO budgets;
   `,
+  `
+  CREATE TABLE pay_periods (
+    id TEXT PRIMARY KEY NOT NULL,
+    currency TEXT NOT NULL,
+    amount INTEGER NOT NULL CHECK (amount > 0),
+    start_date TEXT NOT NULL,
+    end_date TEXT NOT NULL CHECK (end_date >= start_date),
+    repeats_monthly INTEGER NOT NULL CHECK (repeats_monthly IN (0, 1))
+  );
+  `,
 ];
 
 /** Applies the migrations the database does not have yet. */

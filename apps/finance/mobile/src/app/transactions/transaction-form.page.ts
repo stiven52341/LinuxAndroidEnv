@@ -5,7 +5,7 @@ import { IonicModule, NavController, ToastController } from '@ionic/angular/lazy
 import { Account } from '../accounts/account';
 import { AccountRepository } from '../accounts/account.repository';
 import { isExceeded } from '../budgets/budget';
-import { isWithin } from '../budgets/budget-interval';
+import { isWithin } from '../shared/schedule';
 import { BudgetRepository } from '../budgets/budget.repository';
 import { Category } from '../categories/category';
 import { CategoryRepository } from '../categories/category.repository';

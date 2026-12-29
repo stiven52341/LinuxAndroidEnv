@@ -6,11 +6,13 @@ import { formatDateRange, monthOf, today } from '../shared/dates';
 import { proportion, subtractAmounts } from '../shared/money';
 import { MoneyPipe } from '../shared/money.pipe';
 import { MonthPickerComponent } from '../shared/month-picker.component';
+import { PeriodPlan } from '../pay-periods/pay-period';
+import { PayPeriodRepository } from '../pay-periods/pay-period.repository';
 import { BudgetStatus, groupByInterval, isExceeded } from './budget';
-import { BudgetInterval, isWithin } from './budget-interval';
+import { Interval, isWithin } from '../shared/schedule';
 import { BudgetRepository } from './budget.repository';
 
-/** Budgets of a month, grouped by their days and compared with the expenses. */
+/** Pay periods of a month and its budgets, grouped by their days and compared with the expenses. */
 @Component({
   selector: 'app-budgets',
   imports: [IonicModule, MoneyPipe, MonthPickerComponent, RouterLink],
@@ -19,9 +21,11 @@ import { BudgetRepository } from './budget.repository';
 })
 export class BudgetsPage implements ViewWillEnter {
   private readonly repository = inject(BudgetRepository);
+  private readonly payPeriods = inject(PayPeriodRepository);
 
   protected readonly month = signal(monthOf(today()));
   protected readonly budgets = signal<BudgetStatus[]>([]);
+  protected readonly plans = signal<PeriodPlan[]>([]);
   protected readonly groups = computed(() => groupByInterval(this.budgets()));
   protected readonly loaded = signal(false);
   protected readonly isExceeded = isExceeded;
@@ -32,13 +36,14 @@ export class BudgetsPage implements ViewWillEnter {
     return this.show(this.month());
   }
 
-  protected intervalLabel(interval: BudgetInterval): string {
+  protected intervalLabel(interval: Interval): string {
     const days = formatDateRange(interval.start, interval.end);
     return isWithin(today(), interval) ? `${days} · Current` : days;
   }
 
   protected async show(month: string): Promise<void> {
     this.month.set(month);
+    this.plans.set(await this.payPeriods.listPlans(month));
     this.budgets.set(await this.repository.listStatus(month));
     this.loaded.set(true);
   }

@@ -7,6 +7,8 @@ const accountForm = () => import('./accounts/account-form.page').then((m) => m.A
 const categoryForm = () =>
   import('./categories/category-form.page').then((m) => m.CategoryFormPage);
 const budgetForm = () => import('./budgets/budget-form.page').then((m) => m.BudgetFormPage);
+const payPeriodForm = () =>
+  import('./pay-periods/pay-period-form.page').then((m) => m.PayPeriodFormPage);
 
 const routes: Routes = [
   { path: '', redirectTo: 'tabs/transactions', pathMatch: 'full' },
@@ -40,6 +42,12 @@ const routes: Routes = [
   { path: 'accounts/:id', loadComponent: accountForm },
   { path: 'budgets/new', loadComponent: budgetForm },
   { path: 'budgets/:id', loadComponent: budgetForm },
+  { path: 'pay-periods/new', loadComponent: payPeriodForm },
+  { path: 'pay-periods/:id/edit', loadComponent: payPeriodForm },
+  {
+    path: 'pay-periods/:id/:start',
+    loadComponent: () => import('./pay-periods/pay-period.page').then((m) => m.PayPeriodPage),
+  },
   {
     path: 'categories',
     loadComponent: () => import('./categories/categories.page').then((m) => m.CategoriesPage),

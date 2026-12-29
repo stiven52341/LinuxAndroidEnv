@@ -5,6 +5,42 @@
   <app-month-picker [month]="month()" (monthChange)="show($event)"></app-month-picker>
 </ion-header>
 <ion-content>
+  <h2 class="group-title">Pay periods</h2>
+  <ion-list class="group">
+    @for (plan of plans(); track plan.period.id + plan.interval.start) {
+      <ion-item
+        [routerLink]="['/pay-periods', plan.period.id, plan.interval.start]"
+        [detail]="false"
+      >
+        <ion-label class="budget">
+          <div class="heading">
+            <h2>{{ intervalLabel(plan.interval) }}</h2>
+            @if (plan.left < 0) {
+              <ion-text class="amount" color="danger">
+                <ion-icon name="warning" aria-hidden="true"></ion-icon>
+                {{ subtract(0, plan.left) | money: plan.period.currency }} short
+              </ion-text>
+            } @else {
+              <span class="amount">{{ plan.left | money: plan.period.currency }} left</span>
+            }
+          </div>
+          <ion-progress-bar
+            [value]="proportion(plan.planned, plan.period.amount)"
+            [class.exceeded]="plan.left < 0"
+            aria-label="Money already planned"
+          ></ion-progress-bar>
+          <p>
+            {{ plan.planned | money: plan.period.currency }} planned of
+            {{ plan.period.amount | money: plan.period.currency }}
+          </p>
+        </ion-label>
+      </ion-item>
+    }
+    <ion-item routerLink="/pay-periods/new" [detail]="false">
+      <ion-icon slot="start" name="add" color="primary" aria-hidden="true"></ion-icon>
+      <ion-label color="primary">Add money for some days</ion-label>
+    </ion-item>
+  </ion-list>
   @if (loaded() && groups().length === 0) {
     <p class="empty">
       Set how much you want to spend in a category, by half month, month or any dates.

@@ -24,6 +24,12 @@ export function firstDay(month: string): string {
   return `${month}-01`;
 }
 
+/** Day that is `count` days after another one. */
+export function addDays(date: string, count: number): string {
+  const [year, monthNumber, day] = date.split('-').map(Number);
+  return formatUtc(new Date(Date.UTC(year, monthNumber - 1, day + count)));
+}
+
 /** Last day of a month. */
 export function lastDay(month: string): string {
   const [year, monthNumber] = month.split('-').map(Number);
@@ -77,10 +83,10 @@ export function formatDateRange(start: string, end: string): string {
  * returns to the 31st.
  */
 export function occurrenceDate(start: string, frequency: Frequency, index: number): string {
-  const [year, monthNumber, day] = start.split('-').map(Number);
   if (frequency === 'weekly') {
-    return formatUtc(new Date(Date.UTC(year, monthNumber - 1, day + index * DAYS_PER_WEEK)));
+    return addDays(start, index * DAYS_PER_WEEK);
   }
+  const [year, monthNumber, day] = start.split('-').map(Number);
   const months = frequency === 'monthly' ? index : index * MONTHS_PER_YEAR;
   const lastDay = new Date(Date.UTC(year, monthNumber + months, 0));
   lastDay.setUTCDate(Math.min(day, lastDay.getUTCDate()));

@@ -1,21 +1,14 @@
-import {
-  addMonths,
-  firstDay,
-  lastDay,
-  monthOf,
-  monthsBetween,
-  occurrenceDate,
-} from '../shared/dates';
-import { InvalidInputError, requireText } from '../shared/form-error';
+import { addMonths, firstDay, lastDay, monthOf, monthsBetween, occurrenceDate } from './dates';
+import { InvalidInputError, requireText } from './form-error';
 
-/** Days a budget covers, both included. */
-export interface BudgetInterval {
+/** Range of days, both included. */
+export interface Interval {
   start: string;
   end: string;
 }
 
-/** When a budget applies. */
-export interface BudgetSchedule {
+/** Days that something covers, once or every month. */
+export interface Schedule {
   startDate: string;
   endDate: string;
   /** Whether the same days of the following months are covered too. */
@@ -25,7 +18,7 @@ export interface BudgetSchedule {
 /** Usual intervals of a month, offered as shortcuts. */
 export interface IntervalPreset {
   label: string;
-  interval: BudgetInterval;
+  interval: Interval;
 }
 
 const HALF_MONTH_DAY = 15;
@@ -42,26 +35,40 @@ export function intervalPresets(month: string): IntervalPreset[] {
 }
 
 /** Half of the month that contains a day. */
-export function halfMonthOf(date: string): BudgetInterval {
+export function halfMonthOf(date: string): Interval {
   const [firstHalf, secondHalf] = intervalPresets(monthOf(date));
   return isWithin(date, firstHalf.interval) ? firstHalf.interval : secondHalf.interval;
 }
 
 /** Tells whether an interval contains a day. */
-export function isWithin(date: string, { start, end }: BudgetInterval): boolean {
+export function isWithin(date: string, { start, end }: Interval): boolean {
   return start <= date && date <= end;
 }
 
-/** Intervals of a budget that have any day in a month, in order. */
-export function intervalsIn(schedule: BudgetSchedule, month: string): BudgetInterval[] {
-  const offset = monthsBetween(monthOf(schedule.startDate), month);
+/** Tells whether all the days of an interval are inside another one. */
+export function contains(outer: Interval, inner: Interval): boolean {
+  return outer.start <= inner.start && inner.end <= outer.end;
+}
+
+/** Intervals of a schedule that share any day with some days, in order. */
+export function intervalsWithin(schedule: Schedule, days: Interval): Interval[] {
+  const startMonth = monthOf(schedule.startDate);
   // An interval can start in a month and end in the next one, so the previous one counts too.
-  const repetitions = schedule.repeatsMonthly
-    ? [offset - 1, offset].filter((repetition) => repetition >= 0)
-    : [0];
-  return repetitions
-    .map((repetition) => repeatInterval(schedule, repetition))
-    .filter(({ start, end }) => start <= lastDay(month) && end >= firstDay(month));
+  const first = Math.max(0, monthsBetween(startMonth, monthOf(days.start)) - 1);
+  const last = schedule.repeatsMonthly ? monthsBetween(startMonth, monthOf(days.end)) : 0;
+  const intervals: Interval[] = [];
+  for (let months = schedule.repeatsMonthly ? first : 0; months <= last; months++) {
+    const interval = repeatInterval(schedule, months);
+    if (interval.start <= days.end && interval.end >= days.start) {
+      intervals.push(interval);
+    }
+  }
+  return intervals;
+}
+
+/** Intervals of a schedule that have any day in a month, in order. */
+export function intervalsIn(schedule: Schedule, month: string): Interval[] {
+  return intervalsWithin(schedule, { start: firstDay(month), end: lastDay(month) });
 }
 
 /**
@@ -69,19 +76,19 @@ export function intervalsIn(schedule: BudgetSchedule, month: string): BudgetInte
  *
  * @throws InvalidInputError if a date is missing or the interval is not possible
  */
-export function toSchedule(start: string, end: string, repeatsMonthly: boolean): BudgetSchedule {
+export function toSchedule(start: string, end: string, repeatsMonthly: boolean): Schedule {
   const startDate = requireText(start, 'Choose the first day');
   const endDate = requireText(end, 'Choose the last day');
   if (endDate < startDate) {
     throw new InvalidInputError('The last day cannot be before the first day');
   }
   if (repeatsMonthly && endDate >= occurrenceDate(startDate, 'monthly', 1)) {
-    throw new InvalidInputError('A budget that repeats every month cannot last more than a month');
+    throw new InvalidInputError('Days that repeat every month cannot last more than a month');
   }
   return { startDate, endDate, repeatsMonthly };
 }
 
-function repeatInterval({ startDate, endDate }: BudgetSchedule, months: number): BudgetInterval {
+function repeatInterval({ startDate, endDate }: Schedule, months: number): Interval {
   const endMonth = monthOf(endDate);
   // Ending on the last day of a month means "until the end", also in longer months.
   const end =

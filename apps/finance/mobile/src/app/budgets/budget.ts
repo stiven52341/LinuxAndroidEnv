@@ -1,7 +1,7 @@
-import { BudgetInterval, BudgetSchedule } from './budget-interval';
+import { Interval, Schedule } from '../shared/schedule';
 
 /** Limit of what to spend in a category and currency during some days. */
-export interface Budget extends BudgetSchedule {
+export interface Budget extends Schedule {
   id: string;
   categoryId: string;
   currency: string;
@@ -9,16 +9,20 @@ export interface Budget extends BudgetSchedule {
   limit: number;
 }
 
-/** One interval of a budget with what has been spent in it. */
-export interface BudgetStatus extends Budget {
+/** Budget with the name of its category. */
+export interface NamedBudget extends Budget {
   categoryName: string;
-  interval: BudgetInterval;
+}
+
+/** One interval of a budget with what has been spent in it. */
+export interface BudgetStatus extends NamedBudget {
+  interval: Interval;
   spent: number;
 }
 
 /** Budgets that share the same days. */
 export interface BudgetGroup {
-  interval: BudgetInterval;
+  interval: Interval;
   budgets: BudgetStatus[];
 }
 
