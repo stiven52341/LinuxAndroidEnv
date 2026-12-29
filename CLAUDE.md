@@ -6,9 +6,10 @@ Instructions for Claude Code when working in this repository. Read `REGLAS.md` a
 
 LinuxAndroidEnv is an open-source (GPL-3.0) suite of apps that sync important data between desktop and mobile through a self-hosted engine.
 
-- Sync engine: **Rust**, run with **Docker**, storing data in **PostgreSQL 18**.
+- Sync engine: **Spring Boot** (Java 25), run with **Docker**, storing data in a **SQLite** file.
 - Desktop apps: **JavaFX** (Linux, Windows, macOS).
 - Mobile apps: **Ionic-Angular** (Android now, iOS maybe later).
+- Every app keeps its data in its own internal **SQLite** database (`sqlite-jdbc` on desktop, `@capacitor-community/sqlite` on mobile).
 - Every app has a desktop equivalent and a mobile equivalent.
 - **Every app is a separate project** in `apps/<app>/desktop` and `apps/<app>/mobile`, created from `templates/`. Never share code or build files between apps; more code is accepted on purpose.
 
@@ -20,12 +21,11 @@ LinuxAndroidEnv is an open-source (GPL-3.0) suite of apps that sync important da
 ## Mandatory rules (from `REGLAS.md`)
 
 1. **Clean Code:** meaningful names, small single-purpose functions, Single Responsibility, no duplication, no magic values, explicit error handling, no dead code, comments explain *why*. Format and lint must pass with no warnings:
-   - Rust: `cargo fmt`, `cargo clippy -- -D warnings`
-   - Java: `./mvnw spotless:apply`, then `./mvnw verify` (format check, Checkstyle, SpotBugs)
+   - Java (engine and desktop): `./mvnw spotless:apply`, then `./mvnw verify` (format check, Checkstyle, SpotBugs)
    - TypeScript: Prettier, ESLint
 2. **Unit tests:** every new behavior and every bug fix comes with unit tests in the same change. Tests are fast, deterministic and independent. Run the relevant suite before declaring work done.
 3. **Pull Requests only:** changes reach `main` through Pull Requests. Do **not** create a new branch for every small change: commit on the current branch and only create a new branch when the user asks for it. Use Conventional Commits.
-4. **Documentation:** document public APIs (rustdoc, Javadoc, TSDoc), modules, architecture decisions (`docs/`, `docs/adr/`), DB migrations and user-visible changes (`CHANGELOG.md`). Behavior changes without doc updates are incomplete.
+4. **Documentation:** document public APIs (Javadoc, TSDoc), modules, architecture decisions (`docs/`, `docs/adr/`), DB migrations and user-visible changes (`CHANGELOG.md`). Behavior changes without doc updates are incomplete.
 
 ## How to work
 

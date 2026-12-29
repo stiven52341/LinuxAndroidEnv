@@ -1,6 +1,6 @@
 # ADR 0001: Technology stack
 
-- Status: Accepted
+- Status: Partially superseded by [ADR 0004](./0004-spring-boot-and-sqlite.md) (sync engine and storage)
 - Date: 2026-12-24
 
 ## Context

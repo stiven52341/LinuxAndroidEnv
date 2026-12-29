@@ -19,7 +19,7 @@ Development plan for LinuxAndroidEnv. Work is incremental: each phase ends with 
 
 - **Engine first.** Apps only talk to the engine through one shared sync protocol. No app implements sync on its own.
 - **Every app is a separate project.** Each app lives in `apps/<app>/` with its own `desktop/` (JavaFX) and `mobile/` (Ionic-Angular) projects, created from `templates/`. Projects do not share code; this means more code, which is an accepted trade-off.
-- **Offline-first.** Every app works without a connection and syncs when it can. This requires a conflict resolution strategy (decided in Phase 1).
+- **Offline-first.** Every app keeps its data in its own SQLite database, works without a connection and syncs when it can. This requires a conflict resolution strategy (decided in Phase 1).
 - **Notifications are self-hosted.** Android delivery must not depend on Google services (Phase 2 evaluates a persistent connection and UnifiedPush).
 - **Alarms start from an existing app.** The author already has an Ionic alarms app in a separate repository (MyAlarm, hosted in a separate GitHub repository). It will be forked into this repository and adapted to the sync engine and the notification service, instead of being rewritten.
 - **Suggested app order: Notes → Finance → Files → Reminders → Calendar → Alarms.** Alarms could move earlier since a working app already exists.
@@ -32,13 +32,13 @@ Development plan for LinuxAndroidEnv. Work is incremental: each phase ends with 
 Goal: a repository where anyone can build, test and contribute.
 
 - [x] Repository layout: `engine/`, `apps/`, `templates/`, `docs/`.
-- [x] CI for every component: format, lint, unit tests, build (Rust, Java, TypeScript).
+- [x] CI for every component: format, lint, unit tests, build (Java, TypeScript).
 - [ ] Branch protection on `main` (PR and issue templates and `CONTRIBUTING.md` are done; branch protection must be set on GitHub).
 - [x] `CHANGELOG.md` and `docs/adr/` with the first ADRs (tech stack, license).
-- [x] Docker Compose with the engine and PostgreSQL 18 (image build not yet verified).
-- [x] Hello-world skeletons: Rust service, JavaFX window, Ionic app, each with one passing test.
+- [x] Docker Compose with the engine and its SQLite volume (image build not yet verified).
+- [x] Hello-world skeletons: Spring Boot service, JavaFX window, Ionic app, each with passing tests; both app templates open a local SQLite database.
 
-**Done when:** a PR on any component runs CI green and `docker compose up` starts the engine and database.
+**Done when:** a PR on any component runs CI green and `docker compose up` starts the engine.
 
 ## Phase 1 — Engine core
 
@@ -50,7 +50,7 @@ Goal: devices can securely connect and exchange data.
 - [ ] Conflict resolution implementation, as decided in [ADR 0003](./docs/adr/0003-sync-model.md).
 - [ ] Generic sync API usable by any app (per-app data namespaces).
 - [ ] Protocol specification precise enough for each app to implement its own client (no shared client libraries), with language-neutral conformance test cases.
-- [ ] Unit tests for protocol, conflict handling and storage; basic integration test with PostgreSQL.
+- [ ] Unit tests for protocol, conflict handling and storage; basic integration test with SQLite.
 
 **Done when:** two test clients can pair, make offline edits and converge to the same state.
 

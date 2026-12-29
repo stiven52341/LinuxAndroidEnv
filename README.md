@@ -12,7 +12,8 @@ Existing tools such as KDE Connect are very good but limited, and most alternati
 - One suite of apps, each with a **desktop** and a **mobile** counterpart.
 - Desktop: Linux, Windows and macOS.
 - Mobile: Android (iOS may follow in the future).
-- A fast, efficient sync engine written in Rust.
+- A lightweight sync engine built with Spring Boot: one container, no database server.
+- Offline-first: every app keeps its data in its own local SQLite database.
 - Free and open source under GPL-3.0.
 
 ## Planned apps
@@ -33,17 +34,19 @@ Notifications from all apps are delivered to both the desktop and the Android ph
 │  Desktop apps    │        │   Mobile apps    │
 │  JavaFX          │        │  Ionic + Angular │
 │  Linux/Win/macOS │        │  Android (iOS?)  │
+│  local SQLite    │        │  local SQLite    │
 └────────┬─────────┘        └────────┬─────────┘
          │      sync protocol        │
          └──────────────┬────────────┘
                         ▼
               ┌───────────────────┐
               │   Sync engine     │
-              │   Rust (Docker)   │
+              │   Spring Boot     │
+              │   (Docker)        │
               └─────────┬─────────┘
                         ▼
               ┌───────────────────┐
-              │  PostgreSQL 18    │
+              │  SQLite file      │
               └───────────────────┘
 ```
 
@@ -51,15 +54,15 @@ Notifications from all apps are delivered to both the desktop and the Android ph
 |---|---|---|
 | Desktop apps | JavaFX | Cross-platform: Linux, Windows, macOS |
 | Mobile apps | Ionic + Angular | Cross-platform, Android now and iOS later |
-| Sync engine | Rust | Performance and efficiency |
+| Sync engine | Spring Boot (Java) | Productive, and the same language as the desktop apps |
 | Deployment | Docker | Simple self-hosting on your own server |
-| Storage | PostgreSQL 18 | Reliable, well-understood data store |
+| Storage | SQLite, in the engine and inside every app | Reliable, no server to run; enough for personal use |
 
 ## Repository layout
 
 ```
 .
-├── engine/     # Rust sync engine
+├── engine/     # Spring Boot sync engine
 ├── apps/       # One folder per app, each with separate desktop/ (JavaFX) and mobile/ (Ionic-Angular) projects
 ├── templates/  # Starter projects (desktop, mobile) to copy when creating a new app
 ├── docs/       # Architecture, protocol, ADRs

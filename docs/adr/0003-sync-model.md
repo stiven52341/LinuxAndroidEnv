@@ -2,6 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-12-24
+- Amended: 2026-12-29, storage details updated for SQLite ([ADR 0004](./0004-spring-boot-and-sqlite.md))
 
 ## Context
 
@@ -14,7 +15,7 @@ Every app must work offline and converge to the same state on every device. The 
 
 ## Decision
 
-The engine is the authority. It stores generic versioned records, orders every change, and **merges conflicts on the server**. Clients only keep a local copy, a queue of pending changes and a cursor.
+The engine is the authority. It stores generic versioned records, orders every change, and **merges conflicts on the server**. Clients only keep a local copy, a queue of pending changes and a cursor, all in the internal SQLite database of the app.
 
 ### 1. Data model
 
@@ -24,11 +25,11 @@ Everything that syncs is a **record**, identified by account, app (`notes`), col
 |---|---|---|
 | `accounts` | Data owner | `id`, `last_revision` |
 | `devices` | Paired devices | `id`, `account_id`, `name`, `revoked_at` |
-| `records` | Current state | `account_id`, `app`, `collection`, `id`, `revision`, `payload` (JSONB), `deleted` |
+| `records` | Current state | `account_id`, `app`, `collection`, `id`, `revision`, `payload` (JSON text), `deleted` |
 | `record_versions` | History, used as merge base and for recovery | record key, `revision`, `payload`, `deleted`, `device_id`, `created_at` |
 | `mutations` | Changes already processed | `id`, `account_id`, `device_id`, record key, submitted `payload`, `result` |
 
-**Revisions** are one increasing number per account. The engine increments `accounts.last_revision` in the same transaction that writes the record. That row lock makes revisions become visible in order. A plain PostgreSQL sequence would not: a lower number can commit after a higher one, and a device could skip it forever.
+**Revisions** are one increasing number per account. The engine increments `accounts.last_revision` in the same transaction that writes the record. SQLite runs one write transaction at a time, so revisions become visible in order and a device can never skip one.
 
 The schema supports several accounts, although a typical installation has one.
 
@@ -89,14 +90,14 @@ Old versions, processed mutations and deletion markers are kept for **180 days**
 
 ## Consequences
 
-- Merge logic is written and tested once, in Rust, and clients stay small.
+- Merge logic is written and tested once, in the engine, and clients stay small.
 - **The engine must be able to read the data.** This rules out end-to-end encryption, listed in the roadmap as a future idea, for merged records. Adding it later means moving the merge to the clients for encrypted collections. Until then, privacy relies on TLS and on the owner controlling the server.
 - For non-text fields, a device that was offline for days can overwrite a newer value when it reconnects. The previous value can be recovered from the history.
-- Writes are serialized per account, which is acceptable for personal use.
+- Writes are serialized for the whole engine, which is acceptable for personal use.
 - History uses extra disk space, bounded by the retention period.
 
 ## Out of scope
 
-- Authentication, pairing and TLS: ADR 0004.
+- Authentication, pairing and TLS: ADR 0005.
 - File contents: records will hold only the metadata of files. Transfer and storage of the contents get their own ADR in Phase 5.
 - Notification delivery: Phase 2.

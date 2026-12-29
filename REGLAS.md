@@ -1,6 +1,6 @@
 # REGLAS — Project Rules
 
-These rules are mandatory for every contributor and for every part of the project: the sync engine (Rust), the desktop apps (JavaFX) and the mobile apps (Ionic-Angular). A change that breaks any of them must not be merged.
+These rules are mandatory for every contributor and for every part of the project: the sync engine (Spring Boot), the desktop apps (JavaFX) and the mobile apps (Ionic-Angular). A change that breaks any of them must not be merged.
 
 > The file is named `REGLAS.md` on purpose. Its content, like all code and documentation in this repository, is written in **English**.
 
@@ -14,7 +14,7 @@ These rules are mandatory for every contributor and for every part of the projec
 
 ## 1. Clean Code
 
-All code must be maintainable and scalable. This applies equally to Rust, Java and TypeScript.
+All code must be maintainable and scalable. This applies equally to Java and TypeScript.
 
 1. **Meaningful names.** Names reveal intent. No abbreviations that need a decoder (`usr`, `tmp2`, `doStuff`).
 2. **Small functions.** A function does one thing, at one level of abstraction. If you need a comment to explain a block, extract it into a named function.
@@ -22,7 +22,7 @@ All code must be maintainable and scalable. This applies equally to Rust, Java a
 4. **No duplication (DRY).** Shared logic lives in one place.
 5. **Few arguments.** Prefer 0–3 parameters; group related ones into a type.
 6. **No magic values.** Use named constants or enums.
-7. **Explicit error handling.** No swallowed errors, no empty `catch`, no `unwrap()` / `expect()` in production Rust paths unless the invariant is documented. Errors carry context.
+7. **Explicit error handling.** No swallowed errors, no empty `catch`. Errors carry context.
 8. **No dead code.** Remove commented-out code and unused imports/variables; version control remembers them.
 9. **Comments explain *why*, not *what*.** The code explains the *what*.
 10. **Depend on abstractions.** Keep platform, network and storage details behind interfaces/traits so they can be replaced and tested.
@@ -32,7 +32,7 @@ All code must be maintainable and scalable. This applies equally to Rust, Java a
 
 | Component | Language | Formatter | Linter | Must pass with no warnings |
 |---|---|---|---|---|
-| Sync engine | Rust | `cargo fmt` | `cargo clippy -- -D warnings` | Yes |
+| Sync engine | Java (Spring Boot) | google-java-format (`./mvnw spotless:apply`) | Checkstyle and SpotBugs (`./mvnw verify`) | Yes |
 | Desktop apps | Java (JavaFX) | google-java-format (`./mvnw spotless:apply`) | Checkstyle and SpotBugs (`./mvnw verify`) | Yes |
 | Mobile apps | TypeScript (Ionic-Angular) | Prettier | ESLint | Yes |
 
@@ -53,11 +53,11 @@ Every process (feature, bug fix, module) ships with unit tests that validate its
 
 | Component | Framework |
 |---|---|
-| Sync engine (Rust) | Built-in `cargo test` |
+| Sync engine (Spring Boot) | JUnit 5 and Spring Boot Test (+ Mockito where needed) |
 | Desktop apps (Java) | JUnit 5 (+ Mockito where needed) |
 | Mobile apps (Ionic-Angular) | Jasmine/Karma or Jest |
 
-Code that touches PostgreSQL may additionally have integration tests, but these never replace unit tests.
+Code that touches SQLite may additionally have integration tests, but these never replace unit tests.
 
 ---
 
@@ -80,7 +80,7 @@ Code that touches PostgreSQL may additionally have integration tests, but these 
 
 ## 4. Everything is documented
 
-1. **Public APIs** (Rust `pub` items, Java public classes/methods, exported TypeScript symbols) have doc comments: `///` / rustdoc, Javadoc, TSDoc.
+1. **Public APIs** (Java public classes/methods, exported TypeScript symbols) have doc comments: Javadoc, TSDoc.
 2. **Modules and components** have a short description of their purpose and responsibilities.
 3. **Architecture and protocol decisions** are recorded in `docs/` (sync protocol, data model, security model). Significant decisions get an Architecture Decision Record in `docs/adr/`.
 4. **Each app** documents what it does, how to build it, how to run it and how to test it.
@@ -94,10 +94,11 @@ Code that touches PostgreSQL may additionally have integration tests, but these 
 
 - **License:** GPL-3.0. Every contribution is released under it. Do not add code or dependencies that are incompatible with GPL-3.0.
 - **Separate projects:** every app is its own project (`apps/<app>/desktop` and `apps/<app>/mobile`) with its own build, tests and documentation. Apps do not share code; they only share the sync protocol.
+- **Local storage:** every app keeps its data in its own internal SQLite database. Apps never read the database of another app or of the engine.
 - **Parity:** every app has a desktop equivalent and a mobile equivalent. A feature is not complete until its protocol and behavior are consistent on both sides.
 - **Security and privacy:** user data is sensitive. No secrets in the repository, no plaintext credentials, no logging of personal data. Data in transit is encrypted.
 - **Dependencies:** add them deliberately. Prefer well-maintained libraries with compatible licenses, and justify new ones in the PR.
-- **Reproducibility:** the engine must build and run through Docker; the PostgreSQL version is pinned (PostgreSQL 18).
+- **Reproducibility:** the engine must build and run through Docker; dependency versions are pinned.
 
 ---
 

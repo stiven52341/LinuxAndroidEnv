@@ -7,9 +7,14 @@ All notable changes to this project are documented here, following [Keep a Chang
 ### Added
 
 - Repository layout with `engine/`, `apps/`, `templates/` and `docs/`; every app is a separate project.
-- Rust engine skeleton with a `/health` endpoint.
+- Spring Boot engine skeleton with a `/health` endpoint and SQLite storage.
 - JavaFX desktop project template (Maven, JUnit 5, google-java-format, Checkstyle, SpotBugs).
 - Ionic-Angular mobile project template (pnpm, ESLint, Prettier, Vitest).
-- Docker Compose setup with the engine and PostgreSQL 18.
+- Local SQLite database in the desktop and mobile templates.
+- Docker Compose setup with the engine and a volume for its database.
 - Continuous integration for every component.
 - Project documentation: rules, roadmap, contributing guide, ADRs.
+
+### Changed
+
+- The sync engine moved from Rust to Spring Boot, and storage from PostgreSQL to SQLite (ADR 0004).
