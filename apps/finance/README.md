@@ -2,6 +2,8 @@
 
 Expense tracking and personal finance management.
 
+See the [roadmap](./ROADMAP.md) for what is done and what is left.
+
 | Project | Status |
 |---|---|
 | [`mobile/`](./mobile) | First version, without sync |

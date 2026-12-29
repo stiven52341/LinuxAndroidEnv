@@ -86,18 +86,12 @@ Goal: daily-usable note taking, synced between PC and Android.
 
 Goal: track expenses and understand spending.
 
-- [x] Model: accounts, categories, transactions, budgets; exact handling of money (no floating point).
-- [x] Mobile app: quick entry of expenses, income and transfers.
-- [x] Android project.
-- [x] Tested on a real Android device (Android 14).
+The detailed list of what is done and what is left is in the [Finance roadmap](./apps/finance/ROADMAP.md).
+
+- [x] First version of the mobile app, running on Android without sync.
+- [ ] Backup, export and import.
 - [ ] Desktop app.
-- [x] Monthly summary with expenses by category (mobile).
-- [x] Monthly budgets with an alert inside the app (mobile).
-- [ ] Budget alerts through the notification service.
-- [x] Recurring transactions (mobile).
-- [ ] Reminders of recurring transactions.
-- [ ] Sync through the engine.
-- [ ] CSV import/export.
+- [ ] Sync through the engine and alerts through the notification service.
 
 **Done when:** expenses entered on the phone appear on the desktop, and exceeding a budget notifies both devices.
 

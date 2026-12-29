@@ -1,0 +1,79 @@
+# Finance roadmap
+
+What is done and what is left in the Finance app. The plan of the whole project is in the [main roadmap](../../ROADMAP.md). Update this file in the same change that completes an item.
+
+**Now:** the mobile app works on Android, without sync. **Next:** export and import, because there is no backup yet.
+
+## Done (mobile)
+
+### Accounts
+
+- [x] Accounts with one currency each and an opening balance; balances calculated from the transactions.
+- [x] Account types: cash, checking, savings, investment, credit card, loan or debt, and other.
+- [x] What you have separated from what you owe, with the net worth per currency.
+- [x] Full currency list with the decimals of ISO 4217, and search by name or code.
+
+### Transactions
+
+- [x] Expenses, income and transfers, including transfers between currencies.
+- [x] List by month, grouped by day.
+- [x] Create, edit and delete, with notes.
+- [x] Expense and income categories, with defaults.
+- [x] Recurring transactions (weekly, monthly and yearly) that also create the missed occurrences.
+
+### Budgets and summary
+
+- [x] Monthly budget per category and currency, with an alert inside the app when it is exceeded.
+- [x] Monthly summary: spent, income, balance and expenses by category.
+
+### Foundation
+
+- [x] Internal SQLite database with versioned migrations.
+- [x] Exact money: integers in minor units, never floating point.
+- [x] Android project, tested on a real phone (Android 14), with its own icon and launch screen.
+- [x] Privacy: no Google services, no Android cloud backup and no financial data in the system log.
+- [x] Modern, minimalist and responsive design, with light and dark themes ([design system](../../docs/design.md)).
+- [x] Number inputs in amount fields.
+- [x] Unit tests that run the real SQL, and a CI job that builds the APK.
+
+## To do
+
+### 1. Protect the data
+
+Until sync exists, uninstalling the app or losing the phone loses everything.
+
+- [ ] Export all the data to a file and restore it, as a full backup.
+- [ ] Import and export transactions as CSV.
+
+### 2. Complete the mobile app
+
+- [ ] Credit cards: credit limit, available credit, closing date and payment date.
+- [ ] Edit recurring transactions. Today they can only be created and stopped.
+- [ ] Signed release version. Today it is a debug build that depends on the debug key of one computer.
+- [ ] Replace `IonicModule`, deprecated by Ionic, here and in the mobile template.
+
+### 3. Desktop app (JavaFX)
+
+- [ ] Project created from the desktop template, with the [same data model](./README.md#data-model).
+- [ ] Same features as the mobile app.
+- [ ] Import and restore the files exported by the mobile app.
+
+### 4. Sync (needs the engine, Phase 1)
+
+- [ ] Sync between phone and desktop, as defined in [ADR 0003](../../docs/adr/0003-sync-model.md).
+- [ ] Upload the data created before sync existed.
+
+### 5. Notifications (needs Phase 2)
+
+- [ ] Budget alerts on every device.
+- [ ] Reminders of recurring transactions and credit card payments.
+
+## Ideas, not decided
+
+- Interface in Spanish. It needs translations and an exception to the English-only rule of [`REGLAS.md`](../../REGLAS.md).
+- Search and filters in the transactions.
+- Comparison between months in the summary.
+
+## Done when
+
+Expenses entered on the phone appear on the desktop, and exceeding a budget notifies both devices.
