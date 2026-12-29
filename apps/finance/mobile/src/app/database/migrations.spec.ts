@@ -1,4 +1,6 @@
+import { FOOD_ID } from '../../testing/fixtures';
 import { MemoryDatabase } from '../../testing/memory-database';
+import { firstDay, lastDay, monthOf, today } from '../shared/dates';
 import { MIGRATIONS, migrate } from './migrations';
 
 describe('migrate', () => {
@@ -36,6 +38,28 @@ describe('migrate', () => {
 
     expect(await database.query('SELECT * FROM accounts')).toMatchObject([
       { id: 'old', name: 'Old', currency: 'DOP', opening_balance: 500, type: 'other' },
+    ]);
+  });
+
+  it('turns the budgets that had no dates into monthly ones', async () => {
+    const database = new MemoryDatabase();
+    await migrate(database, MIGRATIONS.slice(0, 2));
+    await database.run(
+      'INSERT INTO budgets (id, category_id, currency, monthly_limit) VALUES (?, ?, ?, ?)',
+      ['old', FOOD_ID, 'DOP', 500],
+    );
+
+    await migrate(database);
+
+    const month = monthOf(today());
+    expect(await database.query('SELECT * FROM budgets')).toMatchObject([
+      {
+        id: 'old',
+        amount_limit: 500,
+        start_date: firstDay(month),
+        end_date: lastDay(month),
+        repeats_monthly: 1,
+      },
     ]);
   });
 });

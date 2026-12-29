@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 
-import { FOOD_ID, HOUSING_ID, provideMemoryDatabase } from '../../testing/fixtures';
+import { FOOD_BUDGET, FOOD_ID, HOUSING_ID, provideMemoryDatabase } from '../../testing/fixtures';
 import { BudgetRepository } from '../budgets/budget.repository';
 import { CategoryRepository } from './category.repository';
 
@@ -25,12 +25,7 @@ describe('CategoryRepository', () => {
   });
 
   it('detects categories used by a budget', async () => {
-    await TestBed.inject(BudgetRepository).save({
-      id: 'budget',
-      categoryId: FOOD_ID,
-      currency: 'EUR',
-      monthlyLimit: 100,
-    });
+    await TestBed.inject(BudgetRepository).save(FOOD_BUDGET);
 
     expect(await categories.isInUse(FOOD_ID)).toBe(true);
     expect(await categories.isInUse(HOUSING_ID)).toBe(false);

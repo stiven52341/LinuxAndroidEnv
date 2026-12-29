@@ -5,12 +5,13 @@ import { IonicModule, NavController, ToastController } from '@ionic/angular/lazy
 import { Account } from '../accounts/account';
 import { AccountRepository } from '../accounts/account.repository';
 import { isExceeded } from '../budgets/budget';
+import { isWithin } from '../budgets/budget-interval';
 import { BudgetRepository } from '../budgets/budget.repository';
 import { Category } from '../categories/category';
 import { CategoryRepository } from '../categories/category.repository';
 import { RecurringTransactionRepository } from '../recurring/recurring-transaction.repository';
 import { ConfirmService } from '../shared/confirm.service';
-import { Frequency, monthOf, today } from '../shared/dates';
+import { Frequency, formatDateRange, monthOf, today } from '../shared/dates';
 import { requireText, toFormError } from '../shared/form-error';
 import { formatAmount, toAmountText } from '../shared/money';
 import { Transaction, TransactionDetails, TransactionType } from './transaction';
@@ -137,16 +138,20 @@ export class TransactionFormPage implements OnInit {
       return;
     }
     const status = (await this.budgets.listStatus(monthOf(date))).find(
-      ({ categoryId, currency }) =>
-        categoryId === details.categoryId && currency === this.currency(),
+      (candidate) =>
+        candidate.categoryId === details.categoryId &&
+        candidate.currency === this.currency() &&
+        isWithin(date, candidate.interval) &&
+        isExceeded(candidate),
     );
-    if (!status || !isExceeded(status)) {
+    if (!status) {
       return;
     }
     const spent = formatAmount(status.spent, status.currency);
-    const limit = formatAmount(status.monthlyLimit, status.currency);
+    const limit = formatAmount(status.limit, status.currency);
+    const days = formatDateRange(status.interval.start, status.interval.end);
     const toast = await this.toasts.create({
-      message: `${status.categoryName} budget exceeded: ${spent} of ${limit}`,
+      message: `${status.categoryName} budget exceeded (${days}): ${spent} of ${limit}`,
       icon: 'warning',
       color: 'warning',
       duration: TOAST_MILLISECONDS,

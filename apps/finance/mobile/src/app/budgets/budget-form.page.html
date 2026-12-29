@@ -46,13 +46,52 @@
             type="number"
             step="any"
             min="0"
-            label="Monthly limit"
+            label="Limit"
             labelPlacement="stacked"
             inputmode="decimal"
             placeholder="0"
             [value]="limitText()"
             (ionInput)="limitText.set($event.detail.value ?? '')"
           ></ion-input>
+        </ion-item>
+      </ion-list>
+      <h2 class="group-title">Days</h2>
+      <div class="presets" role="group" aria-label="Usual days">
+        @for (preset of presets(); track preset.label) {
+          <ion-button
+            type="button"
+            size="small"
+            [fill]="isChosen(preset.interval) ? 'solid' : 'outline'"
+            [attr.aria-pressed]="isChosen(preset.interval)"
+            (click)="choose(preset.interval)"
+          >
+            {{ preset.label }}
+          </ion-button>
+        }
+      </div>
+      <ion-list class="group">
+        <ion-item>
+          <ion-input
+            name="startDate"
+            type="date"
+            label="From"
+            labelPlacement="stacked"
+            [(ngModel)]="startDate"
+          ></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-input
+            name="endDate"
+            type="date"
+            label="To"
+            labelPlacement="stacked"
+            [(ngModel)]="endDate"
+          ></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-toggle name="repeatsMonthly" [(ngModel)]="repeatsMonthly">
+            Repeat every month
+          </ion-toggle>
         </ion-item>
       </ion-list>
       @if (error()) {

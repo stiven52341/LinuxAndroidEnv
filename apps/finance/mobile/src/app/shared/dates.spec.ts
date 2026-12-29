@@ -1,4 +1,12 @@
-import { addMonths, formatDate, occurrenceDate, today } from './dates';
+import {
+  addMonths,
+  formatDate,
+  formatDateRange,
+  lastDay,
+  monthsBetween,
+  occurrenceDate,
+  today,
+} from './dates';
 
 describe('today', () => {
   it('uses the calendar day of the device', () => {
@@ -33,5 +41,28 @@ describe('occurrenceDate', () => {
   it('moves a leap day to February 28 in common years', () => {
     expect(occurrenceDate('2028-02-29', 'yearly', 1)).toBe('2029-02-28');
     expect(occurrenceDate('2028-02-29', 'yearly', 4)).toBe('2032-02-29');
+  });
+});
+
+describe('lastDay', () => {
+  it('knows the length of each month', () => {
+    expect(['2026-02', '2028-02', '2026-12'].map(lastDay)).toEqual([
+      '2026-02-28',
+      '2028-02-29',
+      '2026-12-31',
+    ]);
+  });
+});
+
+describe('monthsBetween', () => {
+  it('counts across years in both directions', () => {
+    expect(monthsBetween('2025-11', '2026-02')).toBe(3);
+    expect(monthsBetween('2026-02', '2025-11')).toBe(-3);
+  });
+});
+
+describe('formatDateRange', () => {
+  it('shows both days', () => {
+    expect(formatDateRange('2026-01-01', '2026-01-15')).toMatch(/1.*15/);
   });
 });

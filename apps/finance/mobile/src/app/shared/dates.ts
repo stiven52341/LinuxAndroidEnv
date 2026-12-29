@@ -24,6 +24,19 @@ export function firstDay(month: string): string {
   return `${month}-01`;
 }
 
+/** Last day of a month. */
+export function lastDay(month: string): string {
+  const [year, monthNumber] = month.split('-').map(Number);
+  return formatUtc(new Date(Date.UTC(year, monthNumber, 0)));
+}
+
+/** Number of months from one month to another; negative if the second one is earlier. */
+export function monthsBetween(from: string, to: string): number {
+  const [fromYear, fromMonth] = from.split('-').map(Number);
+  const [toYear, toMonth] = to.split('-').map(Number);
+  return (toYear - fromYear) * MONTHS_PER_YEAR + toMonth - fromMonth;
+}
+
 /** Month that is `count` months after another one, or before it if negative. */
 export function addMonths(month: string, count: number): string {
   const [year, monthNumber] = month.split('-').map(Number);
@@ -47,6 +60,15 @@ export function formatDate(date: string): string {
     month: 'long',
     timeZone: 'UTC',
   }).format(new Date(date));
+}
+
+/** Text of the days between two dates, such as "Jan 1 – 15", in the language of the device. */
+export function formatDateRange(start: string, end: string): string {
+  return new Intl.DateTimeFormat(undefined, {
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'UTC',
+  }).formatRange(new Date(start), new Date(end));
 }
 
 /**

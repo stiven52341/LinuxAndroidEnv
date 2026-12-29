@@ -23,7 +23,7 @@ What is done and what is left in the Finance app. The plan of the whole project 
 
 ### Budgets and summary
 
-- [x] Monthly budget per category and currency, with an alert inside the app when it is exceeded.
+- [x] Budget per category and currency for any days (half month, month or custom), once or every month, with an alert inside the app when it is exceeded.
 - [x] Monthly summary: spent, income, balance and expenses by category.
 
 ### Foundation

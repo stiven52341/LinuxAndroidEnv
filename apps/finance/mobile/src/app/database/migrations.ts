@@ -68,6 +68,28 @@ export const MIGRATIONS: readonly string[] = [
   `
   ALTER TABLE accounts ADD COLUMN type TEXT NOT NULL DEFAULT 'other';
   `,
+  // Rebuilds the table because SQLite cannot remove its UNIQUE constraint. The budgets that
+  // existed were monthly.
+  `
+  CREATE TABLE new_budgets (
+    id TEXT PRIMARY KEY NOT NULL,
+    category_id TEXT NOT NULL REFERENCES categories (id),
+    currency TEXT NOT NULL,
+    amount_limit INTEGER NOT NULL CHECK (amount_limit > 0),
+    start_date TEXT NOT NULL,
+    end_date TEXT NOT NULL CHECK (end_date >= start_date),
+    repeats_monthly INTEGER NOT NULL CHECK (repeats_monthly IN (0, 1))
+  );
+  INSERT INTO new_budgets (id, category_id, currency, amount_limit, start_date, end_date,
+    repeats_monthly)
+  SELECT id, category_id, currency, monthly_limit,
+    date('now', 'localtime', 'start of month'),
+    date('now', 'localtime', 'start of month', '+1 month', '-1 day'),
+    1
+  FROM budgets;
+  DROP TABLE budgets;
+  ALTER TABLE new_budgets RENAME TO budgets;
+  `,
 ];
 
 /** Applies the migrations the database does not have yet. */

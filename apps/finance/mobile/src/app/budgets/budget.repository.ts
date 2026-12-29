@@ -1,41 +1,86 @@
 import { Injectable, inject } from '@angular/core';
 
 import { Database } from '../database/database';
-import { addMonths, firstDay } from '../shared/dates';
 import { Budget, BudgetStatus } from './budget';
+import { BudgetInterval, intervalsIn } from './budget-interval';
+
+type NamedBudget = Budget & { categoryName: string };
+/** SQLite has no booleans: it stores 0 or 1. */
+type BudgetRow = Omit<NamedBudget, 'repeatsMonthly'> & { repeatsMonthly: number };
 
 /** Stores the budgets and compares them with the expenses. */
 @Injectable({ providedIn: 'root' })
 export class BudgetRepository {
   private readonly database = inject(Database);
 
-  /** All the budgets by category, with what was spent in a month. */
-  listStatus(month: string): Promise<BudgetStatus[]> {
-    return this.database.query<BudgetStatus>(
-      `SELECT b.id, b.category_id AS categoryId, b.currency, b.monthly_limit AS monthlyLimit,
-         c.name AS categoryName,
-         COALESCE((
-           SELECT SUM(t.amount) FROM transactions t JOIN accounts a ON a.id = t.account_id
-           WHERE t.type = 'expense' AND t.category_id = b.category_id
-             AND a.currency = b.currency AND t.date >= ? AND t.date < ?
-         ), 0) AS spent
-       FROM budgets b JOIN categories c ON c.id = b.category_id
-       ORDER BY c.name COLLATE NOCASE, b.currency`,
-      [firstDay(month), firstDay(addMonths(month, 1))],
+  /** Every interval of the budgets with days in a month, with what was spent in each one. */
+  async listStatus(month: string): Promise<BudgetStatus[]> {
+    const intervals = (await this.list()).flatMap((budget) =>
+      intervalsIn(budget, month).map((interval) => ({ budget, interval })),
+    );
+    return Promise.all(
+      intervals.map(async ({ budget, interval }) => ({
+        ...budget,
+        interval,
+        spent: await this.spentIn(budget, interval),
+      })),
     );
   }
 
-  /** Creates the budget, or changes its limit if the category already has one in the currency. */
+  /** The budget with an id, if it exists. */
+  async find(id: string): Promise<Budget | undefined> {
+    return (await this.list()).find((budget) => budget.id === id);
+  }
+
+  /** Creates the budget, or updates it if it exists. */
   save(budget: Budget): Promise<void> {
     return this.database.run(
-      `INSERT INTO budgets (id, category_id, currency, monthly_limit) VALUES (?, ?, ?, ?)
-       ON CONFLICT (category_id, currency) DO UPDATE SET monthly_limit = excluded.monthly_limit`,
-      [budget.id, budget.categoryId, budget.currency, budget.monthlyLimit],
+      `INSERT INTO budgets (id, category_id, currency, amount_limit, start_date, end_date,
+         repeats_monthly)
+       VALUES (?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT (id) DO UPDATE SET
+         category_id = excluded.category_id,
+         currency = excluded.currency,
+         amount_limit = excluded.amount_limit,
+         start_date = excluded.start_date,
+         end_date = excluded.end_date,
+         repeats_monthly = excluded.repeats_monthly`,
+      [
+        budget.id,
+        budget.categoryId,
+        budget.currency,
+        budget.limit,
+        budget.startDate,
+        budget.endDate,
+        Number(budget.repeatsMonthly),
+      ],
     );
   }
 
   /** Deletes a budget. */
   delete(id: string): Promise<void> {
     return this.database.run('DELETE FROM budgets WHERE id = ?', [id]);
+  }
+
+  private async list(): Promise<NamedBudget[]> {
+    const rows = await this.database.query<BudgetRow>(
+      `SELECT b.id, b.category_id AS categoryId, b.currency, b.amount_limit AS "limit",
+         b.start_date AS startDate, b.end_date AS endDate, b.repeats_monthly AS repeatsMonthly,
+         c.name AS categoryName
+       FROM budgets b JOIN categories c ON c.id = b.category_id
+       ORDER BY c.name COLLATE NOCASE, b.currency`,
+    );
+    return rows.map((row) => ({ ...row, repeatsMonthly: row.repeatsMonthly === 1 }));
+  }
+
+  private async spentIn(budget: Budget, { start, end }: BudgetInterval): Promise<number> {
+    const [{ spent }] = await this.database.query<{ spent: number }>(
+      `SELECT COALESCE(SUM(t.amount), 0) AS spent
+       FROM transactions t JOIN accounts a ON a.id = t.account_id
+       WHERE t.type = 'expense' AND t.category_id = ? AND a.currency = ?
+         AND t.date BETWEEN ? AND ?`,
+      [budget.categoryId, budget.currency, start, end],
+    );
+    return spent;
   }
 }

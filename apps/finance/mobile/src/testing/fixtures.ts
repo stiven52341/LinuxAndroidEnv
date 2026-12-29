@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { Account } from '../app/accounts/account';
 import { AccountRepository } from '../app/accounts/account.repository';
+import { Budget } from '../app/budgets/budget';
 import { Database } from '../app/database/database';
 import { Transaction } from '../app/transactions/transaction';
 import { MemoryDatabase } from './memory-database';
@@ -30,6 +31,17 @@ export const DOLLARS: Account = {
   type: 'savings',
   currency: 'USD',
   openingBalance: 0,
+};
+
+/** Budget of 5.00 EUR for food in the first half of every month. */
+export const FOOD_BUDGET: Budget = {
+  id: 'food',
+  categoryId: FOOD_ID,
+  currency: 'EUR',
+  limit: 500,
+  startDate: '2026-01-01',
+  endDate: '2026-01-15',
+  repeatsMonthly: true,
 };
 
 /** Configures the injector with an empty in-memory database and returns it. */

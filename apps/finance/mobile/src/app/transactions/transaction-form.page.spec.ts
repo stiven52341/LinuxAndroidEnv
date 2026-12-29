@@ -7,7 +7,7 @@ import { BudgetRepository } from '../budgets/budget.repository';
 import { RecurringTransactionRepository } from '../recurring/recurring-transaction.repository';
 import { ConfirmService } from '../shared/confirm.service';
 import { monthOf, today } from '../shared/dates';
-import { FOOD_ID, WALLET, expense, saveAccounts } from '../../testing/fixtures';
+import { FOOD_BUDGET, FOOD_ID, WALLET, expense, saveAccounts } from '../../testing/fixtures';
 import { MemoryDatabase } from '../../testing/memory-database';
 import { TransactionFormPage } from './transaction-form.page';
 import { TransactionRepository } from './transaction.repository';
@@ -103,16 +103,30 @@ describe('TransactionFormPage', () => {
 
   it('warns when the expense exceeds a budget', async () => {
     await TestBed.inject(BudgetRepository).save({
-      id: 'food',
-      categoryId: FOOD_ID,
-      currency: WALLET.currency,
-      monthlyLimit: 1_000,
+      ...FOOD_BUDGET,
+      limit: 1_000,
+      startDate: today(),
+      endDate: today(),
     });
     await open();
     fillExpense('10.01');
     await form.save();
 
     expect(toasts.create.mock.calls[0][0].message).toContain('Food budget exceeded');
+  });
+
+  it('does not warn about a budget for other days', async () => {
+    await TestBed.inject(BudgetRepository).save({
+      ...FOOD_BUDGET,
+      startDate: '2020-01-01',
+      endDate: '2020-01-15',
+      repeatsMonthly: false,
+    });
+    await open();
+    fillExpense('999');
+    await form.save();
+
+    expect(toasts.create).not.toHaveBeenCalled();
   });
 
   it('creates a recurring transaction with its first occurrence', async () => {

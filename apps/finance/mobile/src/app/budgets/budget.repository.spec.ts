@@ -2,17 +2,15 @@ import { TestBed } from '@angular/core/testing';
 
 import {
   DOLLARS,
-  FOOD_ID,
+  FOOD_BUDGET,
   HOUSING_ID,
   expense,
   provideMemoryDatabase,
   saveAccounts,
 } from '../../testing/fixtures';
 import { TransactionRepository } from '../transactions/transaction.repository';
-import { isExceeded } from './budget';
+import { groupByInterval, isExceeded } from './budget';
 import { BudgetRepository } from './budget.repository';
-
-const FOOD_BUDGET = { id: 'food', categoryId: FOOD_ID, currency: 'EUR', monthlyLimit: 500 };
 
 describe('BudgetRepository', () => {
   let budgets: BudgetRepository;
@@ -26,15 +24,20 @@ describe('BudgetRepository', () => {
     await budgets.save(FOOD_BUDGET);
   });
 
-  it('adds up only the expenses of its month, category and currency', async () => {
-    await transactions.save(expense({ amount: 200 }));
-    await transactions.save(expense({ amount: 300 }));
-    await transactions.save(expense({ amount: 1, date: '2026-04-01' }));
+  it('adds up only the expenses of its days, category and currency', async () => {
+    await transactions.save(expense({ amount: 200, date: '2026-03-01' }));
+    await transactions.save(expense({ amount: 300, date: '2026-03-15' }));
+    await transactions.save(expense({ amount: 1, date: '2026-02-28' }));
+    await transactions.save(expense({ amount: 1, date: '2026-03-16' }));
     await transactions.save(expense({ amount: 1, categoryId: HOUSING_ID }));
     await transactions.save(expense({ amount: 1, accountId: DOLLARS.id }));
 
     const [status] = await budgets.listStatus('2026-03');
-    expect(status).toMatchObject({ categoryName: 'Food', spent: 500 });
+    expect(status).toMatchObject({
+      categoryName: 'Food',
+      spent: 500,
+      interval: { start: '2026-03-01', end: '2026-03-15' },
+    });
     expect(isExceeded(status)).toBe(false);
   });
 
@@ -44,10 +47,30 @@ describe('BudgetRepository', () => {
     expect(isExceeded((await budgets.listStatus('2026-03'))[0])).toBe(true);
   });
 
-  it('keeps one budget per category and currency', async () => {
-    await budgets.save({ ...FOOD_BUDGET, id: 'other', monthlyLimit: 900 });
+  it('allows a different limit for each half of the month', async () => {
+    await budgets.save({
+      ...FOOD_BUDGET,
+      id: 'second-half',
+      limit: 900,
+      startDate: '2026-01-16',
+      endDate: '2026-01-31',
+    });
+    await transactions.save(expense({ amount: 700, date: '2026-03-20' }));
 
-    const statuses = await budgets.listStatus('2026-03');
-    expect(statuses.map(({ monthlyLimit }) => monthlyLimit)).toEqual([900]);
+    const groups = groupByInterval(await budgets.listStatus('2026-03'));
+    expect(
+      groups.map(({ interval, budgets: [{ limit, spent }] }) => [interval.start, limit, spent]),
+    ).toEqual([
+      ['2026-03-01', 500, 0],
+      ['2026-03-16', 900, 700],
+    ]);
+  });
+
+  it('updates and deletes a budget', async () => {
+    await budgets.save({ ...FOOD_BUDGET, limit: 900, repeatsMonthly: false });
+    expect(await budgets.find(FOOD_BUDGET.id)).toMatchObject({ limit: 900, repeatsMonthly: false });
+
+    await budgets.delete(FOOD_BUDGET.id);
+    expect(await budgets.find(FOOD_BUDGET.id)).toBeUndefined();
   });
 });
