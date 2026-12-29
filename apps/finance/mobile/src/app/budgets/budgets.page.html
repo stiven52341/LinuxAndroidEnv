@@ -6,32 +6,36 @@
 </ion-header>
 <ion-content>
   @if (loaded() && budgets().length === 0) {
-  <p class="empty">Set how much you want to spend each month in a category.</p>
+    <p class="empty">Set how much you want to spend each month in a category.</p>
   }
-  <ion-list>
+  <ion-list class="group">
     @for (budget of budgets(); track budget.id) {
-    <ion-item [routerLink]="['/budgets', budget.id]" [detail]="false">
-      <ion-label>
-        <h2>{{ budget.categoryName }}</h2>
-        <ion-progress-bar
-          [value]="budget.spent / budget.monthlyLimit"
-          [color]="isExceeded(budget) ? 'danger' : 'primary'"
-          [attr.aria-label]="budget.categoryName + ' budget used'"
-        ></ion-progress-bar>
-        <p>
-          {{ budget.spent | money: budget.currency }} of {{ budget.monthlyLimit | money:
-          budget.currency }}
-        </p>
-        @if (isExceeded(budget)) {
-        <p>
-          <ion-text color="danger">
-            <ion-icon name="warning" aria-hidden="true"></ion-icon>
-            Exceeded by {{ budget.spent - budget.monthlyLimit | money: budget.currency }}
-          </ion-text>
-        </p>
-        }
-      </ion-label>
-    </ion-item>
+      <ion-item [routerLink]="['/budgets', budget.id]" [detail]="false">
+        <ion-label class="budget">
+          <div class="heading">
+            <h2>{{ budget.categoryName }}</h2>
+            @if (isExceeded(budget)) {
+              <ion-text class="amount" color="danger">
+                <ion-icon name="warning" aria-hidden="true"></ion-icon>
+                {{ budget.spent - budget.monthlyLimit | money: budget.currency }} over
+              </ion-text>
+            } @else {
+              <span class="amount">
+                {{ budget.monthlyLimit - budget.spent | money: budget.currency }} left
+              </span>
+            }
+          </div>
+          <ion-progress-bar
+            [value]="budget.spent / budget.monthlyLimit"
+            [class.exceeded]="isExceeded(budget)"
+            [attr.aria-label]="budget.categoryName + ' budget used'"
+          ></ion-progress-bar>
+          <p>
+            {{ budget.spent | money: budget.currency }} of
+            {{ budget.monthlyLimit | money: budget.currency }}
+          </p>
+        </ion-label>
+      </ion-item>
     }
   </ion-list>
   <ion-fab slot="fixed" vertical="bottom" horizontal="end">

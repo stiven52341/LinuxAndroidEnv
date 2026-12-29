@@ -1,0 +1,19 @@
+.amount-field {
+  margin: 8px 16px 24px;
+  text-align: center;
+
+  ion-input {
+    --highlight-height: 0;
+    --padding-end: 0;
+    --padding-start: 0;
+    font-size: 2.75rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+  }
+
+  p {
+    color: var(--app-muted);
+    margin: 0;
+  }
+}

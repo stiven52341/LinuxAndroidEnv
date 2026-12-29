@@ -5,16 +5,22 @@
 </ion-header>
 <ion-content>
   @if (loaded() && accounts().length === 0) {
-  <p class="empty">Add the places where you keep money, such as your wallet or your bank.</p>
+    <p class="empty">Add the places where you keep money, such as your wallet or your bank.</p>
   }
-  <ion-list>
+  @for (total of totals(); track total.currency) {
+    <div class="figure">
+      <p>Total {{ total.currency }}</p>
+      <strong>{{ total.amount | money: total.currency }}</strong>
+    </div>
+  }
+  <ion-list class="group">
     @for (account of accounts(); track account.id) {
-    <ion-item [routerLink]="['/accounts', account.id]" [detail]="false">
-      <ion-label>{{ account.name }}</ion-label>
-      <ion-text slot="end" class="amount" [color]="account.balance < 0 ? 'danger' : undefined">
-        {{ account.balance | money: account.currency }}
-      </ion-text>
-    </ion-item>
+      <ion-item [routerLink]="['/accounts', account.id]" [detail]="false">
+        <ion-label>{{ account.name }}</ion-label>
+        <ion-text slot="end" class="amount" [color]="account.balance < 0 ? 'danger' : undefined">
+          {{ account.balance | money: account.currency }}
+        </ion-text>
+      </ion-item>
     }
   </ion-list>
   <ion-fab slot="fixed" vertical="bottom" horizontal="end">

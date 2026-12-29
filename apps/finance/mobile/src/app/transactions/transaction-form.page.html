@@ -6,24 +6,24 @@
     <ion-title>{{ id() ? 'Edit transaction' : 'New transaction' }}</ion-title>
   </ion-toolbar>
 </ion-header>
-<ion-content class="ion-padding">
-  <form (ngSubmit)="save()">
-    <ion-segment name="type" [ngModel]="type()" (ngModelChange)="changeType($event)">
+<ion-content>
+  <form id="transaction-form" (ngSubmit)="save()">
+    <ion-segment mode="ios" name="type" [ngModel]="type()" (ngModelChange)="changeType($event)">
       <ion-segment-button value="expense"><ion-label>Expense</ion-label></ion-segment-button>
       <ion-segment-button value="income"><ion-label>Income</ion-label></ion-segment-button>
       <ion-segment-button value="transfer"><ion-label>Transfer</ion-label></ion-segment-button>
     </ion-segment>
-    <ion-list lines="full">
-      <ion-item>
-        <ion-input
-          name="amount"
-          label="Amount {{ currency() }}"
-          labelPlacement="stacked"
-          inputmode="decimal"
-          placeholder="0"
-          [(ngModel)]="amountText"
-        ></ion-input>
-      </ion-item>
+    <div class="amount-field">
+      <ion-input
+        name="amount"
+        aria-label="Amount"
+        inputmode="decimal"
+        placeholder="0"
+        [(ngModel)]="amountText"
+      ></ion-input>
+      <p>{{ currency() || 'Amount' }}</p>
+    </div>
+    <ion-list class="group">
       <ion-item>
         <ion-select
           name="account"
@@ -33,49 +33,50 @@
           [(ngModel)]="accountId"
         >
           @for (account of accounts(); track account.id) {
-          <ion-select-option [value]="account.id">{{ account.name }}</ion-select-option>
+            <ion-select-option [value]="account.id">{{ account.name }}</ion-select-option>
           }
         </ion-select>
       </ion-item>
       @if (type() === 'transfer') {
-      <ion-item>
-        <ion-select
-          name="destination"
-          label="To account"
-          labelPlacement="stacked"
-          interface="action-sheet"
-          [(ngModel)]="destinationAccountId"
-        >
-          @for (account of accounts(); track account.id) {
-          <ion-select-option [value]="account.id">{{ account.name }}</ion-select-option>
-          }
-        </ion-select>
-      </ion-item>
-      @if (changesCurrency()) {
-      <ion-item>
-        <ion-input
-          name="destinationAmount"
-          label="Amount received {{ destinationCurrency() }}"
-          labelPlacement="stacked"
-          inputmode="decimal"
-          placeholder="0"
-          [(ngModel)]="destinationAmountText"
-        ></ion-input>
-      </ion-item>
-      } } @else {
-      <ion-item>
-        <ion-select
-          name="category"
-          label="Category"
-          labelPlacement="stacked"
-          interface="action-sheet"
-          [(ngModel)]="categoryId"
-        >
-          @for (category of availableCategories(); track category.id) {
-          <ion-select-option [value]="category.id">{{ category.name }}</ion-select-option>
-          }
-        </ion-select>
-      </ion-item>
+        <ion-item>
+          <ion-select
+            name="destination"
+            label="To account"
+            labelPlacement="stacked"
+            interface="action-sheet"
+            [(ngModel)]="destinationAccountId"
+          >
+            @for (account of accounts(); track account.id) {
+              <ion-select-option [value]="account.id">{{ account.name }}</ion-select-option>
+            }
+          </ion-select>
+        </ion-item>
+        @if (changesCurrency()) {
+          <ion-item>
+            <ion-input
+              name="destinationAmount"
+              label="Amount received {{ destinationCurrency() }}"
+              labelPlacement="stacked"
+              inputmode="decimal"
+              placeholder="0"
+              [(ngModel)]="destinationAmountText"
+            ></ion-input>
+          </ion-item>
+        }
+      } @else {
+        <ion-item>
+          <ion-select
+            name="category"
+            label="Category"
+            labelPlacement="stacked"
+            interface="action-sheet"
+            [(ngModel)]="categoryId"
+          >
+            @for (category of availableCategories(); track category.id) {
+              <ion-select-option [value]="category.id">{{ category.name }}</ion-select-option>
+            }
+          </ion-select>
+        </ion-item>
       }
       <ion-item>
         <ion-input
@@ -95,28 +96,34 @@
         ></ion-input>
       </ion-item>
       @if (!id()) {
-      <ion-item>
-        <ion-select
-          name="frequency"
-          label="Repeat"
-          labelPlacement="stacked"
-          interface="action-sheet"
-          [(ngModel)]="frequency"
-        >
-          <ion-select-option value="none">Never</ion-select-option>
-          <ion-select-option value="weekly">Every week</ion-select-option>
-          <ion-select-option value="monthly">Every month</ion-select-option>
-          <ion-select-option value="yearly">Every year</ion-select-option>
-        </ion-select>
-      </ion-item>
+        <ion-item>
+          <ion-select
+            name="frequency"
+            label="Repeat"
+            labelPlacement="stacked"
+            interface="action-sheet"
+            [(ngModel)]="frequency"
+          >
+            <ion-select-option value="none">Never</ion-select-option>
+            <ion-select-option value="weekly">Every week</ion-select-option>
+            <ion-select-option value="monthly">Every month</ion-select-option>
+            <ion-select-option value="yearly">Every year</ion-select-option>
+          </ion-select>
+        </ion-item>
       }
     </ion-list>
     @if (error()) {
-    <p role="alert"><ion-text color="danger">{{ error() }}</ion-text></p>
+      <p class="form-error" role="alert">{{ error() }}</p>
     }
-    <ion-button type="submit" expand="block" [disabled]="saving()">Save</ion-button>
   </form>
   @if (id(); as id) {
-  <ion-button expand="block" fill="clear" color="danger" (click)="delete(id)">Delete</ion-button>
+    <ion-button expand="block" fill="clear" color="danger" (click)="delete(id)">Delete</ion-button>
   }
 </ion-content>
+<ion-footer>
+  <ion-toolbar>
+    <ion-button type="submit" form="transaction-form" expand="block" [disabled]="saving()"
+      >Save</ion-button
+    >
+  </ion-toolbar>
+</ion-footer>

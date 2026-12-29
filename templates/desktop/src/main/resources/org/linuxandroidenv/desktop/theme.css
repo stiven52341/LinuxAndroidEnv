@@ -1,0 +1,99 @@
+/* Look of the app. See docs/design.md. */
+.root {
+  -app-background: #f4f6f6;
+  -app-surface: #ffffff;
+  -app-text: #16201e;
+  -app-muted: #5a6764;
+  -app-line: #e2e7e6;
+  -app-accent: #2f5bd0;
+  -app-accent-text: #ffffff;
+  -app-accent-soft: #e3eafb;
+
+  -fx-background-color: -app-background;
+  -fx-accent: -app-accent;
+  -fx-focus-color: -app-accent;
+  -fx-faint-focus-color: transparent;
+  -fx-font-size: 16px;
+}
+
+@media (prefers-color-scheme: dark) {
+  .root {
+    -app-background: #101413;
+    -app-surface: #1a201f;
+    -app-text: #eef2f1;
+    -app-muted: #9aa8a5;
+    -app-line: #2a3230;
+    -app-accent: #9bb4ff;
+    -app-accent-text: #0c1c4a;
+    -app-accent-soft: #25304f;
+  }
+}
+
+.label {
+  -fx-text-fill: -app-text;
+}
+
+.title {
+  -fx-font-size: 24px;
+  -fx-font-weight: bold;
+}
+
+.muted {
+  -fx-font-size: 14px;
+  -fx-text-fill: -app-muted;
+}
+
+.page {
+  -fx-padding: 24px 16px;
+  -fx-spacing: 16px;
+}
+
+/* Group of related content. */
+.group {
+  -fx-background-color: -app-surface;
+  -fx-background-radius: 16px;
+  -fx-padding: 16px;
+  -fx-spacing: 4px;
+}
+
+.button {
+  -fx-background-color: -app-accent;
+  -fx-background-radius: 12px;
+  -fx-cursor: hand;
+  -fx-font-weight: bold;
+  -fx-min-height: 48px;
+  -fx-padding: 0 20px;
+  -fx-text-fill: -app-accent-text;
+}
+
+.button:hover {
+  -fx-opacity: 0.9;
+}
+
+.button:focus-visible,
+.navigation .toggle-button:focus-visible {
+  -fx-border-color: -app-text;
+  -fx-border-radius: 12px;
+  -fx-border-width: 2px;
+}
+
+.navigation {
+  -fx-background-color: -app-surface;
+  -fx-padding: 8px;
+  -fx-spacing: 4px;
+}
+
+.navigation .toggle-button {
+  -fx-background-color: transparent;
+  -fx-background-radius: 12px;
+  -fx-cursor: hand;
+  -fx-min-height: 48px;
+  -fx-padding: 0 16px;
+  -fx-text-fill: -app-muted;
+}
+
+.navigation .toggle-button:selected {
+  -fx-background-color: -app-accent-soft;
+  -fx-font-weight: bold;
+  -fx-text-fill: -app-accent;
+}

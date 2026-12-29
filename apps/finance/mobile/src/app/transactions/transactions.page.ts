@@ -1,20 +1,20 @@
-import { Component, inject, signal } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IonicModule, ViewWillEnter } from '@ionic/angular/lazy';
 
 import { AccountRepository } from '../accounts/account.repository';
-import { monthOf, today } from '../shared/dates';
+import { formatDate, monthOf, today } from '../shared/dates';
 import { MoneyPipe } from '../shared/money.pipe';
 import { MonthPickerComponent } from '../shared/month-picker.component';
-import { TransactionListItem } from './transaction';
+import { TransactionListItem, groupByDay } from './transaction';
 import { TransactionRepository } from './transaction.repository';
 
 /** Transactions of a month. */
 @Component({
   selector: 'app-transactions',
-  imports: [DatePipe, IonicModule, MoneyPipe, MonthPickerComponent, RouterLink],
+  imports: [IonicModule, MoneyPipe, MonthPickerComponent, RouterLink],
   templateUrl: 'transactions.page.html',
+  styleUrl: 'transactions.page.scss',
 })
 export class TransactionsPage implements ViewWillEnter {
   private readonly transactions = inject(TransactionRepository);
@@ -22,12 +22,17 @@ export class TransactionsPage implements ViewWillEnter {
 
   protected readonly month = signal(monthOf(today()));
   protected readonly items = signal<TransactionListItem[]>([]);
+  protected readonly days = computed(() => groupByDay(this.items()));
   protected readonly loaded = signal(false);
   protected readonly hasAccounts = signal(true);
 
   async ionViewWillEnter(): Promise<void> {
     this.hasAccounts.set((await this.accounts.list()).length > 0);
     await this.show(this.month());
+  }
+
+  protected dayLabel(date: string): string {
+    return date === today() ? 'Today' : formatDate(date);
   }
 
   protected async show(month: string): Promise<void> {

@@ -13,6 +13,7 @@ import { BudgetRepository } from './budget.repository';
   selector: 'app-budgets',
   imports: [IonicModule, MoneyPipe, MonthPickerComponent, RouterLink],
   templateUrl: 'budgets.page.html',
+  styleUrl: 'budgets.page.scss',
 })
 export class BudgetsPage implements ViewWillEnter {
   private readonly repository = inject(BudgetRepository);

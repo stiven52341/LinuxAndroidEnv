@@ -1,0 +1,153 @@
+// Look of the Ionic components in every app. See docs/design.md.
+$wide-screen: 768px;
+
+// Centers the content of wide screens and keeps it at the edges of narrow ones.
+$side-space: max(0px, calc((100% - var(--app-content-width)) / 2));
+
+ion-header.header-md,
+ion-footer.footer-md {
+  box-shadow: none;
+}
+
+ion-toolbar {
+  --border-width: 0;
+  --padding-start: #{$side-space};
+  --padding-end: #{$side-space};
+}
+
+ion-title {
+  font-size: 1.5rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+ion-content {
+  --padding-start: #{$side-space};
+  --padding-end: #{$side-space};
+  --padding-bottom: 24px;
+}
+
+// Group of related rows.
+ion-list.group {
+  background: var(--app-surface);
+  border-radius: var(--app-group-radius);
+  margin: 0 16px 16px;
+  overflow: hidden;
+  padding: 0;
+
+  > ion-item {
+    --min-height: 56px;
+
+    &:last-child {
+      --border-width: 0;
+      --inner-border-width: 0;
+    }
+  }
+}
+
+// Heading of a group.
+.group-title {
+  color: var(--app-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+  margin: 16px 32px 8px;
+}
+
+ion-label p,
+ion-note {
+  color: var(--app-muted);
+}
+
+ion-button {
+  --border-radius: var(--app-control-radius);
+  --box-shadow: none;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+
+  &[expand='block'] {
+    margin: 8px 16px;
+    min-height: 52px;
+  }
+}
+
+// The class attribute gives priority over the green that Ionic uses for valid values.
+ion-item ion-input[class],
+ion-item ion-select[class] {
+  --highlight-color-focused: var(--ion-color-primary);
+  --highlight-color-valid: var(--ion-color-primary);
+}
+
+// Help below an input, separated from the edge of its group.
+ion-item ion-input .input-bottom.input-bottom {
+  border-top: 0;
+  color: var(--app-muted);
+  padding-bottom: 12px;
+}
+
+// Stays next to the content on wide screens.
+ion-fab[horizontal='end'] {
+  bottom: 16px;
+  inset-inline-end: calc(#{$side-space} + 16px);
+}
+
+ion-fab-button {
+  --border-radius: var(--app-group-radius);
+  --box-shadow: 0 2px 8px rgb(0 0 0 / 20%);
+}
+
+ion-segment {
+  --background: var(--app-line);
+  margin: 0 16px 16px;
+  width: auto;
+}
+
+ion-segment-button {
+  --color-checked: var(--app-text);
+  --indicator-color: var(--app-surface);
+  min-height: 44px;
+  min-width: 0;
+}
+
+ion-alert,
+ion-action-sheet {
+  --background: var(--app-surface);
+}
+
+// Message of a page that has nothing to list yet.
+.empty {
+  color: var(--app-muted);
+  margin: 64px 32px;
+  text-align: center;
+}
+
+// Labels must fit in narrow phones and with large system fonts.
+ion-tab-button {
+  --padding-start: 2px;
+  --padding-end: 2px;
+  flex: 1 1 0;
+  letter-spacing: 0;
+  min-width: 0;
+}
+
+// The bar at the bottom becomes a rail at the side.
+@media (min-width: $wide-screen) {
+  ion-tabs.app-tabs {
+    flex-direction: row-reverse;
+  }
+
+  .app-tabs ion-tab-bar {
+    border-inline-end: 1px solid var(--app-line);
+    border-top: 0;
+    flex-direction: column;
+    height: 100%;
+    justify-content: flex-start;
+    padding-top: 16px;
+    width: 104px;
+  }
+
+  .app-tabs ion-tab-button {
+    flex: 0 0 72px;
+    width: 100%;
+  }
+}

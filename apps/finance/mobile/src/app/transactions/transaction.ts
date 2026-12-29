@@ -29,3 +29,23 @@ export interface TransactionListItem extends Transaction {
   categoryName: string | null;
   destinationAccountName: string | null;
 }
+
+/** Transactions of one day. */
+export interface TransactionDay {
+  date: string;
+  items: TransactionListItem[];
+}
+
+/** Groups transactions ordered by date into days, keeping their order. */
+export function groupByDay(items: TransactionListItem[]): TransactionDay[] {
+  const days: TransactionDay[] = [];
+  for (const item of items) {
+    const last = days.at(-1);
+    if (last?.date === item.date) {
+      last.items.push(item);
+    } else {
+      days.push({ date: item.date, items: [item] });
+    }
+  }
+  return days;
+}

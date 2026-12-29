@@ -12,3 +12,20 @@ export interface Account {
 export interface AccountWithBalance extends Account {
   balance: number;
 }
+
+/** Money in all the accounts of a currency, in minor units. */
+export interface CurrencyTotal {
+  currency: string;
+  amount: number;
+}
+
+/** Adds up the balances of each currency, ordered by currency. */
+export function totalsByCurrency(accounts: AccountWithBalance[]): CurrencyTotal[] {
+  const totals = new Map<string, number>();
+  for (const { currency, balance } of accounts) {
+    totals.set(currency, (totals.get(currency) ?? 0) + balance);
+  }
+  return [...totals]
+    .map(([currency, amount]) => ({ currency, amount }))
+    .sort((first, second) => first.currency.localeCompare(second.currency));
+}

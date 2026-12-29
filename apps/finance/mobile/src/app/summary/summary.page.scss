@@ -1,42 +1,42 @@
-h2 {
-  margin-top: 8px;
-}
-
-h3 {
-  font-size: 1rem;
-  margin: 24px 0 8px;
-}
-
 .totals {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 24px;
-  margin: 0;
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  margin: 0 16px 24px;
+
+  div {
+    background: var(--app-surface);
+    border-radius: var(--app-group-radius);
+    padding: 16px;
+  }
 
   dt {
-    color: var(--ion-color-medium);
+    color: var(--app-muted);
     font-size: 0.875rem;
   }
 
   dd {
     font-size: 1.125rem;
+    font-variant-numeric: tabular-nums;
     font-weight: 600;
-    margin: 0;
+    margin: 4px 0 0;
+    overflow-wrap: anywhere;
   }
 }
 
 .chart {
+  background: var(--app-surface);
+  border-radius: var(--app-group-radius);
+  display: grid;
+  gap: 20px;
   list-style: none;
-  margin: 0;
-  padding: 0;
-
-  li {
-    margin-bottom: 14px;
-  }
+  margin: 0 16px 16px;
+  padding: 20px 16px;
 
   small {
-    color: var(--ion-color-medium);
+    color: var(--app-muted);
     display: inline-block;
+    font-weight: 400;
     min-width: 3em;
     text-align: end;
   }
@@ -44,14 +44,20 @@ h3 {
 
 .labels {
   display: flex;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 0 12px;
   justify-content: space-between;
-  margin-bottom: 4px;
+  margin-bottom: 8px;
+}
+
+.track {
+  background: var(--app-line);
+  border-radius: 4px;
 }
 
 .bar {
-  background: var(--app-chart-bar);
-  border-radius: 0 4px 4px 0;
-  height: 10px;
-  min-width: 2px;
+  background: var(--ion-color-primary);
+  border-radius: 4px;
+  height: 8px;
+  min-width: 4px;
 }

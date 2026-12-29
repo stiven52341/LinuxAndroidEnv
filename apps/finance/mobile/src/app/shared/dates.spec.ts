@@ -1,8 +1,15 @@
-import { addMonths, occurrenceDate, today } from './dates';
+import { addMonths, formatDate, occurrenceDate, today } from './dates';
 
 describe('today', () => {
   it('uses the calendar day of the device', () => {
     expect(today(new Date(2026, 0, 5, 23, 59))).toBe('2026-01-05');
+  });
+});
+
+describe('formatDate', () => {
+  it('does not move the day in any time zone', () => {
+    expect(formatDate('2026-03-01')).toContain('1');
+    expect(formatDate('2026-03-01')).not.toMatch(/28|2\b/);
   });
 });
 

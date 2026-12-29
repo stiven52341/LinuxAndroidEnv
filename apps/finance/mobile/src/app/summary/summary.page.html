@@ -4,46 +4,48 @@
   </ion-toolbar>
   <app-month-picker [month]="month()" (monthChange)="show($event)"></app-month-picker>
 </ion-header>
-<ion-content class="ion-padding">
+<ion-content>
   @if (loaded() && summaries().length === 0) {
-  <p class="empty">No income or expenses in this month.</p>
-  } @for (summary of summaries(); track summary.currency) {
-  <section [attr.aria-label]="summary.currency">
-    <h2>{{ summary.currency }}</h2>
-    <dl class="totals">
-      <div>
-        <dt>Income</dt>
-        <dd>{{ summary.income | money: summary.currency }}</dd>
+    <p class="empty">No income or expenses in this month.</p>
+  }
+  @for (summary of summaries(); track summary.currency) {
+    <section [attr.aria-label]="summary.currency">
+      <div class="figure">
+        <p>Spent</p>
+        <strong>{{ summary.expenses | money: summary.currency }}</strong>
       </div>
-      <div>
-        <dt>Expenses</dt>
-        <dd>{{ summary.expenses | money: summary.currency }}</dd>
-      </div>
-      <div>
-        <dt>Balance</dt>
-        <dd>{{ summary.income - summary.expenses | money: summary.currency }}</dd>
-      </div>
-    </dl>
-    @if (summary.expensesByCategory.length > 0) {
-    <h3>Expenses by category</h3>
-    <ul class="chart">
-      @for (category of summary.expensesByCategory; track category.categoryId) {
-      <li>
-        <div class="labels">
-          <span>{{ category.categoryName }}</span>
-          <span class="amount">
-            {{ category.amount | money: summary.currency }}
-            <small>{{ category.amount / summary.expenses | percent }}</small>
-          </span>
+      <dl class="totals">
+        <div>
+          <dt>Income</dt>
+          <dd>{{ summary.income | money: summary.currency }}</dd>
         </div>
-        <div
-          class="bar"
-          [style.width.%]="(100 * category.amount) / summary.expensesByCategory[0].amount"
-        ></div>
-      </li>
+        <div>
+          <dt>Balance</dt>
+          <dd>{{ summary.income - summary.expenses | money: summary.currency }}</dd>
+        </div>
+      </dl>
+      @if (summary.expensesByCategory.length > 0) {
+        <h2 class="group-title">By category</h2>
+        <ul class="chart">
+          @for (category of summary.expensesByCategory; track category.categoryId) {
+            <li>
+              <div class="labels">
+                <span>{{ category.categoryName }}</span>
+                <span class="amount">
+                  {{ category.amount | money: summary.currency }}
+                  <small>{{ category.amount / summary.expenses | percent }}</small>
+                </span>
+              </div>
+              <div class="track">
+                <div
+                  class="bar"
+                  [style.width.%]="(100 * category.amount) / summary.expensesByCategory[0].amount"
+                ></div>
+              </div>
+            </li>
+          }
+        </ul>
       }
-    </ul>
-    }
-  </section>
+    </section>
   }
 </ion-content>

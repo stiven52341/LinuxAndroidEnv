@@ -25,6 +25,7 @@ const TOAST_MILLISECONDS = 5000;
   selector: 'app-transaction-form',
   imports: [FormsModule, IonicModule],
   templateUrl: 'transaction-form.page.html',
+  styleUrl: 'transaction-form.page.scss',
 })
 export class TransactionFormPage implements OnInit {
   private readonly transactions = inject(TransactionRepository);

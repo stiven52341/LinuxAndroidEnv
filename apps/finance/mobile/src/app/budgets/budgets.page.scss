@@ -1,0 +1,21 @@
+.budget {
+  margin: 16px 0;
+}
+
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  justify-content: space-between;
+}
+
+ion-progress-bar {
+  --background: var(--app-line);
+  border-radius: 4px;
+  height: 8px;
+  margin: 8px 0;
+
+  &.exceeded {
+    --progress-background: var(--ion-color-danger);
+  }
+}

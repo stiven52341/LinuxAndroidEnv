@@ -6,39 +6,59 @@
 </ion-header>
 <ion-content>
   @if (!hasAccounts()) {
-  <div class="empty">
-    <p>Create an account, such as your wallet or your bank, to start.</p>
-    <ion-button routerLink="/accounts/new">Create account</ion-button>
-  </div>
+    <div class="empty">
+      <p>Create an account, such as your wallet or your bank, to start.</p>
+      <ion-button routerLink="/accounts/new">Create account</ion-button>
+    </div>
   } @else if (loaded() && items().length === 0) {
-  <p class="empty">No transactions in this month.</p>
+    <p class="empty">No transactions in this month.</p>
   }
-  <ion-list>
-    @for (item of items(); track item.id) {
-    <ion-item [routerLink]="['/transactions', item.id]" [detail]="false">
-      <ion-label>
-        <h2>
-          @if (item.type === 'transfer') { {{ item.accountName }} → {{ item.destinationAccountName
-          }} } @else { {{ item.categoryName }} }
-        </h2>
-        <p>
-          {{ item.date | date: 'mediumDate' }} · {{ item.type === 'transfer' ? 'Transfer' :
-          item.accountName }} @if (item.note) { · {{ item.note }} }
-        </p>
-      </ion-label>
-      <ion-text slot="end" class="amount">
-        @switch (item.type) { @case ('income') { +{{ item.amount | money: item.currency }} } @case
-        ('expense') { −{{ item.amount | money: item.currency }} } @default { {{ item.amount | money:
-        item.currency }} } }
-      </ion-text>
-    </ion-item>
-    }
-  </ion-list>
+  @for (day of days(); track day.date) {
+    <h2 class="group-title">{{ dayLabel(day.date) }}</h2>
+    <ion-list class="group">
+      @for (item of day.items; track item.id) {
+        <ion-item [routerLink]="['/transactions', item.id]" [detail]="false">
+          <div slot="start" class="mark" aria-hidden="true">
+            @if (item.categoryName) {
+              {{ item.categoryName.charAt(0) }}
+            } @else {
+              <ion-icon name="swap-horizontal"></ion-icon>
+            }
+          </div>
+          <ion-label>
+            <h2>{{ item.categoryName ?? 'Transfer' }}</h2>
+            <p>
+              {{ item.accountName }}
+              @if (item.destinationAccountName) {
+                → {{ item.destinationAccountName }}
+              }
+              @if (item.note) {
+                · {{ item.note }}
+              }
+            </p>
+          </ion-label>
+          <span slot="end" class="amount" [class.income]="item.type === 'income'">
+            @switch (item.type) {
+              @case ('income') {
+                +{{ item.amount | money: item.currency }}
+              }
+              @case ('expense') {
+                −{{ item.amount | money: item.currency }}
+              }
+              @default {
+                {{ item.amount | money: item.currency }}
+              }
+            }
+          </span>
+        </ion-item>
+      }
+    </ion-list>
+  }
   @if (hasAccounts()) {
-  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
-    <ion-fab-button routerLink="/transactions/new" aria-label="Add transaction">
-      <ion-icon name="add" aria-hidden="true"></ion-icon>
-    </ion-fab-button>
-  </ion-fab>
+    <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+      <ion-fab-button routerLink="/transactions/new" aria-label="Add transaction">
+        <ion-icon name="add" aria-hidden="true"></ion-icon>
+      </ion-fab-button>
+    </ion-fab>
   }
 </ion-content>

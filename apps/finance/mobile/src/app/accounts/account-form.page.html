@@ -6,9 +6,9 @@
     <ion-title>{{ id() ? 'Edit account' : 'New account' }}</ion-title>
   </ion-toolbar>
 </ion-header>
-<ion-content class="ion-padding">
-  <form (ngSubmit)="save()">
-    <ion-list lines="full">
+<ion-content>
+  <form id="account-form" (ngSubmit)="save()">
+    <ion-list class="group">
       <ion-item>
         <ion-input name="name" label="Name" labelPlacement="stacked" [(ngModel)]="name"></ion-input>
       </ion-item>
@@ -22,7 +22,7 @@
           [(ngModel)]="currency"
         >
           @for (option of currencies; track option.code) {
-          <ion-select-option [value]="option.code">{{ option.label }}</ion-select-option>
+            <ion-select-option [value]="option.code">{{ option.label }}</ion-select-option>
           }
         </ion-select>
       </ion-item>
@@ -37,17 +37,19 @@
       </ion-item>
     </ion-list>
     @if (error()) {
-    <p role="alert"><ion-text color="danger">{{ error() }}</ion-text></p>
+      <p class="form-error" role="alert">{{ error() }}</p>
     }
-    <ion-button type="submit" expand="block">Save</ion-button>
   </form>
   @if (inUse()) {
-  <p>
-    <ion-note>
+    <p class="form-note">
       This account has transactions, so its currency cannot change and it cannot be deleted.
-    </ion-note>
-  </p>
+    </p>
   } @else if (id(); as id) {
-  <ion-button expand="block" fill="clear" color="danger" (click)="delete(id)">Delete</ion-button>
+    <ion-button expand="block" fill="clear" color="danger" (click)="delete(id)">Delete</ion-button>
   }
 </ion-content>
+<ion-footer>
+  <ion-toolbar>
+    <ion-button type="submit" form="account-form" expand="block">Save</ion-button>
+  </ion-toolbar>
+</ion-footer>

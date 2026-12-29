@@ -18,4 +18,5 @@ All notable changes to this project are documented here, following [Keep a Chang
 
 ### Changed
 
+- New design system, applied to the templates and the Finance mobile app: modern, minimalist and responsive, with light and dark themes.
 - The sync engine moved from Rust to Spring Boot, and storage from PostgreSQL to SQLite (ADR 0004).

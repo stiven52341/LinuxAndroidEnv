@@ -39,6 +39,16 @@ export function formatMonth(month: string): string {
   }).format(new Date(firstDay(month)));
 }
 
+/** Text of a day, with its weekday, in the language of the device. */
+export function formatDate(date: string): string {
+  return new Intl.DateTimeFormat(undefined, {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'UTC',
+  }).format(new Date(date));
+}
+
 /**
  * Day of one occurrence of something that repeats. It is always calculated from the start, so a
  * monthly repetition that starts on the 31st uses the last day of shorter months and then

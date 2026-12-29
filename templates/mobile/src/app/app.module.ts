@@ -10,7 +10,7 @@ import { LocalDatabaseService } from './database/local-database.service';
 
 @NgModule({
   declarations: [AppComponent],
-  imports: [BrowserModule, IonicModule.forRoot(), AppRoutingModule],
+  imports: [BrowserModule, IonicModule.forRoot({ mode: 'md' }), AppRoutingModule],
   providers: [
     { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
     provideAppInitializer(() => inject(LocalDatabaseService).openOnDevice()),
