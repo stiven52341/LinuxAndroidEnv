@@ -36,7 +36,7 @@ LinuxAndroidEnv is an open-source (GPL-3.0) suite of apps that sync important da
 - Use **pnpm** for all JavaScript/TypeScript work; never use npm or commit `package-lock.json`.
 - Keep desktop and mobile behavior consistent for each app.
 - Database changes go through versioned migrations.
-- Do not commit, push, or open a PR unless the user asks. When asked, commit on the current branch; do not create a branch per task.
+- Commit finished work without asking, on the current branch, once its checks pass. Do not push, open a PR or create a branch unless the user asks.
 - Commit messages end with the attribution line required by the session instructions.
 - Report results honestly: if tests or lint fail, or something was skipped, say so with the output.
 - Ask before destructive or hard-to-reverse actions (deleting files, force-push, rewriting history).
