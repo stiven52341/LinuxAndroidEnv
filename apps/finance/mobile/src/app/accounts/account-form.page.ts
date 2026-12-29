@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, input, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { IonicModule, NavController } from '@ionic/angular/lazy';
 
@@ -7,6 +7,7 @@ import { ConfirmService } from '../shared/confirm.service';
 import { InvalidInputError, requireText, toFormError } from '../shared/form-error';
 import { parseAmount, toAmountText } from '../shared/money';
 import { Account } from './account';
+import { ACCOUNT_TYPES, AccountType, accountTypeInfo } from './account-type';
 import { AccountRepository } from './account.repository';
 
 const LIST_URL = '/tabs/accounts';
@@ -25,8 +26,12 @@ export class AccountFormPage implements OnInit {
   /** Id of the account to edit, from the route. Not present when creating one. */
   readonly id = input<string>();
 
+  protected readonly types = ACCOUNT_TYPES;
   protected readonly name = signal('');
+  protected readonly type = signal<AccountType>('checking');
+  protected readonly isDebt = computed(() => accountTypeInfo(this.type()).isDebt);
   protected readonly currency = signal('');
+  /** Opening balance or, in a debt, the positive amount that is owed. */
   protected readonly openingBalanceText = signal('0');
   protected readonly inUse = signal(false);
   protected readonly error = signal('');
@@ -37,10 +42,25 @@ export class AccountFormPage implements OnInit {
     const account = accounts.find((candidate) => candidate.id === id);
     if (account) {
       this.name.set(account.name);
-      this.openingBalanceText.set(toAmountText(account.openingBalance, account.currency));
+      this.type.set(account.type);
+      this.openingBalanceText.set(
+        toAmountText(this.applySign(account.openingBalance), account.currency),
+      );
       this.inUse.set(await this.repository.isInUse(account.id));
     }
     this.currency.set((account ?? accounts[0])?.currency ?? '');
+  }
+
+  protected changeType(type: AccountType): void {
+    const wasDebt = this.isDebt();
+    this.type.set(type);
+    // An existing balance keeps its meaning. In a new account the user has just typed the amount.
+    if (this.id() && wasDebt !== this.isDebt()) {
+      const amount = parseAmount(this.openingBalanceText(), this.currency());
+      if (amount) {
+        this.openingBalanceText.set(toAmountText(-amount, this.currency()));
+      }
+    }
   }
 
   protected async save(): Promise<void> {
@@ -67,6 +87,17 @@ export class AccountFormPage implements OnInit {
     if (openingBalance === null) {
       throw new InvalidInputError('Enter a valid balance, without thousands separators');
     }
-    return { id: this.id() ?? crypto.randomUUID(), name, currency, openingBalance };
+    return {
+      id: this.id() ?? crypto.randomUUID(),
+      name,
+      type: this.type(),
+      currency,
+      openingBalance: this.applySign(openingBalance),
+    };
+  }
+
+  /** Converts a stored balance into the amount of the form, and the other way around. */
+  private applySign(amount: number): number {
+    return this.isDebt() ? 0 - amount : amount;
   }
 }

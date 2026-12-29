@@ -12,15 +12,33 @@
       <ion-item>
         <ion-input name="name" label="Name" labelPlacement="stacked" [(ngModel)]="name"></ion-input>
       </ion-item>
+      <ion-item>
+        <ion-select
+          name="type"
+          label="Type"
+          labelPlacement="stacked"
+          interface="action-sheet"
+          [ngModel]="type()"
+          (ngModelChange)="changeType($event)"
+        >
+          @for (option of types; track option.type) {
+            <ion-select-option [value]="option.type">{{ option.label }}</ion-select-option>
+          }
+        </ion-select>
+      </ion-item>
       <app-currency-picker [disabled]="inUse()" [(value)]="currency"></app-currency-picker>
       <ion-item>
         <ion-input
           name="openingBalance"
           type="number"
           step="any"
-          label="Opening balance"
+          [label]="isDebt() ? 'Amount owed' : 'Opening balance'"
           labelPlacement="stacked"
-          helperText="Money in the account before the first transaction"
+          [helperText]="
+            isDebt()
+              ? 'What you owed before the first transaction. Record your payments as transfers.'
+              : 'Money in the account before the first transaction'
+          "
           [value]="openingBalanceText()"
           (ionInput)="openingBalanceText.set($event.detail.value ?? '')"
         ></ion-input>

@@ -13,11 +13,24 @@ export const SALARY_ID = '5b0f4b0e-0c0a-4d53-9a35-3f1d5a1c0007';
 export const WALLET: Account = {
   id: 'wallet',
   name: 'Wallet',
+  type: 'cash',
   currency: 'EUR',
   openingBalance: 10_000,
 };
-export const BANK: Account = { id: 'bank', name: 'Bank', currency: 'EUR', openingBalance: 0 };
-export const DOLLARS: Account = { id: 'usd', name: 'Dollars', currency: 'USD', openingBalance: 0 };
+export const BANK: Account = {
+  id: 'bank',
+  name: 'Bank',
+  type: 'checking',
+  currency: 'EUR',
+  openingBalance: 0,
+};
+export const DOLLARS: Account = {
+  id: 'usd',
+  name: 'Dollars',
+  type: 'savings',
+  currency: 'USD',
+  openingBalance: 0,
+};
 
 /** Configures the injector with an empty in-memory database and returns it. */
 export async function provideMemoryDatabase(): Promise<MemoryDatabase> {
@@ -60,3 +73,11 @@ export function transfer(changes: Partial<Transaction> = {}): Transaction {
     ...changes,
   });
 }
+
+export const CARD: Account = {
+  id: 'card',
+  name: 'Card',
+  type: 'credit_card',
+  currency: 'EUR',
+  openingBalance: -30_000,
+};

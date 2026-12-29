@@ -1,14 +1,17 @@
-/** Place where money is kept, such as a bank account or a wallet. */
+import { AccountType, accountTypeInfo } from './account-type';
+
+/** Place where money is kept or owed, such as a wallet, a bank account or a credit card. */
 export interface Account {
   id: string;
   name: string;
+  type: AccountType;
   /** ISO 4217 code. */
   currency: string;
-  /** Minor units the account had before its first transaction. */
+  /** Minor units before the first transaction; negative if they are owed. */
   openingBalance: number;
 }
 
-/** Account with its current balance in minor units. */
+/** Account with its current balance in minor units; negative if it is owed. */
 export interface AccountWithBalance extends Account {
   balance: number;
 }
@@ -28,4 +31,21 @@ export function totalsByCurrency(accounts: AccountWithBalance[]): CurrencyTotal[
   return [...totals]
     .map(([currency, amount]) => ({ currency, amount }))
     .sort((first, second) => first.currency.localeCompare(second.currency));
+}
+
+/** Accounts shown together. */
+export interface AccountGroup {
+  title: string;
+  /** Whether the amounts are what the user owes. */
+  isDebt: boolean;
+  accounts: AccountWithBalance[];
+}
+
+/** Separates what the user has from what the user owes, without empty groups. */
+export function groupAccounts(accounts: AccountWithBalance[]): AccountGroup[] {
+  const isDebt = ({ type }: Account) => accountTypeInfo(type).isDebt;
+  return [
+    { title: 'What you have', isDebt: false, accounts: accounts.filter((a) => !isDebt(a)) },
+    { title: 'What you owe', isDebt: true, accounts: accounts.filter(isDebt) },
+  ].filter((group) => group.accounts.length > 0);
 }

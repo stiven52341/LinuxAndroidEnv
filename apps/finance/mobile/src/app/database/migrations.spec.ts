@@ -1,5 +1,5 @@
 import { MemoryDatabase } from '../../testing/memory-database';
-import { migrate } from './migrations';
+import { MIGRATIONS, migrate } from './migrations';
 
 describe('migrate', () => {
   it('applies only the migrations that are missing', async () => {
@@ -22,5 +22,20 @@ describe('migrate', () => {
 
     await migrate(database, ['CREATE TABLE item (name TEXT);']);
     expect(await database.query('SELECT name FROM item')).toEqual([]);
+  });
+
+  it('keeps the accounts created before they had a type', async () => {
+    const database = new MemoryDatabase();
+    await migrate(database, MIGRATIONS.slice(0, 1));
+    await database.run(
+      'INSERT INTO accounts (id, name, currency, opening_balance) VALUES (?, ?, ?, ?)',
+      ['old', 'Old', 'DOP', 500],
+    );
+
+    await migrate(database);
+
+    expect(await database.query('SELECT * FROM accounts')).toMatchObject([
+      { id: 'old', name: 'Old', currency: 'DOP', opening_balance: 500, type: 'other' },
+    ]);
   });
 });

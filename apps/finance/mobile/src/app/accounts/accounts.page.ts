@@ -3,7 +3,8 @@ import { RouterLink } from '@angular/router';
 import { IonicModule, ViewWillEnter } from '@ionic/angular/lazy';
 
 import { MoneyPipe } from '../shared/money.pipe';
-import { AccountWithBalance, totalsByCurrency } from './account';
+import { AccountWithBalance, groupAccounts, totalsByCurrency } from './account';
+import { accountTypeInfo } from './account-type';
 import { AccountRepository } from './account.repository';
 
 /** Accounts with their balances. */
@@ -17,7 +18,15 @@ export class AccountsPage implements ViewWillEnter {
 
   protected readonly accounts = signal<AccountWithBalance[]>([]);
   protected readonly totals = computed(() => totalsByCurrency(this.accounts()));
+  protected readonly groups = computed(() => groupAccounts(this.accounts()));
+  protected readonly typeInfo = accountTypeInfo;
   protected readonly loaded = signal(false);
+
+  /** Amount to show in a group: debts are shown as the positive amount that is owed. */
+  protected shownAmount(balance: number, isDebt: boolean): number {
+    // Subtracting avoids the negative zero that changing the sign would produce.
+    return isDebt ? 0 - balance : balance;
+  }
 
   async ionViewWillEnter(): Promise<void> {
     this.accounts.set(await this.repository.list());

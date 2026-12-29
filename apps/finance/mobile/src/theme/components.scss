@@ -193,3 +193,18 @@ ion-tab-button {
 ion-content:has(ion-fab) {
   --padding-bottom: 96px;
 }
+
+// Icon or initial at the start of a row.
+.mark {
+  align-items: center;
+  background: var(--app-accent-soft);
+  border-radius: 12px;
+  color: var(--ion-color-primary);
+  display: flex;
+  flex: none;
+  font-weight: 650;
+  height: 40px;
+  justify-content: center;
+  margin-inline-end: 16px;
+  width: 40px;
+}

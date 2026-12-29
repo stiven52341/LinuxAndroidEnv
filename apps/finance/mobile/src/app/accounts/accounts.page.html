@@ -5,24 +5,39 @@
 </ion-header>
 <ion-content>
   @if (loaded() && accounts().length === 0) {
-    <p class="empty">Add the places where you keep money, such as your wallet or your bank.</p>
+    <p class="empty">
+      Add the places where you keep or owe money: your wallet, your bank, a credit card or a loan.
+    </p>
   }
   @for (total of totals(); track total.currency) {
     <div class="figure">
-      <p>Total {{ total.currency }}</p>
+      <p>Net worth in {{ total.currency }}</p>
       <strong>{{ total.amount | money: total.currency }}</strong>
     </div>
   }
-  <ion-list class="group">
-    @for (account of accounts(); track account.id) {
-      <ion-item [routerLink]="['/accounts', account.id]" [detail]="false">
-        <ion-label>{{ account.name }}</ion-label>
-        <ion-text slot="end" class="amount" [color]="account.balance < 0 ? 'danger' : undefined">
-          {{ account.balance | money: account.currency }}
-        </ion-text>
-      </ion-item>
-    }
-  </ion-list>
+  @for (group of groups(); track group.title) {
+    <h2 class="group-title">{{ group.title }}</h2>
+    <ion-list class="group">
+      @for (account of group.accounts; track account.id) {
+        <ion-item [routerLink]="['/accounts', account.id]" [detail]="false">
+          <div slot="start" class="mark" aria-hidden="true">
+            <ion-icon [name]="typeInfo(account.type).icon"></ion-icon>
+          </div>
+          <ion-label>
+            <h2>{{ account.name }}</h2>
+            <p>{{ typeInfo(account.type).label }}</p>
+          </ion-label>
+          <ion-text
+            slot="end"
+            class="amount"
+            [color]="!group.isDebt && account.balance < 0 ? 'danger' : undefined"
+          >
+            {{ shownAmount(account.balance, group.isDebt) | money: account.currency }}
+          </ion-text>
+        </ion-item>
+      }
+    </ion-list>
+  }
   <ion-fab slot="fixed" vertical="bottom" horizontal="end">
     <ion-fab-button routerLink="/accounts/new" aria-label="Add account">
       <ion-icon name="add" aria-hidden="true"></ion-icon>

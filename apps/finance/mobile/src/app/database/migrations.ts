@@ -65,6 +65,9 @@ export const MIGRATIONS: readonly string[] = [
     ('5b0f4b0e-0c0a-4d53-9a35-3f1d5a1c0007', 'Salary', 'income'),
     ('5b0f4b0e-0c0a-4d53-9a35-3f1d5a1c0008', 'Other income', 'income');
   `,
+  `
+  ALTER TABLE accounts ADD COLUMN type TEXT NOT NULL DEFAULT 'other';
+  `,
 ];
 
 /** Applies the migrations the database does not have yet. */

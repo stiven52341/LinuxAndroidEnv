@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 
 import {
   BANK,
+  CARD,
   DOLLARS,
   SALARY_ID,
   WALLET,
@@ -66,5 +67,15 @@ describe('AccountRepository', () => {
     await accounts.delete(DOLLARS.id);
 
     expect(await balanceOf(DOLLARS.id)).toBeUndefined();
+  });
+
+  it('reduces a debt when it is paid with a transfer', async () => {
+    await accounts.save(CARD);
+    await transactions.save(expense({ accountId: CARD.id, amount: 5_000 }));
+    await transactions.save(
+      transfer({ destinationAccountId: CARD.id, amount: 20_000, destinationAmount: 20_000 }),
+    );
+
+    expect(await balanceOf(CARD.id)).toBe(-15_000);
   });
 });
