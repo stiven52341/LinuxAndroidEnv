@@ -1,0 +1,53 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/accounts"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ id() ? 'Edit account' : 'New account' }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+<ion-content class="ion-padding">
+  <form (ngSubmit)="save()">
+    <ion-list lines="full">
+      <ion-item>
+        <ion-input name="name" label="Name" labelPlacement="stacked" [(ngModel)]="name"></ion-input>
+      </ion-item>
+      <ion-item>
+        <ion-select
+          name="currency"
+          label="Currency"
+          labelPlacement="stacked"
+          interface="modal"
+          [disabled]="inUse()"
+          [(ngModel)]="currency"
+        >
+          @for (option of currencies; track option.code) {
+          <ion-select-option [value]="option.code">{{ option.label }}</ion-select-option>
+          }
+        </ion-select>
+      </ion-item>
+      <ion-item>
+        <ion-input
+          name="openingBalance"
+          label="Opening balance"
+          labelPlacement="stacked"
+          helperText="Money in the account before the first transaction"
+          [(ngModel)]="openingBalanceText"
+        ></ion-input>
+      </ion-item>
+    </ion-list>
+    @if (error()) {
+    <p role="alert"><ion-text color="danger">{{ error() }}</ion-text></p>
+    }
+    <ion-button type="submit" expand="block">Save</ion-button>
+  </form>
+  @if (inUse()) {
+  <p>
+    <ion-note>
+      This account has transactions, so its currency cannot change and it cannot be deleted.
+    </ion-note>
+  </p>
+  } @else if (id(); as id) {
+  <ion-button expand="block" fill="clear" color="danger" (click)="delete(id)">Delete</ion-button>
+  }
+</ion-content>

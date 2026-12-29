@@ -1,0 +1,41 @@
+# Finance
+
+Expense tracking and personal finance management.
+
+| Project | Status |
+|---|---|
+| [`mobile/`](./mobile) | First version, without sync |
+| `desktop/` | Not started |
+
+## What it does
+
+- **Accounts**, each with one currency and an opening balance. Amounts in different currencies are never added up and there are no exchange rates.
+- **Transactions**: expenses, income and transfers between accounts. A transfer between currencies stores both amounts.
+- **Categories** for expenses and income.
+- **Recurring transactions**, every week, month or year.
+- **Budgets**: a monthly limit per category and currency, with an alert when a new expense exceeds it.
+- **Monthly summary**: income, expenses, and expenses by category.
+
+## Data model
+
+Both projects must follow this model so that they can sync later.
+
+| Table | Content |
+|---|---|
+| `accounts` | Name, currency and opening balance |
+| `categories` | Name and type (`expense` or `income`) |
+| `transactions` | Type, account, amount, date and note, plus a category or a destination |
+| `budgets` | Monthly limit; one per category and currency |
+| `recurring_transactions` | Transaction to repeat, frequency, first date and occurrences already created |
+| `schema_migrations` | Versions of the schema already applied |
+
+Rules:
+
+- **Money** is an integer number of minor units (cents). The decimals of each currency come from `Intl`.
+- **Dates** are calendar days (`YYYY-MM-DD`) without time zone.
+- **Ids** are UUIDs created by the app, so records can be created offline ([ADR 0003](../../docs/adr/0003-sync-model.md)).
+- **Default categories** have fixed ids, so they are the same on every device.
+- **A transfer is one record**, so it can never be half synced.
+- **Balances** are calculated from the transactions, never stored.
+- **Occurrences** of a recurring transaction are created when the app starts or returns to the foreground, including the missed ones. Their ids are derived from the rule and the occurrence number, so two devices do not duplicate them. A monthly rule that starts on the 31st uses the last day of shorter months.
+- Accounts and categories in use cannot be deleted, and the currency of an account in use cannot change.

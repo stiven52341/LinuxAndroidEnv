@@ -1,0 +1,44 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Transactions</ion-title>
+  </ion-toolbar>
+  <app-month-picker [month]="month()" (monthChange)="show($event)"></app-month-picker>
+</ion-header>
+<ion-content>
+  @if (!hasAccounts()) {
+  <div class="empty">
+    <p>Create an account, such as your wallet or your bank, to start.</p>
+    <ion-button routerLink="/accounts/new">Create account</ion-button>
+  </div>
+  } @else if (loaded() && items().length === 0) {
+  <p class="empty">No transactions in this month.</p>
+  }
+  <ion-list>
+    @for (item of items(); track item.id) {
+    <ion-item [routerLink]="['/transactions', item.id]" [detail]="false">
+      <ion-label>
+        <h2>
+          @if (item.type === 'transfer') { {{ item.accountName }} → {{ item.destinationAccountName
+          }} } @else { {{ item.categoryName }} }
+        </h2>
+        <p>
+          {{ item.date | date: 'mediumDate' }} · {{ item.type === 'transfer' ? 'Transfer' :
+          item.accountName }} @if (item.note) { · {{ item.note }} }
+        </p>
+      </ion-label>
+      <ion-text slot="end" class="amount">
+        @switch (item.type) { @case ('income') { +{{ item.amount | money: item.currency }} } @case
+        ('expense') { −{{ item.amount | money: item.currency }} } @default { {{ item.amount | money:
+        item.currency }} } }
+      </ion-text>
+    </ion-item>
+    }
+  </ion-list>
+  @if (hasAccounts()) {
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button routerLink="/transactions/new" aria-label="Add transaction">
+      <ion-icon name="add" aria-hidden="true"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+  }
+</ion-content>

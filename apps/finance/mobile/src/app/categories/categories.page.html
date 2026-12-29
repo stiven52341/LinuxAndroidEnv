@@ -1,0 +1,26 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/more"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Categories</ion-title>
+  </ion-toolbar>
+</ion-header>
+<ion-content>
+  <ion-list>
+    @for (group of groups(); track group.title) {
+    <ion-list-header>
+      <ion-label>{{ group.title }}</ion-label>
+    </ion-list-header>
+    @for (category of group.categories; track category.id) {
+    <ion-item [routerLink]="['/categories', category.id]" [detail]="false">
+      <ion-label>{{ category.name }}</ion-label>
+    </ion-item>
+    } }
+  </ion-list>
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button routerLink="/categories/new" aria-label="Add category">
+      <ion-icon name="add" aria-hidden="true"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>

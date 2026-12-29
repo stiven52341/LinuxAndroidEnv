@@ -74,7 +74,7 @@ Notifications from all apps are delivered to both the desktop and the Android ph
 
 ## Status
 
-Early stage: Phase 0 (foundation) is in place; see [`ROADMAP.md`](./ROADMAP.md). Nothing is usable yet.
+Early stage: the foundation is in place and the [Finance](./apps/finance) mobile app has a first version that runs in a browser and does not sync yet. See [`ROADMAP.md`](./ROADMAP.md).
 
 ## Contributing
 

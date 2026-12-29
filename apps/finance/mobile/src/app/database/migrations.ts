@@ -1,0 +1,87 @@
+import { Database } from './database';
+
+/**
+ * Schema changes in order; the version of each one is its position, starting at 1.
+ * Never edit a released migration: add a new one.
+ */
+export const MIGRATIONS: readonly string[] = [
+  `
+  CREATE TABLE accounts (
+    id TEXT PRIMARY KEY NOT NULL,
+    name TEXT NOT NULL,
+    currency TEXT NOT NULL,
+    opening_balance INTEGER NOT NULL
+  );
+  CREATE TABLE categories (
+    id TEXT PRIMARY KEY NOT NULL,
+    name TEXT NOT NULL,
+    type TEXT NOT NULL CHECK (type IN ('expense', 'income'))
+  );
+  CREATE TABLE transactions (
+    id TEXT PRIMARY KEY NOT NULL,
+    type TEXT NOT NULL CHECK (type IN ('expense', 'income', 'transfer')),
+    account_id TEXT NOT NULL REFERENCES accounts (id),
+    category_id TEXT REFERENCES categories (id),
+    destination_account_id TEXT REFERENCES accounts (id),
+    amount INTEGER NOT NULL CHECK (amount > 0),
+    destination_amount INTEGER CHECK (destination_amount > 0),
+    date TEXT NOT NULL,
+    note TEXT NOT NULL,
+    CHECK ((type = 'transfer') = (category_id IS NULL)),
+    CHECK ((type = 'transfer') = (destination_account_id IS NOT NULL)),
+    CHECK ((type = 'transfer') = (destination_amount IS NOT NULL)),
+    CHECK (destination_account_id IS NULL OR destination_account_id <> account_id)
+  );
+  CREATE INDEX transactions_by_date ON transactions (date);
+  CREATE INDEX transactions_by_account ON transactions (account_id);
+  CREATE INDEX transactions_by_destination ON transactions (destination_account_id);
+  CREATE TABLE budgets (
+    id TEXT PRIMARY KEY NOT NULL,
+    category_id TEXT NOT NULL REFERENCES categories (id),
+    currency TEXT NOT NULL,
+    monthly_limit INTEGER NOT NULL CHECK (monthly_limit > 0),
+    UNIQUE (category_id, currency)
+  );
+  CREATE TABLE recurring_transactions (
+    id TEXT PRIMARY KEY NOT NULL,
+    type TEXT NOT NULL CHECK (type IN ('expense', 'income', 'transfer')),
+    account_id TEXT NOT NULL REFERENCES accounts (id),
+    category_id TEXT REFERENCES categories (id),
+    destination_account_id TEXT REFERENCES accounts (id),
+    amount INTEGER NOT NULL CHECK (amount > 0),
+    destination_amount INTEGER CHECK (destination_amount > 0),
+    note TEXT NOT NULL,
+    frequency TEXT NOT NULL CHECK (frequency IN ('weekly', 'monthly', 'yearly')),
+    start_date TEXT NOT NULL,
+    created_occurrences INTEGER NOT NULL DEFAULT 0
+  );
+  INSERT INTO categories (id, name, type) VALUES
+    ('5b0f4b0e-0c0a-4d53-9a35-3f1d5a1c0001', 'Food', 'expense'),
+    ('5b0f4b0e-0c0a-4d53-9a35-3f1d5a1c0002', 'Housing', 'expense'),
+    ('5b0f4b0e-0c0a-4d53-9a35-3f1d5a1c0003', 'Transport', 'expense'),
+    ('5b0f4b0e-0c0a-4d53-9a35-3f1d5a1c0004', 'Health', 'expense'),
+    ('5b0f4b0e-0c0a-4d53-9a35-3f1d5a1c0005', 'Leisure', 'expense'),
+    ('5b0f4b0e-0c0a-4d53-9a35-3f1d5a1c0006', 'Other expenses', 'expense'),
+    ('5b0f4b0e-0c0a-4d53-9a35-3f1d5a1c0007', 'Salary', 'income'),
+    ('5b0f4b0e-0c0a-4d53-9a35-3f1d5a1c0008', 'Other income', 'income');
+  `,
+];
+
+/** Applies the migrations the database does not have yet. */
+export async function migrate(
+  database: Database,
+  migrations: readonly string[] = MIGRATIONS,
+): Promise<void> {
+  // The SQLite plugin manages PRAGMA user_version itself, so the version needs its own table.
+  await database.runScript(
+    'CREATE TABLE IF NOT EXISTS schema_migrations (version INTEGER PRIMARY KEY NOT NULL);',
+  );
+  const [{ version }] = await database.query<{ version: number }>(
+    'SELECT COALESCE(MAX(version), 0) AS version FROM schema_migrations',
+  );
+  for (let index = version; index < migrations.length; index++) {
+    await database.runScript(
+      `${migrations[index]}\nINSERT INTO schema_migrations (version) VALUES (${index + 1});`,
+    );
+  }
+}

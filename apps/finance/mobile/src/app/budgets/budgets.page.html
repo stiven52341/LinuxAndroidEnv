@@ -1,0 +1,42 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Budgets</ion-title>
+  </ion-toolbar>
+  <app-month-picker [month]="month()" (monthChange)="show($event)"></app-month-picker>
+</ion-header>
+<ion-content>
+  @if (loaded() && budgets().length === 0) {
+  <p class="empty">Set how much you want to spend each month in a category.</p>
+  }
+  <ion-list>
+    @for (budget of budgets(); track budget.id) {
+    <ion-item [routerLink]="['/budgets', budget.id]" [detail]="false">
+      <ion-label>
+        <h2>{{ budget.categoryName }}</h2>
+        <ion-progress-bar
+          [value]="budget.spent / budget.monthlyLimit"
+          [color]="isExceeded(budget) ? 'danger' : 'primary'"
+          [attr.aria-label]="budget.categoryName + ' budget used'"
+        ></ion-progress-bar>
+        <p>
+          {{ budget.spent | money: budget.currency }} of {{ budget.monthlyLimit | money:
+          budget.currency }}
+        </p>
+        @if (isExceeded(budget)) {
+        <p>
+          <ion-text color="danger">
+            <ion-icon name="warning" aria-hidden="true"></ion-icon>
+            Exceeded by {{ budget.spent - budget.monthlyLimit | money: budget.currency }}
+          </ion-text>
+        </p>
+        }
+      </ion-label>
+    </ion-item>
+    }
+  </ion-list>
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button routerLink="/budgets/new" aria-label="Add budget">
+      <ion-icon name="add" aria-hidden="true"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>

@@ -13,17 +13,18 @@ Development plan for LinuxAndroidEnv. Work is incremental: each phase ends with 
 | 5 | **Calendar** | Events and agenda synced across devices |
 | 6 | **Alarms** | Alarms synced across devices; based on an existing Ionic app (see below) |
 
-**Cross-cutting requirement:** notifications must reach **both** the PC and the Android phone. This is a core engine service, not a per-app feature, and it is built before the apps.
+**Cross-cutting requirement:** notifications must reach **both** the PC and the Android phone. This is a core engine service, not a per-app feature. Until it exists, apps only show alerts while they are open.
 
 ## Guiding decisions
 
-- **Engine first.** Apps only talk to the engine through one shared sync protocol. No app implements sync on its own.
+- **One sync protocol.** Apps only talk to the engine through one shared sync protocol. No app implements sync on its own.
+- **Finance before the engine.** The engine is paused while the Finance app is built. Apps are useful without it, because each one keeps its data in its own database; sync is added when the engine is ready.
 - **Every app is a separate project.** Each app lives in `apps/<app>/` with its own `desktop/` (JavaFX) and `mobile/` (Ionic-Angular) projects, created from `templates/`. Projects do not share code; this means more code, which is an accepted trade-off.
 - **Offline-first.** Every app keeps its data in its own SQLite database, works without a connection and syncs when it can. This requires a conflict resolution strategy (decided in Phase 1).
 - **Notifications are self-hosted.** Android delivery must not depend on Google services (Phase 2 evaluates a persistent connection and UnifiedPush).
 - **Alarms start from an existing app.** The author already has an Ionic alarms app in a separate repository (MyAlarm, hosted in a separate GitHub repository). It will be forked into this repository and adapted to the sync engine and the notification service, instead of being rewritten.
-- **Suggested app order: Notes → Finance → Files → Reminders → Calendar → Alarms.** Alarms could move earlier since a working app already exists.
-- **Suggested order of the first three apps: Notes → Finance → Files.** Notes validates the sync model with text, Finance with structured data, and Files (large binaries, chunking, resumable transfers) is the hardest, so it comes last. This differs from the order listed by the owner; it can be changed.
+- **App order: Finance → Notes → Files → Reminders → Calendar → Alarms.** Alarms could move earlier since a working app already exists.
+- **Order of the first three apps: Finance → Notes → Files.** Finance validates the sync model with structured data, Notes with text, and Files (large binaries, chunking, resumable transfers) is the hardest, so it comes last.
 
 ---
 
@@ -81,15 +82,20 @@ Goal: daily-usable note taking, synced between PC and Android.
 
 **Done when:** a note edited offline on one device shows up correctly on the other, with no data loss.
 
-## Phase 4 — Finance app
+## Phase 4 — Finance app (in progress)
 
 Goal: track expenses and understand spending.
 
-- [ ] Model: accounts, categories, transactions, budgets; exact decimal handling for money (no floating point).
-- [ ] Quick expense entry on mobile and full management on desktop.
-- [ ] Monthly summaries, per-category reports and charts.
-- [ ] Budget limits with alerts through the notification service.
-- [ ] Recurring transactions and reminders.
+- [x] Model: accounts, categories, transactions, budgets; exact handling of money (no floating point).
+- [x] Mobile app: quick entry of expenses, income and transfers.
+- [ ] Android project and test on a real device.
+- [ ] Desktop app.
+- [x] Monthly summary with expenses by category (mobile).
+- [x] Monthly budgets with an alert inside the app (mobile).
+- [ ] Budget alerts through the notification service.
+- [x] Recurring transactions (mobile).
+- [ ] Reminders of recurring transactions.
+- [ ] Sync through the engine.
 - [ ] CSV import/export.
 
 **Done when:** expenses entered on the phone appear on the desktop, and exceeding a budget notifies both devices.

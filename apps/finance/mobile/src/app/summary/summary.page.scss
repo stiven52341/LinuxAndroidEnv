@@ -1,0 +1,57 @@
+h2 {
+  margin-top: 8px;
+}
+
+h3 {
+  font-size: 1rem;
+  margin: 24px 0 8px;
+}
+
+.totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 0;
+
+  dt {
+    color: var(--ion-color-medium);
+    font-size: 0.875rem;
+  }
+
+  dd {
+    font-size: 1.125rem;
+    font-weight: 600;
+    margin: 0;
+  }
+}
+
+.chart {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  li {
+    margin-bottom: 14px;
+  }
+
+  small {
+    color: var(--ion-color-medium);
+    display: inline-block;
+    min-width: 3em;
+    text-align: end;
+  }
+}
+
+.labels {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.bar {
+  background: var(--app-chart-bar);
+  border-radius: 0 4px 4px 0;
+  height: 10px;
+  min-width: 2px;
+}

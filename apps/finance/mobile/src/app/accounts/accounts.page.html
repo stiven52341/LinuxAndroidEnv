@@ -1,0 +1,25 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Accounts</ion-title>
+  </ion-toolbar>
+</ion-header>
+<ion-content>
+  @if (loaded() && accounts().length === 0) {
+  <p class="empty">Add the places where you keep money, such as your wallet or your bank.</p>
+  }
+  <ion-list>
+    @for (account of accounts(); track account.id) {
+    <ion-item [routerLink]="['/accounts', account.id]" [detail]="false">
+      <ion-label>{{ account.name }}</ion-label>
+      <ion-text slot="end" class="amount" [color]="account.balance < 0 ? 'danger' : undefined">
+        {{ account.balance | money: account.currency }}
+      </ion-text>
+    </ion-item>
+    }
+  </ion-list>
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button routerLink="/accounts/new" aria-label="Add account">
+      <ion-icon name="add" aria-hidden="true"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>

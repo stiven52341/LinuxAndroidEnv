@@ -1,0 +1,62 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/budgets"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ id() ? 'Edit budget' : 'New budget' }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+<ion-content class="ion-padding">
+  @if (loaded() && currencies().length === 0) {
+  <p>Create an account first: budgets use the currencies of your accounts.</p>
+  } @else {
+  <form (ngSubmit)="save()">
+    <ion-list lines="full">
+      <ion-item>
+        <ion-select
+          name="category"
+          label="Category"
+          labelPlacement="stacked"
+          interface="action-sheet"
+          [disabled]="!!id()"
+          [(ngModel)]="categoryId"
+        >
+          @for (category of categories(); track category.id) {
+          <ion-select-option [value]="category.id">{{ category.name }}</ion-select-option>
+          }
+        </ion-select>
+      </ion-item>
+      <ion-item>
+        <ion-select
+          name="currency"
+          label="Currency"
+          labelPlacement="stacked"
+          interface="action-sheet"
+          [disabled]="!!id()"
+          [(ngModel)]="currency"
+        >
+          @for (code of currencies(); track code) {
+          <ion-select-option [value]="code">{{ code }}</ion-select-option>
+          }
+        </ion-select>
+      </ion-item>
+      <ion-item>
+        <ion-input
+          name="limit"
+          label="Monthly limit"
+          labelPlacement="stacked"
+          inputmode="decimal"
+          placeholder="0"
+          [(ngModel)]="limitText"
+        ></ion-input>
+      </ion-item>
+    </ion-list>
+    @if (error()) {
+    <p role="alert"><ion-text color="danger">{{ error() }}</ion-text></p>
+    }
+    <ion-button type="submit" expand="block">Save</ion-button>
+  </form>
+  } @if (id(); as id) {
+  <ion-button expand="block" fill="clear" color="danger" (click)="delete(id)">Delete</ion-button>
+  }
+</ion-content>

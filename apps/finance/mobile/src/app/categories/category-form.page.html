@@ -1,0 +1,32 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/categories"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ id() ? 'Edit category' : 'New category' }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+<ion-content class="ion-padding">
+  <form (ngSubmit)="save()">
+    <ion-segment name="type" [disabled]="!!id()" [(ngModel)]="type">
+      <ion-segment-button value="expense"><ion-label>Expense</ion-label></ion-segment-button>
+      <ion-segment-button value="income"><ion-label>Income</ion-label></ion-segment-button>
+    </ion-segment>
+    <ion-list lines="full">
+      <ion-item>
+        <ion-input name="name" label="Name" labelPlacement="stacked" [(ngModel)]="name"></ion-input>
+      </ion-item>
+    </ion-list>
+    @if (error()) {
+    <p role="alert"><ion-text color="danger">{{ error() }}</ion-text></p>
+    }
+    <ion-button type="submit" expand="block">Save</ion-button>
+  </form>
+  @if (inUse()) {
+  <p>
+    <ion-note>This category has transactions or a budget, so it cannot be deleted.</ion-note>
+  </p>
+  } @else if (id(); as id) {
+  <ion-button expand="block" fill="clear" color="danger" (click)="delete(id)">Delete</ion-button>
+  }
+</ion-content>

@@ -1,0 +1,62 @@
+import { TestBed } from '@angular/core/testing';
+
+import { Account } from '../app/accounts/account';
+import { AccountRepository } from '../app/accounts/account.repository';
+import { Database } from '../app/database/database';
+import { Transaction } from '../app/transactions/transaction';
+import { MemoryDatabase } from './memory-database';
+
+export const FOOD_ID = '5b0f4b0e-0c0a-4d53-9a35-3f1d5a1c0001';
+export const HOUSING_ID = '5b0f4b0e-0c0a-4d53-9a35-3f1d5a1c0002';
+export const SALARY_ID = '5b0f4b0e-0c0a-4d53-9a35-3f1d5a1c0007';
+
+export const WALLET: Account = {
+  id: 'wallet',
+  name: 'Wallet',
+  currency: 'EUR',
+  openingBalance: 10_000,
+};
+export const BANK: Account = { id: 'bank', name: 'Bank', currency: 'EUR', openingBalance: 0 };
+export const DOLLARS: Account = { id: 'usd', name: 'Dollars', currency: 'USD', openingBalance: 0 };
+
+/** Configures the injector with an empty in-memory database and returns it. */
+export async function provideMemoryDatabase(): Promise<MemoryDatabase> {
+  const database = await MemoryDatabase.create();
+  TestBed.configureTestingModule({ providers: [{ provide: Database, useValue: database }] });
+  return database;
+}
+
+/** Stores the accounts of the fixtures. */
+export async function saveAccounts(): Promise<void> {
+  const accounts = TestBed.inject(AccountRepository);
+  for (const account of [WALLET, BANK, DOLLARS]) {
+    await accounts.save(account);
+  }
+}
+
+/** Food expense of 1.00 EUR, with the given changes. */
+export function expense(changes: Partial<Transaction> = {}): Transaction {
+  return {
+    id: crypto.randomUUID(),
+    type: 'expense',
+    accountId: WALLET.id,
+    categoryId: FOOD_ID,
+    destinationAccountId: null,
+    amount: 100,
+    destinationAmount: null,
+    date: '2026-03-15',
+    note: '',
+    ...changes,
+  };
+}
+
+/** Transfer of 1.00 EUR from the wallet to the bank, with the given changes. */
+export function transfer(changes: Partial<Transaction> = {}): Transaction {
+  return expense({
+    type: 'transfer',
+    categoryId: null,
+    destinationAccountId: BANK.id,
+    destinationAmount: 100,
+    ...changes,
+  });
+}

@@ -1,0 +1,17 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>More</ion-title>
+  </ion-toolbar>
+</ion-header>
+<ion-content>
+  <ion-list>
+    <ion-item routerLink="/recurring" [detail]="true">
+      <ion-icon slot="start" name="repeat" aria-hidden="true"></ion-icon>
+      <ion-label>Recurring transactions</ion-label>
+    </ion-item>
+    <ion-item routerLink="/categories" [detail]="true">
+      <ion-icon slot="start" name="pricetags" aria-hidden="true"></ion-icon>
+      <ion-label>Categories</ion-label>
+    </ion-item>
+  </ion-list>
+</ion-content>
