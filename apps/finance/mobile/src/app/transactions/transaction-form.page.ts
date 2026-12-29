@@ -4,7 +4,7 @@ import { IonicModule, NavController, ToastController } from '@ionic/angular/lazy
 
 import { Account } from '../accounts/account';
 import { AccountRepository } from '../accounts/account.repository';
-import { isExceeded } from '../budgets/budget';
+import { budgetTitle, isExceeded } from '../budgets/budget';
 import { isWithin } from '../shared/schedule';
 import { BudgetRepository } from '../budgets/budget.repository';
 import { Category } from '../categories/category';
@@ -151,7 +151,7 @@ export class TransactionFormPage implements OnInit {
     const limit = formatAmount(status.limit, status.currency);
     const days = formatDateRange(status.interval.start, status.interval.end);
     const toast = await this.toasts.create({
-      message: `${status.categoryName} budget exceeded (${days}): ${spent} of ${limit}`,
+      message: `${budgetTitle(status)} budget exceeded (${days}): ${spent} of ${limit}`,
       icon: 'warning',
       color: 'warning',
       duration: TOAST_MILLISECONDS,

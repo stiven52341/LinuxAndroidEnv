@@ -104,6 +104,7 @@ describe('TransactionFormPage', () => {
   it('warns when the expense exceeds a budget', async () => {
     await TestBed.inject(BudgetRepository).save({
       ...FOOD_BUDGET,
+      label: 'Groceries',
       limit: 1_000,
       startDate: today(),
       endDate: today(),
@@ -112,7 +113,7 @@ describe('TransactionFormPage', () => {
     fillExpense('10.01');
     await form.save();
 
-    expect(toasts.create.mock.calls[0][0].message).toContain('Food budget exceeded');
+    expect(toasts.create.mock.calls[0][0].message).toContain('Groceries budget exceeded');
   });
 
   it('does not warn about a budget for other days', async () => {

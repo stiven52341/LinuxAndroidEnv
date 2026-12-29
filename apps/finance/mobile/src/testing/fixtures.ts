@@ -36,6 +36,7 @@ export const DOLLARS: Account = {
 /** Budget of 5.00 EUR for food in the first half of every month. */
 export const FOOD_BUDGET: Budget = {
   id: 'food',
+  label: '',
   categoryId: FOOD_ID,
   currency: 'EUR',
   limit: 500,

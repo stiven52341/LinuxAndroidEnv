@@ -28,7 +28,7 @@ Both projects must follow this model so that they can sync later.
 | `accounts` | Name, type (`cash`, `checking`, `savings`, `investment`, `credit_card`, `debt` or `other`), currency and opening balance |
 | `categories` | Name and type (`expense` or `income`) |
 | `transactions` | Type, account, amount, date and note, plus a category or a destination |
-| `budgets` | Category, currency, limit, first and last day, and whether it repeats every month |
+| `budgets` | Optional label, category, currency, limit, first and last day, and whether it repeats every month |
 | `pay_periods` | Currency, amount, first and last day, and whether it repeats every month |
 | `recurring_transactions` | Transaction to repeat, frequency, first date and occurrences already created |
 | `schema_migrations` | Versions of the schema already applied |
@@ -44,5 +44,6 @@ Rules:
 - **Balances** are calculated from the transactions, never stored.
 - **Occurrences** of a recurring transaction are created when the app starts or returns to the foreground, including the missed ones. Their ids are derived from the rule and the occurrence number, so two devices do not duplicate them. A monthly rule that starts on the 31st uses the last day of shorter months.
 - **A repeated budget** covers the same days of each month. Ending on the last day of a month means until the end of every month.
+- **A budget label** is only a name. Transactions belong to a category, so budgets with the same category, currency and days count the same expenses.
 - **What is left in a pay period** is its money minus the budgets in the same currency with all their days inside it. Budgets that only share some days are shown but not counted.
 - Accounts and categories in use cannot be deleted, and the currency of an account in use cannot change.

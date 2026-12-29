@@ -59,6 +59,7 @@ describe('migrate', () => {
         start_date: firstDay(month),
         end_date: lastDay(month),
         repeats_monthly: 1,
+        label: '',
       },
     ]);
   });

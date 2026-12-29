@@ -41,6 +41,7 @@ export class BudgetFormPage implements OnInit {
 
   protected readonly categories = signal<Category[]>([]);
   protected readonly currencies = signal<string[]>([]);
+  protected readonly label = signal('');
   protected readonly categoryId = signal('');
   protected readonly currency = signal('');
   protected readonly limitText = signal('');
@@ -61,6 +62,7 @@ export class BudgetFormPage implements OnInit {
       (await this.categoryRepository.list()).filter(({ type }) => type === 'expense'),
     );
     if (budget) {
+      this.label.set(budget.label);
       this.categoryId.set(budget.categoryId);
       this.currency.set(budget.currency);
       this.limitText.set(toAmountText(budget.limit, budget.currency));
@@ -110,6 +112,13 @@ export class BudgetFormPage implements OnInit {
       throw new InvalidInputError('Enter a valid limit, without thousands separators');
     }
     const schedule = toSchedule(this.startDate(), this.endDate(), this.repeatsMonthly());
-    return { id: this.id() ?? crypto.randomUUID(), categoryId, currency, limit, ...schedule };
+    return {
+      id: this.id() ?? crypto.randomUUID(),
+      label: this.label().trim(),
+      categoryId,
+      currency,
+      limit,
+      ...schedule,
+    };
   }
 }

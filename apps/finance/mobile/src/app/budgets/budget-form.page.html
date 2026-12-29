@@ -13,6 +13,16 @@
     <form id="budget-form" (ngSubmit)="save()">
       <ion-list class="group">
         <ion-item>
+          <ion-input
+            name="label"
+            label="Label (optional)"
+            labelPlacement="stacked"
+            autocapitalize="sentences"
+            placeholder="Electricity, internet…"
+            [(ngModel)]="label"
+          ></ion-input>
+        </ion-item>
+        <ion-item>
           <ion-select
             name="category"
             label="Category"

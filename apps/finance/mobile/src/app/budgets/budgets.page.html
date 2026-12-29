@@ -53,7 +53,7 @@
         <ion-item [routerLink]="['/budgets', budget.id]" [detail]="false">
           <ion-label class="budget">
             <div class="heading">
-              <h2>{{ budget.categoryName }}</h2>
+              <h2>{{ title(budget) }}</h2>
               @if (isExceeded(budget)) {
                 <ion-text class="amount" color="danger">
                   <ion-icon name="warning" aria-hidden="true"></ion-icon>
@@ -68,9 +68,12 @@
             <ion-progress-bar
               [value]="proportion(budget.spent, budget.limit)"
               [class.exceeded]="isExceeded(budget)"
-              [attr.aria-label]="budget.categoryName + ' budget used'"
+              [attr.aria-label]="title(budget) + ' budget used'"
             ></ion-progress-bar>
             <p>
+              @if (budget.label) {
+                {{ budget.categoryName }} ·
+              }
               {{ budget.spent | money: budget.currency }} of
               {{ budget.limit | money: budget.currency }}
             </p>

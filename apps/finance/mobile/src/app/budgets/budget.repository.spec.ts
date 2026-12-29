@@ -9,7 +9,7 @@ import {
   saveAccounts,
 } from '../../testing/fixtures';
 import { TransactionRepository } from '../transactions/transaction.repository';
-import { groupByInterval, isExceeded } from './budget';
+import { budgetTitle, groupByInterval, isExceeded } from './budget';
 import { BudgetRepository } from './budget.repository';
 
 describe('BudgetRepository', () => {
@@ -66,9 +66,19 @@ describe('BudgetRepository', () => {
     ]);
   });
 
+  it('tells apart budgets of the same category by their label', async () => {
+    await budgets.save({ ...FOOD_BUDGET, id: 'market', label: 'Market' });
+
+    expect((await budgets.list()).map(budgetTitle)).toEqual(['Food', 'Market']);
+  });
+
   it('updates and deletes a budget', async () => {
-    await budgets.save({ ...FOOD_BUDGET, limit: 900, repeatsMonthly: false });
-    expect(await budgets.find(FOOD_BUDGET.id)).toMatchObject({ limit: 900, repeatsMonthly: false });
+    await budgets.save({ ...FOOD_BUDGET, limit: 900, label: 'Out', repeatsMonthly: false });
+    expect(await budgets.find(FOOD_BUDGET.id)).toMatchObject({
+      limit: 900,
+      label: 'Out',
+      repeatsMonthly: false,
+    });
 
     await budgets.delete(FOOD_BUDGET.id);
     expect(await budgets.find(FOOD_BUDGET.id)).toBeUndefined();

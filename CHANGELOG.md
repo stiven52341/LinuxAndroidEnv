@@ -10,6 +10,7 @@ All notable changes to this project are documented here, following [Keep a Chang
 - Spring Boot engine skeleton with a `/health` endpoint and SQLite storage.
 - JavaFX desktop project template (Maven, JUnit 5, google-java-format, Checkstyle, SpotBugs).
 - Ionic-Angular mobile project template (pnpm, ESLint, Prettier, Vitest).
+- Finance: optional label in budgets, to tell apart several of the same category.
 - Finance: pay periods, to see what is left of the money of some days after the planned expenses.
 - Finance: budgets for any days, such as each half of the month, that can repeat every month.
 - Finance: account types, with credit cards and debts separated from the money available.

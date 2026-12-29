@@ -8,7 +8,7 @@ import { MoneyPipe } from '../shared/money.pipe';
 import { MonthPickerComponent } from '../shared/month-picker.component';
 import { PeriodPlan } from '../pay-periods/pay-period';
 import { PayPeriodRepository } from '../pay-periods/pay-period.repository';
-import { BudgetStatus, groupByInterval, isExceeded } from './budget';
+import { BudgetStatus, budgetTitle, groupByInterval, isExceeded } from './budget';
 import { Interval, isWithin } from '../shared/schedule';
 import { BudgetRepository } from './budget.repository';
 
@@ -29,6 +29,7 @@ export class BudgetsPage implements ViewWillEnter {
   protected readonly groups = computed(() => groupByInterval(this.budgets()));
   protected readonly loaded = signal(false);
   protected readonly isExceeded = isExceeded;
+  protected readonly title = budgetTitle;
   protected readonly subtract = subtractAmounts;
   protected readonly proportion = proportion;
 

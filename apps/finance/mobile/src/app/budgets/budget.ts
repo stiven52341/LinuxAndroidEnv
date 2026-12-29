@@ -3,6 +3,8 @@ import { Interval, Schedule } from '../shared/schedule';
 /** Limit of what to spend in a category and currency during some days. */
 export interface Budget extends Schedule {
   id: string;
+  /** Optional text to tell apart budgets of the same category; empty if there is none. */
+  label: string;
   categoryId: string;
   currency: string;
   /** Minor units for each interval. */
@@ -12,6 +14,11 @@ export interface Budget extends Schedule {
 /** Budget with the name of its category. */
 export interface NamedBudget extends Budget {
   categoryName: string;
+}
+
+/** Main text of a budget: its label or, without one, its category. */
+export function budgetTitle({ label, categoryName }: NamedBudget): string {
+  return label || categoryName;
 }
 
 /** One interval of a budget with what has been spent in it. */

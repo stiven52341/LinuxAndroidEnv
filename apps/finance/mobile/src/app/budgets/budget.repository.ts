@@ -34,10 +34,11 @@ export class BudgetRepository {
   /** Creates the budget, or updates it if it exists. */
   save(budget: Budget): Promise<void> {
     return this.database.run(
-      `INSERT INTO budgets (id, category_id, currency, amount_limit, start_date, end_date,
-         repeats_monthly)
-       VALUES (?, ?, ?, ?, ?, ?, ?)
+      `INSERT INTO budgets (id, label, category_id, currency, amount_limit, start_date,
+         end_date, repeats_monthly)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)
        ON CONFLICT (id) DO UPDATE SET
+         label = excluded.label,
          category_id = excluded.category_id,
          currency = excluded.currency,
          amount_limit = excluded.amount_limit,
@@ -46,6 +47,7 @@ export class BudgetRepository {
          repeats_monthly = excluded.repeats_monthly`,
       [
         budget.id,
+        budget.label,
         budget.categoryId,
         budget.currency,
         budget.limit,
@@ -64,11 +66,11 @@ export class BudgetRepository {
   /** All the budgets by category. */
   async list(): Promise<NamedBudget[]> {
     const rows = await this.database.query<BudgetRow>(
-      `SELECT b.id, b.category_id AS categoryId, b.currency, b.amount_limit AS "limit",
+      `SELECT b.id, b.label, b.category_id AS categoryId, b.currency, b.amount_limit AS "limit",
          b.start_date AS startDate, b.end_date AS endDate, b.repeats_monthly AS repeatsMonthly,
          c.name AS categoryName
        FROM budgets b JOIN categories c ON c.id = b.category_id
-       ORDER BY c.name COLLATE NOCASE, b.currency`,
+       ORDER BY c.name COLLATE NOCASE, b.label COLLATE NOCASE, b.currency`,
     );
     return rows.map((row) => ({ ...row, repeatsMonthly: row.repeatsMonthly === 1 }));
   }

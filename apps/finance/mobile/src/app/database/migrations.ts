@@ -100,6 +100,9 @@ export const MIGRATIONS: readonly string[] = [
     repeats_monthly INTEGER NOT NULL CHECK (repeats_monthly IN (0, 1))
   );
   `,
+  `
+  ALTER TABLE budgets ADD COLUMN label TEXT NOT NULL DEFAULT '';
+  `,
 ];
 
 /** Applies the migrations the database does not have yet. */
