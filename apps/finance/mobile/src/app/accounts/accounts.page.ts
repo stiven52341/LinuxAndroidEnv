@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IonicModule, ViewWillEnter } from '@ionic/angular/lazy';
 
+import { negateAmount } from '../shared/money';
 import { MoneyPipe } from '../shared/money.pipe';
 import { AccountWithBalance, groupAccounts, totalsByCurrency } from './account';
 import { accountTypeInfo } from './account-type';
@@ -24,8 +25,7 @@ export class AccountsPage implements ViewWillEnter {
 
   /** Amount to show in a group: debts are shown as the positive amount that is owed. */
   protected shownAmount(balance: number, isDebt: boolean): number {
-    // Subtracting avoids the negative zero that changing the sign would produce.
-    return isDebt ? 0 - balance : balance;
+    return isDebt ? negateAmount(balance) : balance;
   }
 
   async ionViewWillEnter(): Promise<void> {

@@ -3,6 +3,7 @@ import { PercentPipe } from '@angular/common';
 import { IonicModule, ViewWillEnter } from '@ionic/angular/lazy';
 
 import { monthOf, today } from '../shared/dates';
+import { proportion, subtractAmounts } from '../shared/money';
 import { MoneyPipe } from '../shared/money.pipe';
 import { MonthPickerComponent } from '../shared/month-picker.component';
 import { MonthlySummary, SummaryRepository } from './summary.repository';
@@ -19,6 +20,8 @@ export class SummaryPage implements ViewWillEnter {
 
   protected readonly month = signal(monthOf(today()));
   protected readonly summaries = signal<MonthlySummary[]>([]);
+  protected readonly subtract = subtractAmounts;
+  protected readonly proportion = proportion;
   protected readonly loaded = signal(false);
 
   ionViewWillEnter(): Promise<void> {

@@ -1,3 +1,4 @@
+import { addAmounts } from '../shared/money';
 import { AccountType, accountTypeInfo } from './account-type';
 
 /** Place where money is kept or owed, such as a wallet, a bank account or a credit card. */
@@ -26,7 +27,7 @@ export interface CurrencyTotal {
 export function totalsByCurrency(accounts: AccountWithBalance[]): CurrencyTotal[] {
   const totals = new Map<string, number>();
   for (const { currency, balance } of accounts) {
-    totals.set(currency, (totals.get(currency) ?? 0) + balance);
+    totals.set(currency, addAmounts([totals.get(currency) ?? 0, balance]));
   }
   return [...totals]
     .map(([currency, amount]) => ({ currency, amount }))

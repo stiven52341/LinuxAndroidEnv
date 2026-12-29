@@ -21,16 +21,16 @@
               @if (isExceeded(budget)) {
                 <ion-text class="amount" color="danger">
                   <ion-icon name="warning" aria-hidden="true"></ion-icon>
-                  {{ budget.spent - budget.limit | money: budget.currency }} over
+                  {{ subtract(budget.spent, budget.limit) | money: budget.currency }} over
                 </ion-text>
               } @else {
                 <span class="amount">
-                  {{ budget.limit - budget.spent | money: budget.currency }} left
+                  {{ subtract(budget.limit, budget.spent) | money: budget.currency }} left
                 </span>
               }
             </div>
             <ion-progress-bar
-              [value]="budget.spent / budget.limit"
+              [value]="proportion(budget.spent, budget.limit)"
               [class.exceeded]="isExceeded(budget)"
               [attr.aria-label]="budget.categoryName + ' budget used'"
             ></ion-progress-bar>

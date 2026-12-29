@@ -34,6 +34,7 @@ LinuxAndroidEnv is an open-source (GPL-3.0) suite of apps that sync important da
 - Never commit secrets or personal data, and never log personal data. Data in transit must be encrypted.
 - Add dependencies deliberately, only with GPL-3.0-compatible licenses, and justify them.
 - Use **pnpm** for all JavaScript/TypeScript work; never use npm or commit `package-lock.json`.
+- Never calculate decimal values with floating point: use `decimal.js` in mobile apps and `BigDecimal` in Java, and store integers in the smallest unit.
 - Follow `docs/design.md` in every screen: modern, minimalist and responsive. Look at the rendered result (light, dark, narrow, wide) before declaring UI work done.
 - Keep desktop and mobile behavior consistent for each app.
 - Database changes go through versioned migrations.

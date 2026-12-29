@@ -5,7 +5,7 @@ import { IonicModule, NavController } from '@ionic/angular/lazy';
 import { CurrencyPickerComponent } from '../currencies/currency-picker.component';
 import { ConfirmService } from '../shared/confirm.service';
 import { InvalidInputError, requireText, toFormError } from '../shared/form-error';
-import { parseAmount, toAmountText } from '../shared/money';
+import { negateAmount, parseAmount, toAmountText } from '../shared/money';
 import { Account } from './account';
 import { ACCOUNT_TYPES, AccountType, accountTypeInfo } from './account-type';
 import { AccountRepository } from './account.repository';
@@ -58,7 +58,7 @@ export class AccountFormPage implements OnInit {
     if (this.id() && wasDebt !== this.isDebt()) {
       const amount = parseAmount(this.openingBalanceText(), this.currency());
       if (amount) {
-        this.openingBalanceText.set(toAmountText(-amount, this.currency()));
+        this.openingBalanceText.set(toAmountText(negateAmount(amount), this.currency()));
       }
     }
   }
@@ -98,6 +98,6 @@ export class AccountFormPage implements OnInit {
 
   /** Converts a stored balance into the amount of the form, and the other way around. */
   private applySign(amount: number): number {
-    return this.isDebt() ? 0 - amount : amount;
+    return this.isDebt() ? negateAmount(amount) : amount;
   }
 }

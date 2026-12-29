@@ -21,7 +21,7 @@
         </div>
         <div>
           <dt>Balance</dt>
-          <dd>{{ summary.income - summary.expenses | money: summary.currency }}</dd>
+          <dd>{{ subtract(summary.income, summary.expenses) | money: summary.currency }}</dd>
         </div>
       </dl>
       @if (summary.expensesByCategory.length > 0) {
@@ -33,13 +33,15 @@
                 <span>{{ category.categoryName }}</span>
                 <span class="amount">
                   {{ category.amount | money: summary.currency }}
-                  <small>{{ category.amount / summary.expenses | percent }}</small>
+                  <small>{{ proportion(category.amount, summary.expenses) | percent }}</small>
                 </span>
               </div>
               <div class="track">
                 <div
                   class="bar"
-                  [style.width.%]="(100 * category.amount) / summary.expensesByCategory[0].amount"
+                  [style.width.%]="
+                    100 * proportion(category.amount, summary.expensesByCategory[0].amount)
+                  "
                 ></div>
               </div>
             </li>

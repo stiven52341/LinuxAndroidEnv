@@ -95,6 +95,7 @@ Code that touches SQLite may additionally have integration tests, but these neve
 - **License:** GPL-3.0. Every contribution is released under it. Do not add code or dependencies that are incompatible with GPL-3.0.
 - **Separate projects:** every app is its own project (`apps/<app>/desktop` and `apps/<app>/mobile`) with its own build, tests and documentation. Apps do not share code; they only share the sync protocol.
 - **Local storage:** every app keeps its data in its own internal SQLite database. Apps never read the database of another app or of the engine.
+- **Exact decimals:** never use floating point (`number`, `float`, `double`) to calculate decimal values such as money. Mobile apps use [`decimal.js`](https://mikemcl.github.io/decimal.js/); desktop apps and the engine use `BigDecimal`, created from text or integers and never from a `double`. SQLite has no exact decimal type, so values are stored as integers in their smallest unit (cents).
 - **Design:** every app, on desktop and mobile, is modern, minimalist (easy to understand at a glance) and responsive. It follows [`docs/design.md`](./docs/design.md), and screens are checked in light and dark mode, at narrow and wide sizes.
 - **Parity:** every app has a desktop equivalent and a mobile equivalent. A feature is not complete until its protocol and behavior are consistent on both sides.
 - **Security and privacy:** user data is sensitive. No secrets in the repository, no plaintext credentials, no logging of personal data. Data in transit is encrypted.

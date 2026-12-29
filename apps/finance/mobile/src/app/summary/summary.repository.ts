@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 
 import { Database } from '../database/database';
 import { addMonths, firstDay } from '../shared/dates';
+import { addAmounts } from '../shared/money';
 
 /** Money spent in a category, in minor units. */
 export interface CategoryExpense {
@@ -71,5 +72,5 @@ function toSummary(currency: string, totals: CategoryTotal[]): MonthlySummary {
 }
 
 function addUp(totals: CategoryTotal[]): number {
-  return totals.reduce((sum, { amount }) => sum + amount, 0);
+  return addAmounts(totals.map(({ amount }) => amount));
 }

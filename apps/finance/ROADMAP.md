@@ -29,7 +29,7 @@ What is done and what is left in the Finance app. The plan of the whole project 
 ### Foundation
 
 - [x] Internal SQLite database with versioned migrations.
-- [x] Exact money: integers in minor units, never floating point.
+- [x] Exact money: stored as integers in minor units and calculated with `decimal.js`, never with floating point.
 - [x] Android project, tested on a real phone (Android 14), with its own icon and launch screen.
 - [x] Privacy: no Google services, no Android cloud backup and no financial data in the system log.
 - [x] Modern, minimalist and responsive design, with light and dark themes ([design system](../../docs/design.md)).
@@ -48,13 +48,14 @@ Until sync exists, uninstalling the app or losing the phone loses everything.
 ### 2. Complete the mobile app
 
 - [ ] Credit cards: credit limit, available credit, closing date and payment date.
+- [ ] Summary by half month or any dates, like the budgets. Today it only shows whole months.
 - [ ] Edit recurring transactions. Today they can only be created and stopped.
 - [ ] Signed release version. Today it is a debug build that depends on the debug key of one computer.
 - [ ] Replace `IonicModule`, deprecated by Ionic, here and in the mobile template.
 
 ### 3. Desktop app (JavaFX)
 
-- [ ] Project created from the desktop template, with the [same data model](./README.md#data-model).
+- [ ] Project created from the desktop template, with the [same data model](./README.md#data-model) and `BigDecimal` for money.
 - [ ] Same features as the mobile app.
 - [ ] Import and restore the files exported by the mobile app.
 

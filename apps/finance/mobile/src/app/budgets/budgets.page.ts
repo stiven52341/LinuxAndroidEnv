@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { IonicModule, ViewWillEnter } from '@ionic/angular/lazy';
 
 import { formatDateRange, monthOf, today } from '../shared/dates';
+import { proportion, subtractAmounts } from '../shared/money';
 import { MoneyPipe } from '../shared/money.pipe';
 import { MonthPickerComponent } from '../shared/month-picker.component';
 import { BudgetStatus, groupByInterval, isExceeded } from './budget';
@@ -24,6 +25,8 @@ export class BudgetsPage implements ViewWillEnter {
   protected readonly groups = computed(() => groupByInterval(this.budgets()));
   protected readonly loaded = signal(false);
   protected readonly isExceeded = isExceeded;
+  protected readonly subtract = subtractAmounts;
+  protected readonly proportion = proportion;
 
   ionViewWillEnter(): Promise<void> {
     return this.show(this.month());
