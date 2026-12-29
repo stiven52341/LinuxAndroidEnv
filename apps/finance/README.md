@@ -31,7 +31,7 @@ Both projects must follow this model so that they can sync later.
 
 Rules:
 
-- **Money** is an integer number of minor units (cents). The decimals of each currency come from `Intl`.
+- **Money** is an integer number of minor units (cents). The decimals of each currency follow ISO 4217 and are listed in the app: the ones of the platform differ between devices.
 - **Dates** are calendar days (`YYYY-MM-DD`) without time zone.
 - **Ids** are UUIDs created by the app, so records can be created offline ([ADR 0003](../../docs/adr/0003-sync-model.md)).
 - **Default categories** have fixed ids, so they are the same on every device.

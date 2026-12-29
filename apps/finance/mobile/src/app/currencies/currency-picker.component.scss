@@ -1,0 +1,11 @@
+.caption {
+  color: var(--app-text);
+  font-size: 0.75rem;
+}
+
+ion-searchbar {
+  --background: var(--app-surface);
+  --border-radius: var(--app-control-radius);
+  --box-shadow: none;
+  padding: 0 16px 12px;
+}

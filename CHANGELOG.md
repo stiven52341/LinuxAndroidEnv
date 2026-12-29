@@ -16,6 +16,10 @@ All notable changes to this project are documented here, following [Keep a Chang
 - Continuous integration for every component.
 - Project documentation: rules, roadmap, contributing guide, ADRs.
 
+### Fixed
+
+- Finance: every currency is available on Android, including the Dominican peso, and the list can be searched.
+
 ### Changed
 
 - New design system, applied to the templates and the Finance mobile app: modern, minimalist and responsive, with light and dark themes.

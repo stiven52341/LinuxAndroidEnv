@@ -2,6 +2,7 @@ import { Component, OnInit, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { IonicModule, NavController } from '@ionic/angular/lazy';
 
+import { CurrencyPickerComponent } from '../currencies/currency-picker.component';
 import { ConfirmService } from '../shared/confirm.service';
 import { InvalidInputError, requireText, toFormError } from '../shared/form-error';
 import { parseAmount, toAmountText } from '../shared/money';
@@ -13,7 +14,7 @@ const LIST_URL = '/tabs/accounts';
 /** Form to create, edit or delete an account. */
 @Component({
   selector: 'app-account-form',
-  imports: [FormsModule, IonicModule],
+  imports: [CurrencyPickerComponent, FormsModule, IonicModule],
   templateUrl: 'account-form.page.html',
 })
 export class AccountFormPage implements OnInit {
@@ -24,7 +25,6 @@ export class AccountFormPage implements OnInit {
   /** Id of the account to edit, from the route. Not present when creating one. */
   readonly id = input<string>();
 
-  protected readonly currencies = listCurrencies();
   protected readonly name = signal('');
   protected readonly currency = signal('');
   protected readonly openingBalanceText = signal('0');
@@ -69,12 +69,4 @@ export class AccountFormPage implements OnInit {
     }
     return { id: this.id() ?? crypto.randomUUID(), name, currency, openingBalance };
   }
-}
-
-function listCurrencies(): { code: string; label: string }[] {
-  const names = new Intl.DisplayNames(undefined, { type: 'currency' });
-  return Intl.supportedValuesOf('currency').map((code) => ({
-    code,
-    label: `${code} – ${names.of(code)}`,
-  }));
 }

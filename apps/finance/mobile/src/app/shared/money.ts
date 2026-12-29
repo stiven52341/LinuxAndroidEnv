@@ -1,14 +1,10 @@
+import { fractionDigits } from '../currencies/currency';
+
 /**
  * Money is always an integer number of minor units (cents), because neither SQLite nor
  * JavaScript have an exact decimal type.
  */
 const AMOUNT_PATTERN = /^(-?)(\d+)(?:[.,](\d+))?$/;
-
-/** Number of decimal digits a currency uses. */
-export function fractionDigits(currency: string): number {
-  const options = new Intl.NumberFormat('en', { style: 'currency', currency }).resolvedOptions();
-  return options.maximumFractionDigits ?? 0;
-}
 
 /**
  * Converts the text typed by the user into minor units. The decimal separator can be a point or
@@ -41,7 +37,11 @@ export function toAmountText(minorUnits: number, currency: string): string {
 
 /** Text of an amount for reading, with its currency and in the language of the device. */
 export function formatAmount(minorUnits: number, currency: string): string {
-  return new Intl.NumberFormat(undefined, { style: 'currency', currency }).format(
-    minorUnits / 10 ** fractionDigits(currency),
-  );
+  const digits = fractionDigits(currency);
+  return new Intl.NumberFormat(undefined, {
+    style: 'currency',
+    currency,
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  }).format(minorUnits / 10 ** digits);
 }

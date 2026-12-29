@@ -12,20 +12,7 @@
       <ion-item>
         <ion-input name="name" label="Name" labelPlacement="stacked" [(ngModel)]="name"></ion-input>
       </ion-item>
-      <ion-item>
-        <ion-select
-          name="currency"
-          label="Currency"
-          labelPlacement="stacked"
-          interface="modal"
-          [disabled]="inUse()"
-          [(ngModel)]="currency"
-        >
-          @for (option of currencies; track option.code) {
-            <ion-select-option [value]="option.code">{{ option.label }}</ion-select-option>
-          }
-        </ion-select>
-      </ion-item>
+      <app-currency-picker [disabled]="inUse()" [(value)]="currency"></app-currency-picker>
       <ion-item>
         <ion-input
           name="openingBalance"
