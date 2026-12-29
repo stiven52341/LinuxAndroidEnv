@@ -18,6 +18,7 @@ All notable changes to this project are documented here, following [Keep a Chang
 
 ### Fixed
 
+- Finance: amount fields only accept numbers.
 - Finance: every currency is available on Android, including the Dominican peso, and the list can be searched.
 
 ### Changed

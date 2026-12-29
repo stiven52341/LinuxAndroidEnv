@@ -16,10 +16,13 @@
       <ion-item>
         <ion-input
           name="openingBalance"
+          type="number"
+          step="any"
           label="Opening balance"
           labelPlacement="stacked"
           helperText="Money in the account before the first transaction"
-          [(ngModel)]="openingBalanceText"
+          [value]="openingBalanceText()"
+          (ionInput)="openingBalanceText.set($event.detail.value ?? '')"
         ></ion-input>
       </ion-item>
     </ion-list>

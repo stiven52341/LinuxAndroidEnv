@@ -16,10 +16,14 @@
     <div class="amount-field">
       <ion-input
         name="amount"
+        type="number"
+        step="any"
+        min="0"
         aria-label="Amount"
         inputmode="decimal"
         placeholder="0"
-        [(ngModel)]="amountText"
+        [value]="amountText()"
+        (ionInput)="amountText.set($event.detail.value ?? '')"
       ></ion-input>
       <p>{{ currency() || 'Amount' }}</p>
     </div>
@@ -55,11 +59,15 @@
           <ion-item>
             <ion-input
               name="destinationAmount"
+              type="number"
+              step="any"
+              min="0"
               label="Amount received {{ destinationCurrency() }}"
               labelPlacement="stacked"
               inputmode="decimal"
               placeholder="0"
-              [(ngModel)]="destinationAmountText"
+              [value]="destinationAmountText()"
+              (ionInput)="destinationAmountText.set($event.detail.value ?? '')"
             ></ion-input>
           </ion-item>
         }

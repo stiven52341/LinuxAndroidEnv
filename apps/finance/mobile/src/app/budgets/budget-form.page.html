@@ -43,11 +43,15 @@
         <ion-item>
           <ion-input
             name="limit"
+            type="number"
+            step="any"
+            min="0"
             label="Monthly limit"
             labelPlacement="stacked"
             inputmode="decimal"
             placeholder="0"
-            [(ngModel)]="limitText"
+            [value]="limitText()"
+            (ionInput)="limitText.set($event.detail.value ?? '')"
           ></ion-input>
         </ion-item>
       </ion-list>

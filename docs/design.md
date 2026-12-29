@@ -8,8 +8,9 @@ Every app, on desktop and mobile, must look **modern**, be **minimalist** so tha
 2. **Remove before adding.** No decoration, no shadows to separate things, no text that repeats what is already visible. Space and size create the hierarchy.
 3. **Color has a meaning.** Neutral surfaces and one accent color per app, used for the main action and the current selection. Red is only for problems and deletion.
 4. **Plain words.** Short labels in sentence case. A button says what it does.
-5. **Accessible.** Text contrast of at least 4.5:1, touch targets of at least 48 px, never color alone, and layouts that work with the system font at 130%.
-6. **Light and dark**, following the system.
+5. **Inputs that prevent mistakes.** Each field only accepts its kind of data: numeric fields use `type="number"` on mobile and a numeric `TextFormatter` on desktop. Money is read from them as text, never as a floating point number.
+6. **Accessible.** Text contrast of at least 4.5:1, touch targets of at least 48 px, never color alone, and layouts that work with the system font at 130%.
+7. **Light and dark**, following the system.
 
 ## Tokens
 
