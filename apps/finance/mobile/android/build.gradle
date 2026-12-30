@@ -23,6 +23,18 @@ allprojects {
     }
 }
 
+// The notifications plugin asks for JDK 21 to compile. Use the JDK that runs the build, as the other
+// plugins do; the bytecode is still for Java 21.
+subprojects {
+    if (name == 'capacitor-local-notifications') {
+        afterEvaluate {
+            kotlin {
+                jvmToolchain(JavaVersion.current().majorVersion as int)
+            }
+        }
+    }
+}
+
 task clean(type: Delete) {
     delete rootProject.buildDir
 }

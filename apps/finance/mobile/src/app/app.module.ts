@@ -8,6 +8,7 @@ import { AppComponent } from './app.component';
 import { AppRoutingModule } from './app-routing.module';
 import { Database } from './database/database';
 import { SqliteDatabase } from './database/sqlite-database';
+import { PaymentReminders } from './payments/payment-reminders.service';
 import { RecurringTransactionRepository } from './recurring/recurring-transaction.repository';
 import { today } from './shared/dates';
 
@@ -20,8 +21,10 @@ import { today } from './shared/dates';
     provideAppInitializer(async () => {
       const database = inject(SqliteDatabase);
       const recurring = inject(RecurringTransactionRepository);
+      const reminders = inject(PaymentReminders);
       await database.open();
       await recurring.createDue(today());
+      await reminders.refresh();
     }),
   ],
   bootstrap: [AppComponent],

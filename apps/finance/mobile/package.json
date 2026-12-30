@@ -28,6 +28,7 @@
     "@capacitor/core": "9.2.1",
     "@capacitor/haptics": "9.0.0",
     "@capacitor/keyboard": "9.0.0",
+    "@capacitor/local-notifications": "9.0.1",
     "@capacitor/status-bar": "9.0.3",
     "@ionic/angular": "^9.0.0",
     "decimal.js": "10.6.0",

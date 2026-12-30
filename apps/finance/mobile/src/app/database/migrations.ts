@@ -103,6 +103,21 @@ export const MIGRATIONS: readonly string[] = [
   `
   ALTER TABLE budgets ADD COLUMN label TEXT NOT NULL DEFAULT '';
   `,
+  `
+  CREATE TABLE payments (
+    id TEXT PRIMARY KEY NOT NULL,
+    name TEXT NOT NULL,
+    start_date TEXT NOT NULL,
+    end_date TEXT NOT NULL CHECK (end_date >= start_date),
+    repeats_monthly INTEGER NOT NULL CHECK (repeats_monthly IN (0, 1)),
+    remind_days_before INTEGER NOT NULL CHECK (remind_days_before >= 0)
+  );
+  CREATE TABLE paid_payments (
+    payment_id TEXT NOT NULL REFERENCES payments (id),
+    due_month TEXT NOT NULL,
+    PRIMARY KEY (payment_id, due_month)
+  );
+  `,
 ];
 
 /** Applies the migrations the database does not have yet. */

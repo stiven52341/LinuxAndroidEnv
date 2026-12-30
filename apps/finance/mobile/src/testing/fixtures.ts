@@ -4,6 +4,7 @@ import { Account } from '../app/accounts/account';
 import { AccountRepository } from '../app/accounts/account.repository';
 import { Budget } from '../app/budgets/budget';
 import { Database } from '../app/database/database';
+import { Payment } from '../app/payments/payment';
 import { Transaction } from '../app/transactions/transaction';
 import { MemoryDatabase } from './memory-database';
 
@@ -43,6 +44,28 @@ export const FOOD_BUDGET: Budget = {
   startDate: '2026-01-01',
   endDate: '2026-01-15',
   repeatsMonthly: true,
+};
+
+/** Payment on the 30th of every month. */
+export const RENT: Payment = {
+  id: 'rent',
+  name: 'Rent',
+  startDate: '2026-01-30',
+  endDate: '2026-01-30',
+  repeatsMonthly: true,
+  remindDaysBefore: 3,
+  paidMonths: [],
+};
+
+/** Payment that can be made from the 5th to the 20th of every month. */
+export const CARD_PAYMENT: Payment = {
+  id: 'card',
+  name: 'Credit card',
+  startDate: '2026-01-05',
+  endDate: '2026-01-20',
+  repeatsMonthly: true,
+  remindDaysBefore: 3,
+  paidMonths: [],
 };
 
 /** Configures the injector with an empty in-memory database and returns it. */

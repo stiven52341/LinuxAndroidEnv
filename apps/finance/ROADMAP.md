@@ -28,6 +28,12 @@ What is done and what is left in the Finance app. The plan of the whole project 
 - [x] Pay periods: money for some days, planned expenses and what is left.
 - [x] Monthly summary: spent, income, balance and expenses by category.
 
+### Payment dates
+
+- [x] Payments on one day or on any of several days, once or every month.
+- [x] Notifications on the phone before the last day and on it, and on the first day if there are several. They work without connection.
+- [x] Overdue, upcoming and last paid payments. A payment marked as paid stops its reminders until the next month.
+
 ### Foundation
 
 - [x] Internal SQLite database with versioned migrations.
@@ -49,7 +55,7 @@ Until sync exists, uninstalling the app or losing the phone loses everything.
 
 ### 2. Complete the mobile app
 
-- [ ] Credit cards: credit limit, available credit, closing date and payment date.
+- [ ] Credit cards: credit limit, available credit and closing date. The days to pay are already in the payment dates.
 - [ ] Summary by half month or any dates, like the budgets. Today it only shows whole months.
 - [ ] Edit recurring transactions. Today they can only be created and stopped.
 - [ ] Signed release version. Today it is a debug build that depends on the debug key of one computer.
@@ -69,7 +75,8 @@ Until sync exists, uninstalling the app or losing the phone loses everything.
 ### 5. Notifications (needs Phase 2)
 
 - [ ] Budget alerts on every device.
-- [ ] Reminders of recurring transactions and credit card payments.
+- [ ] Payment reminders on every device, without repeating them once paid. Today only the phone reminds.
+- [ ] Reminders of recurring transactions.
 
 ## Ideas, not decided
 

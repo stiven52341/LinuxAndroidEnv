@@ -1,0 +1,90 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/payments"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ id() ? 'Edit payment' : 'New payment' }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+<ion-content>
+  <form id="payment-form" (ngSubmit)="save()">
+    <ion-list class="group">
+      <ion-item>
+        <ion-input
+          name="name"
+          label="What you have to pay"
+          labelPlacement="stacked"
+          placeholder="Rent"
+          autocapitalize="sentences"
+          [(ngModel)]="name"
+        ></ion-input>
+      </ion-item>
+    </ion-list>
+    <h2 class="group-title">When</h2>
+    <ion-segment mode="ios" name="days" aria-label="Days to pay" [(ngModel)]="days">
+      <ion-segment-button value="one">One day</ion-segment-button>
+      <ion-segment-button value="several">Several days</ion-segment-button>
+    </ion-segment>
+    <ion-list class="group">
+      <ion-item>
+        <ion-input
+          name="startDate"
+          type="date"
+          [label]="days() === 'one' ? 'Day' : 'First day to pay'"
+          labelPlacement="stacked"
+          [(ngModel)]="startDate"
+        ></ion-input>
+      </ion-item>
+      @if (days() === 'several') {
+        <ion-item>
+          <ion-input
+            name="endDate"
+            type="date"
+            label="Last day to pay"
+            labelPlacement="stacked"
+            [(ngModel)]="endDate"
+          ></ion-input>
+        </ion-item>
+      }
+      <ion-item>
+        <ion-toggle name="repeatsMonthly" [(ngModel)]="repeatsMonthly">
+          Repeat every month
+        </ion-toggle>
+      </ion-item>
+    </ion-list>
+    <h2 class="group-title">Reminders</h2>
+    <ion-list class="group">
+      <ion-item>
+        <ion-select
+          name="remindDaysBefore"
+          label="Remind me"
+          labelPlacement="stacked"
+          interface="action-sheet"
+          [(ngModel)]="remindDaysBefore"
+        >
+          @for (option of reminderOptions; track option.days) {
+            <ion-select-option [value]="option.days">{{ option.label }}</ion-select-option>
+          }
+        </ion-select>
+      </ion-item>
+    </ion-list>
+    <p class="form-note">
+      @if (days() === 'one') {
+        You are also reminded on the day, around 9:00.
+      } @else {
+        Counted from the last day. You are also reminded on the first and last days, around 9:00.
+      }
+    </p>
+    @if (error()) {
+      <p class="form-error" role="alert">{{ error() }}</p>
+    }
+  </form>
+  @if (id(); as id) {
+    <ion-button expand="block" fill="clear" color="danger" (click)="delete(id)">Delete</ion-button>
+  }
+</ion-content>
+<ion-footer>
+  <ion-toolbar>
+    <ion-button type="submit" form="payment-form" expand="block">Save</ion-button>
+  </ion-toolbar>
+</ion-footer>

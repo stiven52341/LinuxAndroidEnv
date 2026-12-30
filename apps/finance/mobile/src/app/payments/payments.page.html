@@ -1,0 +1,84 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/more"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Payment dates</ion-title>
+  </ion-toolbar>
+</ion-header>
+<ion-content>
+  @if (loaded() && payments().length === 0) {
+    <p class="empty">Add what you have to pay and when, such as the rent, to be reminded.</p>
+  }
+  @if (payments().length > 0 && !remindersAllowed()) {
+    <ion-list class="group">
+      <ion-item>
+        <ion-icon slot="start" name="notifications-off" color="danger" aria-hidden="true">
+        </ion-icon>
+        <ion-label class="ion-text-wrap">
+          <h2>Reminders are off</h2>
+          <p>If the phone does not ask you, allow the notifications of Finance in its settings.</p>
+        </ion-label>
+        <ion-button slot="end" fill="clear" (click)="allowReminders()">Allow</ion-button>
+      </ion-item>
+    </ion-list>
+  }
+  @for (group of pending(); track group.title) {
+    <h2 class="group-title">{{ group.title }}</h2>
+    <ion-list class="group">
+      @for (due of group.items; track due.payment.id) {
+        <ion-item>
+          <ion-label class="ion-text-wrap">
+            <a [routerLink]="['/payments', due.payment.id]">
+              <h2>{{ due.payment.name }}</h2>
+              @if (group.isOverdue) {
+                <ion-text color="danger">
+                  <ion-icon name="warning" aria-hidden="true"></ion-icon> {{ describe(due) }}
+                </ion-text>
+              } @else {
+                <p>{{ describe(due) }}</p>
+              }
+            </a>
+          </ion-label>
+          <ion-button
+            slot="end"
+            fill="outline"
+            [attr.aria-label]="'Mark paid: ' + due.payment.name"
+            (click)="markPaid(due)"
+          >
+            Mark paid
+          </ion-button>
+        </ion-item>
+      }
+    </ion-list>
+  }
+  @if (agenda().paid.length > 0) {
+    <h2 class="group-title">Last paid</h2>
+    <ion-list class="group">
+      @for (due of agenda().paid; track due.payment.id) {
+        <ion-item>
+          <ion-label class="ion-text-wrap">
+            <a [routerLink]="['/payments', due.payment.id]">
+              <h2>{{ due.payment.name }}</h2>
+              <p>{{ daysOf(due) }}</p>
+            </a>
+          </ion-label>
+          <ion-button
+            slot="end"
+            fill="clear"
+            color="medium"
+            [attr.aria-label]="'Undo: ' + due.payment.name"
+            (click)="markUnpaid(due)"
+          >
+            Undo
+          </ion-button>
+        </ion-item>
+      }
+    </ion-list>
+  }
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button routerLink="/payments/new" aria-label="Add payment">
+      <ion-icon name="add" aria-hidden="true"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>

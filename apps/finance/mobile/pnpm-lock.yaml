@@ -224,6 +224,9 @@ importers:
       '@capacitor/keyboard':
         specifier: 9.0.0
         version: 9.0.0(@capacitor/core@9.2.1)
+      '@capacitor/local-notifications':
+        specifier: 9.0.1
+        version: 9.0.1(@capacitor/core@9.2.1)
       '@capacitor/status-bar':
         specifier: 9.0.3
         version: 9.0.3(@capacitor/core@9.2.1)
@@ -599,6 +602,11 @@ packages:
 
   '@capacitor/keyboard@9.0.0':
     resolution: {integrity: sha512-A/JPuJgqAlBVvcN6e/xVcblVMmzq7GWyPE3/bd4SrnpOs9w+M22MHPV0qMuv61+xQRLcm17bQDWh0rXShvnpTw==}
+    peerDependencies:
+      '@capacitor/core': '>=9.0.0'
+
+  '@capacitor/local-notifications@9.0.1':
+    resolution: {integrity: sha512-21n+SrtB7Oh19QYFgmQg3fIYhBlCqYyav2HnCNxqdpovIv4JYxAeEQK+OrXOXLLbcXuo8g2bFeZvxsAqFaY+5A==}
     peerDependencies:
       '@capacitor/core': '>=9.0.0'
 
@@ -3876,6 +3884,10 @@ snapshots:
       '@capacitor/core': 9.2.1
 
   '@capacitor/keyboard@9.0.0(@capacitor/core@9.2.1)':
+    dependencies:
+      '@capacitor/core': 9.2.1
+
+  '@capacitor/local-notifications@9.0.1(@capacitor/core@9.2.1)':
     dependencies:
       '@capacitor/core': 9.2.1
 

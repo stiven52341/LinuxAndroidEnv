@@ -25,6 +25,8 @@ adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 
 The APK is a debug build signed with the local debug key. Uninstalling the app deletes its data, and Android backup is disabled so that financial data does not leave the phone.
 
+Payment reminders use `@capacitor/local-notifications` (MIT): Android shows them without a server or Google services. They are not exact alarms, so that the app does not need that permission. The plugin asks for JDK 21, and `android/build.gradle` makes it use the JDK of the build.
+
 ## Structure
 
 Each folder in `src/app` holds one feature: its types, its repository (SQL) and its pages.

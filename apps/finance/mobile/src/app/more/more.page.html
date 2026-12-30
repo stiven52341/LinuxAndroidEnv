@@ -5,6 +5,10 @@
 </ion-header>
 <ion-content>
   <ion-list class="group">
+    <ion-item routerLink="/payments" [detail]="true">
+      <ion-icon slot="start" name="calendar" aria-hidden="true"></ion-icon>
+      <ion-label>Payment dates</ion-label>
+    </ion-item>
     <ion-item routerLink="/recurring" [detail]="true">
       <ion-icon slot="start" name="repeat" aria-hidden="true"></ion-icon>
       <ion-label>Recurring transactions</ion-label>

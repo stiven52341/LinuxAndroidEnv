@@ -1,6 +1,7 @@
 import {
   addDays,
   addMonths,
+  daysBetween,
   formatDate,
   formatDateRange,
   lastDay,
@@ -71,5 +72,13 @@ describe('formatDateRange', () => {
 describe('addDays', () => {
   it('crosses months and years', () => {
     expect(addDays('2025-12-31', 1)).toBe('2026-01-01');
+  });
+});
+
+describe('daysBetween', () => {
+  it('counts days across months, years and clock changes', () => {
+    expect(daysBetween('2026-12-29', '2027-01-02')).toBe(4);
+    expect(daysBetween('2026-03-28', '2026-03-30')).toBe(2);
+    expect(daysBetween('2026-01-02', '2026-01-01')).toBe(-1);
   });
 });

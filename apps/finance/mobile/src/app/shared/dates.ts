@@ -3,6 +3,7 @@
  * a transaction stays on its day when the user travels.
  */
 const DAYS_PER_WEEK = 7;
+const MILLISECONDS_PER_DAY = 86_400_000;
 const MONTHS_PER_YEAR = 12;
 const MONTH_LENGTH = 'YYYY-MM'.length;
 
@@ -28,6 +29,12 @@ export function firstDay(month: string): string {
 export function addDays(date: string, count: number): string {
   const [year, monthNumber, day] = date.split('-').map(Number);
   return formatUtc(new Date(Date.UTC(year, monthNumber - 1, day + count)));
+}
+
+/** Number of days from one day to another; negative if the second one is earlier. */
+export function daysBetween(from: string, to: string): number {
+  // Dates without a time are read as UTC, where every day has the same length.
+  return (Date.parse(to) - Date.parse(from)) / MILLISECONDS_PER_DAY;
 }
 
 /** Last day of a month. */

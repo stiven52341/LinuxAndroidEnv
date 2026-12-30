@@ -1,0 +1,12 @@
+// Opens the payment from the whole text of the row, not only from its name.
+ion-label a {
+  color: inherit;
+  display: block;
+  padding: 8px 0;
+  text-decoration: none;
+}
+
+ion-item ion-button {
+  font-size: 0.875rem;
+  min-height: 48px;
+}
