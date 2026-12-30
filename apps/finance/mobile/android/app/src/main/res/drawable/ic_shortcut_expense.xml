@@ -1,16 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="48dp"
-    android:height="48dp"
-    android:viewportWidth="48"
-    android:viewportHeight="48">
-    <path
-        android:pathData="M2,24 A22,22 0 1,1 46,24 A22,22 0 1,1 2,24 Z"
-        android:fillColor="@color/ic_launcher_background" />
-    <path
-        android:pathData="M16,24 L32,24"
-        android:strokeWidth="3"
-        android:strokeColor="#FFFFFF"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round" />
-</vector>
+<!-- Adaptive icon, so that launchers give it their own shape without a border. -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+    <background android:drawable="@color/ic_launcher_background" />
+    <foreground>
+        <aapt:attr name="android:drawable">
+            <vector
+                android:width="108dp"
+                android:height="108dp"
+                android:viewportWidth="54"
+                android:viewportHeight="54">
+                <group
+                    android:translateX="3"
+                    android:translateY="3">
+                    <path
+                        android:pathData="M16,24 L32,24"
+                        android:strokeWidth="3"
+                        android:strokeColor="#FFFFFF"
+                        android:strokeLineCap="round"
+                        android:strokeLineJoin="round" />
+                </group>
+            </vector>
+        </aapt:attr>
+    </foreground>
+</adaptive-icon>
