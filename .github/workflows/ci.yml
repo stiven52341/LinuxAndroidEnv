@@ -48,7 +48,7 @@ jobs:
           package_json_file: templates/mobile/package.json
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "24"
           cache: pnpm
           cache-dependency-path: templates/mobile/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
@@ -69,7 +69,7 @@ jobs:
           package_json_file: apps/finance/mobile/package.json
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "24"
           cache: pnpm
           cache-dependency-path: apps/finance/mobile/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile

@@ -4,7 +4,7 @@ Ionic-Angular app of [Finance](../README.md). Its data stays in the internal SQL
 
 ## Commands
 
-Requires Node.js 22.13+ (the tests use its built-in SQLite) and pnpm.
+Requires Node.js 24.15+ (Capacitor and Angular need it, and the tests use its built-in SQLite) and pnpm.
 
 | Command                                  | Purpose                                |
 | ---------------------------------------- | -------------------------------------- |
