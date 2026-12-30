@@ -10,7 +10,7 @@ All notable changes to this project are documented here, following [Keep a Chang
 - Spring Boot engine skeleton with a `/health` endpoint and SQLite storage.
 - JavaFX desktop project template (Maven, JUnit 5, google-java-format, Checkstyle, SpotBugs).
 - Ionic-Angular mobile project template (pnpm, ESLint, Prettier, Vitest).
-- Finance: the budget of each expense can be chosen, so that it does not count in others of the same category.
+- Finance: the budget of each expense can be chosen.
 - Finance: recurring transactions can be edited.
 - Finance: limit, available credit and closing date of credit cards.
 - Finance: summary by half month or any dates, starting with the current pay period.
@@ -35,6 +35,7 @@ All notable changes to this project are documented here, following [Keep a Chang
 
 ### Changed
 
+- Finance: expenses only count in the budget chosen by the user, never by their category. The ones created before do not count in any until a budget is chosen.
 - Finance and the mobile template start without NgModules: standalone components, no `zone.js`, and only the Ionic components and icons in use.
 - Finance: money is calculated with `decimal.js`; decimal calculations with floating point are now forbidden in every app.
 - New design system, applied to the templates and the Finance mobile app: modern, minimalist and responsive, with light and dark themes.

@@ -149,17 +149,12 @@ export class TransactionFormPage implements OnInit {
         )
       : [],
   );
-  private readonly categoryBudgets = computed(() =>
-    this.availableBudgets().filter(({ categoryId }) => categoryId === this.categoryId()),
+  /** The budget chosen by the user, or empty. The app must never choose one by itself. */
+  protected readonly budgetId = computed(() =>
+    this.availableBudgets().some(({ id }) => id === this.chosenBudgetId())
+      ? this.chosenBudgetId()
+      : '',
   );
-  /** The chosen budget or, without one, the only budget of the category. */
-  protected readonly budgetId = computed(() => {
-    if (this.availableBudgets().some(({ id }) => id === this.chosenBudgetId())) {
-      return this.chosenBudgetId();
-    }
-    const budgets = this.categoryBudgets();
-    return budgets.length === 1 ? budgets[0].id : '';
-  });
   protected readonly budgetTitle = budgetTitle;
   protected readonly destinationCurrency = computed(() =>
     this.currencyOf(this.destinationAccountId()),
@@ -229,7 +224,6 @@ export class TransactionFormPage implements OnInit {
     try {
       const details = toDetails(this.draft(), this.accounts());
       const date = requireText(this.date(), 'Choose a date');
-      this.requireBudgetIfAmbiguous();
       await this.store(details, date);
       await this.warnIfBudgetExceeded(details, date);
       await this.navigation.navigateBack(this.returnUrl());
@@ -262,13 +256,6 @@ export class TransactionFormPage implements OnInit {
     if (confirmed) {
       await this.recurring.delete(recurringId);
       await this.navigation.navigateBack(RECURRING_URL);
-    }
-  }
-
-  /** Without a choice, the expense would count in every budget of its category. */
-  private requireBudgetIfAmbiguous(): void {
-    if (!this.budgetId() && this.categoryBudgets().length > 1) {
-      throw new InvalidInputError('Choose a budget');
     }
   }
 
@@ -322,11 +309,14 @@ export class TransactionFormPage implements OnInit {
     }
   }
 
-  /** Starts with the values of the last time, because most of them do not change. */
+  /**
+   * Starts with the values of the last time, because most of them do not change. The budget is not
+   * copied: the user must choose it for each expense.
+   */
   private async fillPayment(paymentId: string): Promise<void> {
     const last = await this.payments.findLastTransaction(paymentId);
     if (last) {
-      this.fill({ ...last, date: today() });
+      this.fill({ ...last, budgetId: null, date: today() });
       return;
     }
     this.note.set((await this.payments.find(paymentId))?.name ?? '');

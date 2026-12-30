@@ -8,7 +8,7 @@ export interface TransactionDraft {
   type: TransactionType;
   accountId: string;
   categoryId: string;
-  /** Empty if there is no budget to choose. */
+  /** Empty if the user did not choose a budget. */
   budgetId: string;
   destinationAccountId: string;
   amountText: string;

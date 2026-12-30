@@ -24,13 +24,13 @@ describe('BudgetRepository', () => {
     await budgets.save(FOOD_BUDGET);
   });
 
-  it('adds up only the expenses of its days, category and currency', async () => {
-    await transactions.save(expense({ amount: 200, date: '2026-03-01' }));
-    await transactions.save(expense({ amount: 300, date: '2026-03-15' }));
-    await transactions.save(expense({ amount: 1, date: '2026-02-28' }));
-    await transactions.save(expense({ amount: 1, date: '2026-03-16' }));
-    await transactions.save(expense({ amount: 1, categoryId: HOUSING_ID }));
-    await transactions.save(expense({ amount: 1, accountId: DOLLARS.id }));
+  it('adds up only its expenses, in its days and currency', async () => {
+    await transactions.save(expense({ amount: 200, date: '2026-03-01', budgetId: 'food' }));
+    await transactions.save(expense({ amount: 300, date: '2026-03-15', budgetId: 'food' }));
+    await transactions.save(expense({ amount: 1, date: '2026-02-28', budgetId: 'food' }));
+    await transactions.save(expense({ amount: 1, date: '2026-03-16', budgetId: 'food' }));
+    await transactions.save(expense({ amount: 1 }));
+    await transactions.save(expense({ amount: 1, accountId: DOLLARS.id, budgetId: 'food' }));
 
     const [status] = await budgets.listStatus('2026-03');
     expect(status).toMatchObject({
@@ -42,7 +42,7 @@ describe('BudgetRepository', () => {
   });
 
   it('is exceeded above the limit', async () => {
-    await transactions.save(expense({ amount: 501 }));
+    await transactions.save(expense({ amount: 501, budgetId: 'food' }));
 
     expect(isExceeded((await budgets.listStatus('2026-03'))[0])).toBe(true);
   });
@@ -55,7 +55,7 @@ describe('BudgetRepository', () => {
       startDate: '2026-01-16',
       endDate: '2026-01-31',
     });
-    await transactions.save(expense({ amount: 700, date: '2026-03-20' }));
+    await transactions.save(expense({ amount: 700, date: '2026-03-20', budgetId: 'second-half' }));
 
     const groups = groupByInterval(await budgets.listStatus('2026-03'));
     expect(
@@ -84,7 +84,7 @@ describe('BudgetRepository', () => {
     ]);
   });
 
-  it('keeps the expenses of a deleted budget', async () => {
+  it('keeps the expenses of a deleted budget without moving them to another', async () => {
     await budgets.save({ ...FOOD_BUDGET, id: 'market', label: 'Market' });
     const bought = expense({ amount: 200, budgetId: 'market' });
     await transactions.save(bought);
@@ -92,7 +92,7 @@ describe('BudgetRepository', () => {
     await budgets.delete('market');
 
     expect(await transactions.find(bought.id)).toMatchObject({ budgetId: null });
-    expect(await budgets.listStatus('2026-03')).toMatchObject([{ spent: 200 }]);
+    expect(await budgets.listStatus('2026-03')).toMatchObject([{ spent: 0 }]);
   });
 
   it('updates and deletes a budget', async () => {

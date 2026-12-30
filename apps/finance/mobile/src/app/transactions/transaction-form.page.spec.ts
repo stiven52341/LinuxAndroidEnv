@@ -134,6 +134,7 @@ describe('TransactionFormPage', () => {
     });
     await open();
     fillExpense('10.01');
+    form.chooseBudget(FOOD_BUDGET.id);
     await form.save();
 
     expect(toasts.create.mock.calls[0][0].message).toContain('Groceries budget exceeded');
@@ -165,19 +166,26 @@ describe('TransactionFormPage', () => {
       fillExpense('1');
     });
 
-    it('asks for the budget if the category has more than one', async () => {
-      await form.save();
-      expect(form.error()).toBe('Choose a budget');
-
+    it('saves the budget chosen by the user', async () => {
       form.chooseBudget('restaurants');
       await form.save();
+
       expect(await listCurrentMonth()).toMatchObject([{ budgetId: 'restaurants' }]);
     });
 
-    it('chooses the only budget of the category', () => {
+    it('never chooses a budget, even if the category has only one', async () => {
       form.changeCategory(HOUSING_ID);
+      expect(form.budgetId()).toBe('');
+      await form.save();
 
-      expect(form.budgetId()).toBe('power');
+      expect(await listCurrentMonth()).toMatchObject([{ budgetId: null }]);
+    });
+
+    it('can remove the budget', () => {
+      form.chooseBudget('market');
+      form.chooseBudget('');
+
+      expect(form.budgetId()).toBe('');
     });
 
     it('chooses the category of the budget', () => {
@@ -342,6 +350,15 @@ describe('TransactionFormPage', () => {
       const [saved] = await listCurrentMonth();
       expect(saved).toMatchObject({ amount: 25_000, note: 'Flat', date: today() });
       expect(saved.id).not.toBe(last.id);
+    });
+
+    it('does not copy the budget of the last time', async () => {
+      const budget = { ...FOOD_BUDGET, startDate: today(), endDate: today() };
+      await TestBed.inject(BudgetRepository).save(budget);
+      await payments.markPaid(RENT.id, '2026-01', expense({ budgetId: budget.id }));
+      await openPayment('2026-02');
+
+      expect(form.budgetId()).toBe('');
     });
 
     it('can be marked as paid without a transaction', async () => {

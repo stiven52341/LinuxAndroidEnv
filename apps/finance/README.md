@@ -15,7 +15,7 @@ See the [roadmap](./ROADMAP.md) for what is done and what is left.
 - **Transactions**: expenses, income and transfers between accounts. A transfer between currencies stores both amounts.
 - **Categories** for expenses and income.
 - **Recurring transactions**, every week, month or year. They can be edited and stopped without changing the transactions already created.
-- **Budgets**: a limit per category and currency for any days, such as each half of the month, that can repeat every month, with an alert when a new expense exceeds it.
+- **Budgets**: a limit for the expenses assigned to it, with a category and currency, for any days, such as each half of the month, that can repeat every month, with an alert when a new expense exceeds it.
 - **Pay periods**: the money available for some days, such as each half-month pay, and what is left after the expenses planned with budgets.
 - **Payment dates**: what to pay on a day, such as the rent, or on any of several days, such as a credit card, once or every month, with reminders on the phone.
 - **Summary**: income, expenses, and expenses by category, of each half of the month, a month or any dates.
@@ -51,12 +51,12 @@ Rules:
 - **Editing a recurring transaction** changes only the next occurrences. If its frequency or next date changes, it is replaced by one with a new id, so that its occurrences do not get the ids of the ones already created.
 - **A repeated budget** covers the same days of each month. Ending on the last day of a month means until the end of every month.
 - **A budget label** is only a name, to tell apart budgets of the same category.
-- **The budget of an expense** is chosen among the ones that cover its date in its currency, and choosing it also chooses its category. It is chosen automatically if the category has only one, and it is required if the category has several. The expense counts only in that budget, while its date is in the days of the budget and the currency is the same.
-- **An expense without a budget** counts in every budget of its category, currency and days. This happens with the ones created before budgets could be chosen, or before their budget existed, and when their budget is deleted.
+- **The budget of an expense is never guessed.** Only the user chooses it, and the app must not choose, suggest or deduce it from the category or from other expenses. An expense counts only in its budget, while its date is in the days of the budget and the currency is the same. Without a budget, it does not count in any.
+- **Choosing a budget** also sets the category of the expense. Only the budgets that cover its date in its currency are offered. If a budget is deleted, its expenses are kept without one.
 - **The occurrences** of a recurring expense have its budget only on the days that the budget covers.
 - **What is left in a pay period** is its money minus the budgets in the same currency with all their days inside it. Budgets that only share some days are shown but not counted.
 - **Days to pay** keep their number every month, or use the last day of shorter months. Unlike a budget, ending on April 30 does not become May 31: a reminder one day early is safe, and one day late is not.
-- **A paid payment** is identified by the month of its last day, so it stays paid if its days change. Marking it as paid records its transaction in the same step, starting with the values of the last time; it can also be marked without one, for payments that are already recorded. Undoing it deletes that transaction, but deleting the transaction keeps the payment as paid. Only the last missed time of each payment is shown as overdue.
+- **A paid payment** is identified by the month of its last day, so it stays paid if its days change. Marking it as paid records its transaction in the same step, starting with the values of the last time except the budget; it can also be marked without one, for payments that are already recorded. Undoing it deletes that transaction, but deleting the transaction keeps the payment as paid. Only the last missed time of each payment is shown as overdue.
 - **Reminders** are scheduled on the device around 9:00 for the next 12 months, and again when the app opens or a payment changes. They show the name of the payment, never an amount, because they can appear on the lock screen.
 - Accounts and categories in use cannot be deleted, and the currency of an account in use cannot change.
 

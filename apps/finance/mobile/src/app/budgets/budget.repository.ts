@@ -58,7 +58,7 @@ export class BudgetRepository {
     );
   }
 
-  /** Deletes a budget. Its expenses are kept and count by their category again. */
+  /** Deletes a budget. Its expenses are kept, without a budget. */
   delete(id: string): Promise<void> {
     return this.database.run('DELETE FROM budgets WHERE id = ?', [id]);
   }
@@ -75,14 +75,14 @@ export class BudgetRepository {
     return rows.map((row) => ({ ...row, repeatsMonthly: row.repeatsMonthly === 1 }));
   }
 
-  /** Adds up the expenses assigned to the budget and the ones of its category without a budget. */
+  /** Adds up only the expenses the user assigned to the budget: it is never guessed. */
   private async spentIn(budget: Budget, { start, end }: Interval): Promise<number> {
     const [{ spent }] = await this.database.query<{ spent: number }>(
       `SELECT COALESCE(SUM(t.amount), 0) AS spent
        FROM transactions t JOIN accounts a ON a.id = t.account_id
        WHERE t.type = 'expense' AND a.currency = ? AND t.date BETWEEN ? AND ?
-         AND (t.budget_id = ? OR (t.budget_id IS NULL AND t.category_id = ?))`,
-      [budget.currency, start, end, budget.id, budget.categoryId],
+         AND t.budget_id = ?`,
+      [budget.currency, start, end, budget.id],
     );
     return spent;
   }

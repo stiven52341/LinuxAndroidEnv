@@ -93,10 +93,10 @@
               label="Budget"
               labelPlacement="stacked"
               interface="action-sheet"
-              placeholder="None"
               [ngModel]="budgetId()"
               (ngModelChange)="chooseBudget($event)"
             >
+              <ion-select-option value="">None</ion-select-option>
               @for (budget of availableBudgets(); track budget.id) {
                 <ion-select-option [value]="budget.id">
                   {{ budgetTitle(budget) }}
