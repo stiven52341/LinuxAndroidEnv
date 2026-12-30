@@ -1,0 +1,121 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/workouts"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{
+      id() ? 'Edit workout' : fromTimer() ? 'Save workout' : 'New workout'
+    }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+<ion-content>
+  <form id="workout-form" (ngSubmit)="save()">
+    <ion-segment mode="ios" name="type" aria-label="Kind of workout" [(ngModel)]="type">
+      @for (item of types; track item.type) {
+        <ion-segment-button [value]="item.type">
+          <ion-label>{{ item.label }}</ion-label>
+        </ion-segment-button>
+      }
+    </ion-segment>
+    <ion-list class="group">
+      <ion-item>
+        <ion-input
+          name="date"
+          type="date"
+          label="Day"
+          labelPlacement="stacked"
+          [(ngModel)]="date"
+        ></ion-input>
+      </ion-item>
+      <ion-item>
+        <div class="duration">
+          <ion-input
+            name="hours"
+            type="number"
+            inputmode="numeric"
+            label="Hours"
+            labelPlacement="stacked"
+            placeholder="0"
+            [value]="durationText().hours"
+            (ionInput)="changeDuration({ hours: $event.detail.value ?? '' })"
+          ></ion-input>
+          <ion-input
+            name="minutes"
+            type="number"
+            inputmode="numeric"
+            label="Minutes"
+            labelPlacement="stacked"
+            placeholder="0"
+            [value]="durationText().minutes"
+            (ionInput)="changeDuration({ minutes: $event.detail.value ?? '' })"
+          ></ion-input>
+          <ion-input
+            name="seconds"
+            type="number"
+            inputmode="numeric"
+            label="Seconds"
+            labelPlacement="stacked"
+            placeholder="0"
+            [value]="durationText().seconds"
+            (ionInput)="changeDuration({ seconds: $event.detail.value ?? '' })"
+          ></ion-input>
+        </div>
+      </ion-item>
+      @if (type() !== 'gym') {
+        <ion-item>
+          <ion-input
+            name="distance"
+            type="number"
+            inputmode="decimal"
+            step="any"
+            label="Distance (km), optional"
+            labelPlacement="stacked"
+            [value]="distanceText()"
+            (ionInput)="distanceText.set($event.detail.value ?? '')"
+          ></ion-input>
+        </ion-item>
+      } @else if (routines().length > 0) {
+        <ion-item>
+          <ion-select
+            name="routine"
+            label="Routine"
+            labelPlacement="stacked"
+            interface="action-sheet"
+            [ngModel]="routineId()"
+            (ngModelChange)="chooseRoutine($event)"
+          >
+            <ion-select-option [value]="null">None</ion-select-option>
+            @for (routine of routines(); track routine.id) {
+              <ion-select-option [value]="routine.id">{{ routine.name }}</ion-select-option>
+            }
+          </ion-select>
+        </ion-item>
+      }
+      <ion-item>
+        <ion-textarea
+          name="note"
+          label="Note, optional"
+          labelPlacement="stacked"
+          autocapitalize="sentences"
+          [autoGrow]="true"
+          [rows]="1"
+          [(ngModel)]="note"
+        ></ion-textarea>
+      </ion-item>
+    </ion-list>
+    @if (type() === 'gym') {
+      <app-exercise-fields [unit]="unit()" [(exercises)]="exercises" />
+    }
+    @if (error()) {
+      <p class="form-error" role="alert">{{ error() }}</p>
+    }
+  </form>
+  @if (id(); as id) {
+    <ion-button expand="block" fill="clear" color="danger" (click)="delete(id)">Delete</ion-button>
+  }
+</ion-content>
+<ion-footer>
+  <ion-toolbar>
+    <ion-button type="submit" form="workout-form" expand="block">Save</ion-button>
+  </ion-toolbar>
+</ion-footer>

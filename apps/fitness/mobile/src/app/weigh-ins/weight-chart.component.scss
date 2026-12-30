@@ -1,0 +1,98 @@
+figure {
+  background: var(--app-surface);
+  border-radius: var(--app-group-radius);
+  margin: 0 16px 16px;
+  padding: 16px;
+}
+
+figcaption,
+.axis,
+.days {
+  color: var(--app-muted);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+figcaption strong {
+  color: var(--app-text);
+  font-size: 1rem;
+  margin-inline-end: 4px;
+}
+
+.area {
+  display: flex;
+  gap: 16px;
+  height: 160px;
+  margin: 20px 8px 16px 0;
+}
+
+.axis {
+  flex: 0 0 2em;
+  position: relative;
+
+  span {
+    inset-inline-end: 0;
+    position: absolute;
+    transform: translateY(-50%);
+  }
+}
+
+.plot {
+  flex: 1;
+  position: relative;
+  // Horizontal gestures move along the line; vertical ones still scroll the page.
+  touch-action: pan-y;
+}
+
+.grid,
+.crosshair {
+  background: var(--app-line);
+  position: absolute;
+}
+
+.grid {
+  height: 1px;
+  inset-inline: 0;
+}
+
+.crosshair {
+  background: var(--app-muted);
+  height: 100%;
+  width: 1px;
+}
+
+svg {
+  height: 100%;
+  overflow: visible;
+  position: absolute;
+  width: 100%;
+}
+
+polyline {
+  fill: none;
+  stroke: var(--ion-color-primary);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2px;
+}
+
+.dot {
+  background: var(--ion-color-primary);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--app-surface);
+  height: 8px;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 8px;
+
+  &.selected {
+    height: 12px;
+    width: 12px;
+  }
+}
+
+.days {
+  display: flex;
+  justify-content: space-between;
+  padding-inline-start: calc(2em + 16px);
+}

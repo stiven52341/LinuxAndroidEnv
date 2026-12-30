@@ -1,0 +1,44 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Profile</ion-title>
+  </ion-toolbar>
+</ion-header>
+<ion-content>
+  <form (ngSubmit)="save()">
+    <app-profile-fields [(draft)]="draft" />
+    <h2 class="group-title">Reminder</h2>
+    <ion-list class="group">
+      <ion-item>
+        <ion-select
+          name="frequency"
+          label="Remind me to weigh myself"
+          labelPlacement="stacked"
+          interface="action-sheet"
+          [(ngModel)]="frequency"
+        >
+          @for (option of frequencies; track option.value) {
+            <ion-select-option [value]="option.value">{{ option.label }}</ion-select-option>
+          }
+        </ion-select>
+      </ion-item>
+    </ion-list>
+    @if (frequency() !== 'never') {
+      <p class="form-note">
+        @if (reminderAllowed()) {
+          Counted from your last weight, around 9:00.
+        } @else {
+          Notifications are off. Allow them for Fitness in the settings of the phone.
+        }
+      </p>
+    }
+    <div role="status">
+      @if (result()) {
+        <p class="form-note">{{ result() }}</p>
+      }
+    </div>
+    @if (error()) {
+      <p class="form-error" role="alert">{{ error() }}</p>
+    }
+    <ion-button type="submit" expand="block">Save</ion-button>
+  </form>
+</ion-content>

@@ -1,0 +1,44 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Welcome</ion-title>
+  </ion-toolbar>
+</ion-header>
+<ion-content>
+  <p class="form-note">
+    The app needs this to calculate your body mass index. Your data stays on this phone.
+  </p>
+  <form id="welcome-form" (ngSubmit)="save()">
+    <app-profile-fields [(draft)]="draft">
+      <ion-item>
+        <ion-input
+          name="weight"
+          type="number"
+          inputmode="decimal"
+          step="any"
+          [label]="'Weight today (' + draft().weightUnit + ')'"
+          labelPlacement="stacked"
+          [placeholder]="draft().weightUnit === 'kg' ? '75' : '165'"
+          [value]="weightText()"
+          (ionInput)="weightText.set($event.detail.value ?? '')"
+        ></ion-input>
+      </ion-item>
+    </app-profile-fields>
+    <div aria-live="polite">
+      @if (bmi(); as bmi) {
+        <div class="figure">
+          <p>Body mass index</p>
+          <strong>{{ bmi.text }}</strong>
+          <p>{{ bmi.category }}</p>
+        </div>
+      }
+    </div>
+    @if (error()) {
+      <p class="form-error" role="alert">{{ error() }}</p>
+    }
+  </form>
+</ion-content>
+<ion-footer>
+  <ion-toolbar>
+    <ion-button type="submit" form="welcome-form" expand="block">Start</ion-button>
+  </ion-toolbar>
+</ion-footer>

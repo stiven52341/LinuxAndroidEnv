@@ -1,0 +1,72 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Progress</ion-title>
+  </ion-toolbar>
+</ion-header>
+<ion-content>
+  @if (profile(); as profile) {
+    @if (current(); as current) {
+      <div class="figure">
+        <p>Weight on {{ formatShortDate(current.date) }}</p>
+        <strong>{{ formatWeight(current.weight, profile.weightUnit) }}</strong>
+      </div>
+      @let index = bmi(current.weight, profile);
+      <dl class="totals">
+        <div>
+          <dt>Body mass index</dt>
+          <dd>
+            {{ index.text }}
+            @if (index.category) {
+              · {{ index.category }}
+            }
+          </dd>
+        </div>
+        @if (totalChange() !== null) {
+          <div>
+            <dt>Since the start</dt>
+            <dd>{{ formatWeightChange(totalChange() ?? 0, profile.weightUnit) }}</dd>
+          </div>
+        }
+      </dl>
+      @if (weighIns().length > 1) {
+        <app-weight-chart [weighIns]="weighIns()" [unit]="profile.weightUnit" />
+      }
+      <p class="form-note">
+        @if (index.category) {
+          The index does not tell muscle from fat, so it is only a guide.
+        } @else {
+          Before the age of 20 the index has no fixed categories: it depends on the age and sex.
+        }
+      </p>
+      <h2 class="group-title">History</h2>
+      <ion-list class="group">
+        @for (weighIn of history(); track weighIn.id) {
+          <ion-item [routerLink]="['/weigh-ins', weighIn.id]" [detail]="false">
+            <ion-label>
+              <h2>{{ formatShortDate(weighIn.date) }}</h2>
+              <p>
+                Index {{ bmi(weighIn.weight, profile).text }}
+                @if (weighIn.change !== null) {
+                  · {{ formatWeightChange(weighIn.change, profile.weightUnit) }}
+                }
+              </p>
+            </ion-label>
+            <span slot="end" class="amount">
+              {{ formatWeight(weighIn.weight, profile.weightUnit) }}
+            </span>
+          </ion-item>
+        }
+      </ion-list>
+    } @else {
+      <div class="empty">
+        <p>Add your weight to see your body mass index and your progress.</p>
+        <ion-button routerLink="/weigh-ins/new">Add weight</ion-button>
+      </div>
+    }
+  }
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button routerLink="/weigh-ins/new" aria-label="Add weight">
+      <ion-icon name="add" aria-hidden="true"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>

@@ -1,0 +1,30 @@
+.clock {
+  margin: 48px 16px;
+  text-align: center;
+
+  strong {
+    display: block;
+    font-size: 4.5rem;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+
+  p {
+    color: var(--app-muted);
+    margin: 8px 0 0;
+  }
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+
+  ion-button:first-child {
+    margin-inline-end: 6px;
+  }
+
+  ion-button:last-child {
+    margin-inline-start: 6px;
+  }
+}

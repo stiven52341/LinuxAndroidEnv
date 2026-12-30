@@ -12,6 +12,7 @@ Development plan for LinuxAndroidEnv. Work is incremental: each phase ends with 
 | 4 | **Reminders** | Tasks and reminders that notify on every device |
 | 5 | **Calendar** | Events and agenda synced across devices |
 | 6 | **Alarms** | Alarms synced across devices; based on an existing Ionic app (see below) |
+| 7 | **Fitness** | Weight and body mass index over time, workouts and routines |
 
 **Cross-cutting requirement:** notifications must reach **both** the PC and the Android phone. This is a core engine service, not a per-app feature. Until it exists, apps only show alerts while they are open.
 
@@ -19,6 +20,7 @@ Development plan for LinuxAndroidEnv. Work is incremental: each phase ends with 
 
 - **One sync protocol.** Apps only talk to the engine through one shared sync protocol. No app implements sync on its own.
 - **Finance before the engine.** The Finance mobile app was built first, because it is useful without the engine: it keeps its data in its own database. The engine is the next work, in the order of Phase 1, and the Finance desktop app waits until it is more advanced.
+- **Fitness also before the engine.** Its mobile app was built early for the same reason as Finance. Its sync and its desktop app wait for the engine.
 - **Every app is a separate project.** Each app lives in `apps/<app>/` with its own `desktop/` (JavaFX) and `mobile/` (Ionic-Angular) projects, created from `templates/`. Projects do not share code; this means more code, which is an accepted trade-off.
 - **Offline-first.** Every app keeps its data in its own SQLite database, works without a connection and syncs when it can. This requires a conflict resolution strategy (decided in Phase 1).
 - **Notifications are self-hosted.** Android delivery must not depend on Google services (Phase 2 evaluates a persistent connection and UnifiedPush).
@@ -156,7 +158,19 @@ Goal: bring the author's existing Ionic alarms app into the suite.
 
 **Done when:** an alarm created on any device rings on both and dismissing it on one silences the other.
 
-## Phase 9 — Hardening and release
+## Phase 9 — Fitness app (in progress)
+
+Goal: record physical progress and exercise.
+
+The detailed list of what is done and what is left is in the [Fitness roadmap](./apps/fitness/ROADMAP.md).
+
+- [x] First version of the mobile app, running on Android without sync.
+- [ ] Desktop app, once the engine is more advanced.
+- [ ] Sync through the engine and reminders through the notification service.
+
+**Done when:** a workout or a weight added on the phone appears on the desktop.
+
+## Phase 10 — Hardening and release
 
 - [ ] Security review (pairing, encryption, authorization).
 - [ ] Performance review of the engine under load.

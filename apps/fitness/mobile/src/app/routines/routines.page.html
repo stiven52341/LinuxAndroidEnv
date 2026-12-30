@@ -1,0 +1,27 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Routines</ion-title>
+  </ion-toolbar>
+</ion-header>
+<ion-content>
+  @if (routines().length > 0) {
+    <ion-list class="group">
+      @for (routine of routines(); track routine.id) {
+        <ion-item [routerLink]="['/routines', routine.id]" [detail]="false">
+          <ion-label class="ion-text-wrap">
+            <h2>{{ routine.name }}</h2>
+            <p>{{ describeWeekdays(routine.weekdays) }}</p>
+            <p>{{ exerciseNames(routine) }}</p>
+          </ion-label>
+        </ion-item>
+      }
+    </ion-list>
+  } @else if (loaded()) {
+    <p class="empty">Plan the exercises of each day, such as legs on Mondays.</p>
+  }
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button routerLink="/routines/new" aria-label="Add routine">
+      <ion-icon name="add" aria-hidden="true"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>

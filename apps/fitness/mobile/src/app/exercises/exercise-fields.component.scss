@@ -1,0 +1,12 @@
+.work {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 1fr 1fr 1.4fr;
+  width: 100%;
+}
+
+.remove {
+  height: 48px;
+  margin-inline: 0;
+  min-width: 48px;
+}

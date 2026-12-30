@@ -6,6 +6,7 @@ All notable changes to this project are documented here, following [Keep a Chang
 
 ### Added
 
+- Fitness mobile app: weight and body mass index over time with a monthly reminder, timed workouts and planned routines. It works on the device only; it does not sync yet.
 - Repository layout with `engine/`, `apps/`, `templates/` and `docs/`; every app is a separate project.
 - Spring Boot engine skeleton with a `/health` endpoint and SQLite storage.
 - JavaFX desktop project template (Maven, JUnit 5, google-java-format, Checkstyle, SpotBugs).

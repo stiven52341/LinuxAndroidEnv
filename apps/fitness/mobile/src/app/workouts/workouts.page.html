@@ -1,0 +1,35 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Workouts</ion-title>
+  </ion-toolbar>
+  <app-month-picker [month]="month()" (monthChange)="show($event)"></app-month-picker>
+</ion-header>
+<ion-content>
+  @if (loaded() && days().length === 0) {
+    <p class="empty">No workouts in this month.</p>
+  }
+  @for (day of days(); track day.date) {
+    <h2 class="group-title">{{ dayLabel(day.date) }}</h2>
+    <ion-list class="group">
+      @for (workout of day.workouts; track workout.id) {
+        <ion-item [routerLink]="['/workouts', workout.id]" [detail]="false">
+          <div slot="start" class="mark" aria-hidden="true">
+            <ion-icon [name]="icon(workout.type)"></ion-icon>
+          </div>
+          <ion-label class="ion-text-wrap">
+            <h2>{{ title(workout) }}</h2>
+            <p>{{ describe(workout) }}</p>
+            @if (workout.note) {
+              <p>{{ workout.note }}</p>
+            }
+          </ion-label>
+        </ion-item>
+      }
+    </ion-list>
+  }
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button routerLink="/workouts/new" aria-label="Add workout">
+      <ion-icon name="add" aria-hidden="true"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>

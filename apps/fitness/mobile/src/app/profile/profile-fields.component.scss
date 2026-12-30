@@ -1,0 +1,9 @@
+.units {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 0 8px;
+
+  ion-segment {
+    margin: 0 8px 16px;
+  }
+}

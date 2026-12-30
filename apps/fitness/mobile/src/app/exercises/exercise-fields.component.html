@@ -1,0 +1,63 @@
+<h2 class="group-title">Exercises</h2>
+@for (exercise of exercises(); track exercise.id) {
+  <ion-list class="group">
+    <ion-item>
+      <ion-input
+        [name]="'name-' + exercise.id"
+        label="Exercise"
+        labelPlacement="stacked"
+        placeholder="Squat"
+        autocapitalize="sentences"
+        [ngModel]="exercise.name"
+        (ngModelChange)="change(exercise.id, { name: $event })"
+      ></ion-input>
+      <ion-button
+        slot="end"
+        type="button"
+        fill="clear"
+        color="medium"
+        class="remove"
+        [attr.aria-label]="'Remove ' + (exercise.name || 'exercise')"
+        (click)="remove(exercise.id)"
+      >
+        <ion-icon slot="icon-only" name="close" aria-hidden="true"></ion-icon>
+      </ion-button>
+    </ion-item>
+    <ion-item>
+      <div class="work">
+        <ion-input
+          [name]="'sets-' + exercise.id"
+          type="number"
+          inputmode="numeric"
+          label="Sets"
+          labelPlacement="stacked"
+          placeholder="3"
+          [value]="exercise.sets"
+          (ionInput)="change(exercise.id, { sets: $event.detail.value ?? '' })"
+        ></ion-input>
+        <ion-input
+          [name]="'reps-' + exercise.id"
+          type="number"
+          inputmode="numeric"
+          label="Reps"
+          labelPlacement="stacked"
+          placeholder="10"
+          [value]="exercise.reps"
+          (ionInput)="change(exercise.id, { reps: $event.detail.value ?? '' })"
+        ></ion-input>
+        <ion-input
+          [name]="'weight-' + exercise.id"
+          type="number"
+          inputmode="decimal"
+          step="any"
+          [label]="'Weight (' + unit() + ')'"
+          labelPlacement="stacked"
+          placeholder="None"
+          [value]="exercise.weight"
+          (ionInput)="change(exercise.id, { weight: $event.detail.value ?? '' })"
+        ></ion-input>
+      </div>
+    </ion-item>
+  </ion-list>
+}
+<ion-button type="button" expand="block" fill="outline" (click)="add()">Add exercise</ion-button>

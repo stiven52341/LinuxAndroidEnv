@@ -1,0 +1,6 @@
+.duration {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(3, 1fr);
+  width: 100%;
+}

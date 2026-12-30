@@ -82,6 +82,31 @@ jobs:
           java-version: "25"
       - run: pnpm run android:build
 
+  fitness-mobile:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/fitness/mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: apps/fitness/mobile/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: pnpm
+          cache-dependency-path: apps/fitness/mobile/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run format:check
+      - run: pnpm run lint
+      - run: pnpm test --no-watch
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+      - run: pnpm run android:build
+
   docker:
     runs-on: ubuntu-latest
     steps:

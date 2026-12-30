@@ -1,0 +1,75 @@
+<div class="units">
+  <ion-segment
+    mode="ios"
+    name="heightUnit"
+    aria-label="Unit of the height"
+    [ngModel]="draft().heightUnit"
+    (ngModelChange)="changeHeightUnit($event)"
+  >
+    <ion-segment-button value="cm"><ion-label>cm</ion-label></ion-segment-button>
+    <ion-segment-button value="ft"><ion-label>ft</ion-label></ion-segment-button>
+  </ion-segment>
+  <ion-segment
+    mode="ios"
+    name="weightUnit"
+    aria-label="Unit of the weight"
+    [ngModel]="draft().weightUnit"
+    (ngModelChange)="change({ weightUnit: $event })"
+  >
+    <ion-segment-button value="kg"><ion-label>kg</ion-label></ion-segment-button>
+    <ion-segment-button value="lb"><ion-label>lb</ion-label></ion-segment-button>
+  </ion-segment>
+</div>
+<ion-list class="group">
+  <ion-item>
+    <ion-input
+      name="birthDate"
+      type="date"
+      label="Date of birth"
+      labelPlacement="stacked"
+      [max]="today"
+      [helperText]="age() === null ? '' : 'Age: ' + age()"
+      [ngModel]="draft().birthDate"
+      (ngModelChange)="change({ birthDate: $event })"
+    ></ion-input>
+  </ion-item>
+  @if (draft().heightUnit === 'cm') {
+    <ion-item>
+      <ion-input
+        name="centimeters"
+        type="number"
+        inputmode="decimal"
+        step="any"
+        label="Height (cm)"
+        labelPlacement="stacked"
+        placeholder="175"
+        [value]="draft().heightText.centimeters"
+        (ionInput)="changeHeight({ centimeters: $event.detail.value ?? '' })"
+      ></ion-input>
+    </ion-item>
+  } @else {
+    <ion-item>
+      <ion-input
+        name="feet"
+        type="number"
+        inputmode="numeric"
+        label="Height (ft)"
+        labelPlacement="stacked"
+        placeholder="5"
+        [value]="draft().heightText.feet"
+        (ionInput)="changeHeight({ feet: $event.detail.value ?? '' })"
+      ></ion-input>
+      <ion-input
+        name="inches"
+        type="number"
+        inputmode="numeric"
+        label="(in)"
+        labelPlacement="stacked"
+        placeholder="9"
+        [value]="draft().heightText.inches"
+        (ionInput)="changeHeight({ inches: $event.detail.value ?? '' })"
+      ></ion-input>
+    </ion-item>
+  }
+  <ng-content />
+</ion-list>

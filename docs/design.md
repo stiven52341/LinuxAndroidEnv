@@ -27,6 +27,7 @@ Every app, on desktop and mobile, must look **modern**, be **minimalist** so tha
 |---|---|---|
 | Template | `#2f5bd0` | `#9bb4ff` |
 | Finance | `#0b6b5d` | `#6fd3c0` |
+| Fitness | `#6a3fbf` | `#b79bff` |
 
 - **Font:** the one of the system.
 - **Sizes:** 32 px for the main figure, 24 px for titles, 16 px for text, 14 px for secondary text.

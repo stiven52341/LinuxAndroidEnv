@@ -24,6 +24,7 @@ Existing tools such as KDE Connect are very good but limited, and most alternati
 4. **Reminders** — tasks and reminders.
 5. **Calendar** — events and agenda.
 6. **Alarms** — alarms synced across devices (based on an existing Ionic app).
+7. **Fitness** — weight, workouts and routines.
 
 Notifications from all apps are delivered to both the desktop and the Android phone. See [`ROADMAP.md`](./ROADMAP.md) for the development plan.
 
@@ -74,7 +75,7 @@ Notifications from all apps are delivered to both the desktop and the Android ph
 
 ## Status
 
-Early stage: the foundation is in place and the [Finance](./apps/finance) mobile app has a first version that runs on Android and does not sync yet. See [`ROADMAP.md`](./ROADMAP.md).
+Early stage: the foundation is in place and the [Finance](./apps/finance) and [Fitness](./apps/fitness) mobile apps have a first version that runs on Android and does not sync yet. See [`ROADMAP.md`](./ROADMAP.md).
 
 ## Contributing
 

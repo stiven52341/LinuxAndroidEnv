@@ -1,0 +1,54 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/today"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ title() }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+@if (timer(); as timer) {
+  <ion-content>
+    <div class="clock">
+      <strong role="timer">{{ clock() }}</strong>
+      <p aria-live="polite">{{ timer.runningSince === null ? 'Paused' : 'In progress' }}</p>
+    </div>
+    @if (exercises().length > 0) {
+      <h2 class="group-title">Exercises</h2>
+      <ion-list class="group">
+        @for (exercise of exercises(); track exercise.id) {
+          <ion-item>
+            <ion-checkbox
+              justify="space-between"
+              [checked]="exercise.done"
+              (ionChange)="toggle(exercise.id)"
+            >
+              <ion-label class="ion-text-wrap">
+                <h2>{{ exercise.name }}</h2>
+                <p>{{ exercise.work }}</p>
+              </ion-label>
+            </ion-checkbox>
+          </ion-item>
+        }
+      </ion-list>
+    }
+    <ion-button expand="block" fill="clear" color="danger" (click)="discard()">Discard</ion-button>
+  </ion-content>
+  <ion-footer>
+    <ion-toolbar>
+      <div class="actions">
+        @if (timer.runningSince === null) {
+          <ion-button expand="block" fill="outline" (click)="resume()">
+            <ion-icon slot="start" name="play" aria-hidden="true"></ion-icon>
+            Resume
+          </ion-button>
+        } @else {
+          <ion-button expand="block" fill="outline" (click)="pause()">
+            <ion-icon slot="start" name="pause" aria-hidden="true"></ion-icon>
+            Pause
+          </ion-button>
+        }
+        <ion-button expand="block" (click)="finish()">Finish</ion-button>
+      </div>
+    </ion-toolbar>
+  </ion-footer>
+}

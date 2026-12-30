@@ -1,0 +1,51 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/routines"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ id() ? 'Edit routine' : 'New routine' }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+<ion-content>
+  <form id="routine-form" (ngSubmit)="save()">
+    <ion-list class="group">
+      <ion-item>
+        <ion-input
+          name="name"
+          label="Name"
+          labelPlacement="stacked"
+          placeholder="Legs"
+          autocapitalize="sentences"
+          [(ngModel)]="name"
+        ></ion-input>
+      </ion-item>
+    </ion-list>
+    <h2 class="group-title">Days, optional</h2>
+    <div class="days" role="group" aria-label="Days of the week">
+      @for (day of days; track day.weekday) {
+        <ion-button
+          type="button"
+          size="small"
+          [fill]="weekdays().includes(day.weekday) ? 'solid' : 'outline'"
+          [attr.aria-label]="day.long"
+          [attr.aria-pressed]="weekdays().includes(day.weekday)"
+          (click)="toggle(day.weekday)"
+        >
+          {{ day.short }}
+        </ion-button>
+      }
+    </div>
+    <app-exercise-fields [unit]="unit()" [(exercises)]="exercises" />
+    @if (error()) {
+      <p class="form-error" role="alert">{{ error() }}</p>
+    }
+  </form>
+  @if (id(); as id) {
+    <ion-button expand="block" fill="clear" color="danger" (click)="delete(id)">Delete</ion-button>
+  }
+</ion-content>
+<ion-footer>
+  <ion-toolbar>
+    <ion-button type="submit" form="routine-form" expand="block">Save</ion-button>
+  </ion-toolbar>
+</ion-footer>

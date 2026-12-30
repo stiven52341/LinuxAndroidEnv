@@ -1,0 +1,46 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/progress"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ id() ? 'Edit weight' : 'Add weight' }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+<ion-content>
+  <form id="weigh-in-form" (ngSubmit)="save()">
+    <ion-list class="group">
+      <ion-item>
+        <ion-input
+          name="weight"
+          type="number"
+          inputmode="decimal"
+          step="any"
+          [label]="'Weight (' + unit() + ')'"
+          labelPlacement="stacked"
+          [value]="weightText()"
+          (ionInput)="weightText.set($event.detail.value ?? '')"
+        ></ion-input>
+      </ion-item>
+      <ion-item>
+        <ion-input
+          name="date"
+          type="date"
+          label="Day"
+          labelPlacement="stacked"
+          [(ngModel)]="date"
+        ></ion-input>
+      </ion-item>
+    </ion-list>
+    @if (error()) {
+      <p class="form-error" role="alert">{{ error() }}</p>
+    }
+  </form>
+  @if (id(); as id) {
+    <ion-button expand="block" fill="clear" color="danger" (click)="delete(id)">Delete</ion-button>
+  }
+</ion-content>
+<ion-footer>
+  <ion-toolbar>
+    <ion-button type="submit" form="weigh-in-form" expand="block">Save</ion-button>
+  </ion-toolbar>
+</ion-footer>

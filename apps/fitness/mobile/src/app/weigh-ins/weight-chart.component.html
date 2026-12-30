@@ -1,0 +1,38 @@
+<!-- The list of weigh-ins below the chart has the same data for screen readers. -->
+<figure aria-hidden="true">
+  @if (selected(); as selected) {
+    <figcaption>
+      <strong>{{ formatWeight(selected.weighIn.weight, unit()) }}</strong>
+      {{ formatShortDate(selected.weighIn.date) }}
+    </figcaption>
+    <div class="area">
+      <div class="axis">
+        @for (tick of chart().ticks; track tick.label) {
+          <span [style.top.%]="tick.y">{{ tick.label }}</span>
+        }
+      </div>
+      <div
+        #plot
+        class="plot"
+        (pointerdown)="select($event, plot)"
+        (pointermove)="select($event, plot)"
+      >
+        @for (tick of chart().ticks; track tick.label) {
+          <div class="grid" [style.top.%]="tick.y"></div>
+        }
+        <div class="crosshair" [style.left.%]="selected.x"></div>
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+          <polyline [attr.points]="line()" vector-effect="non-scaling-stroke" />
+        </svg>
+        @for (point of dots(); track point.weighIn.id) {
+          <div class="dot" [style.left.%]="point.x" [style.top.%]="point.y"></div>
+        }
+        <div class="dot selected" [style.left.%]="selected.x" [style.top.%]="selected.y"></div>
+      </div>
+    </div>
+    <div class="days">
+      <span>{{ days()[0] }}</span>
+      <span>{{ days()[1] }}</span>
+    </div>
+  }
+</figure>

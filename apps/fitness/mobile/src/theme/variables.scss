@@ -1,0 +1,77 @@
+// Design tokens. See docs/design.md.
+// The mode class gives them priority over the dark palette of Ionic.
+:root,
+:root.md {
+  --app-content-width: 720px;
+  --app-group-radius: 16px;
+  --app-control-radius: 12px;
+
+  --app-background: #f4f6f6;
+  --app-surface: #ffffff;
+  --app-text: #16201e;
+  --app-muted: #5a6764;
+  --app-line: #e2e7e6;
+  --app-accent-soft: #ebe4f8;
+
+  --ion-background-color: #f4f6f6;
+  --ion-background-color-rgb: 244, 246, 246;
+  --ion-text-color: #16201e;
+  --ion-text-color-rgb: 22, 32, 30;
+  --ion-toolbar-background: #f4f6f6;
+  --ion-item-background: #ffffff;
+  --ion-item-border-color: #e2e7e6;
+  --ion-tab-bar-background: #ffffff;
+  --ion-tab-bar-border-color: #e2e7e6;
+  --ion-tab-bar-color: #5a6764;
+  --ion-tab-bar-color-selected: #6a3fbf;
+
+  --ion-color-primary: #6a3fbf;
+  --ion-color-primary-rgb: 106, 63, 191;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #5d37a8;
+  --ion-color-primary-tint: #7952c5;
+  --ion-color-danger: #b3261e;
+  --ion-color-danger-rgb: 179, 38, 30;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #9e211a;
+  --ion-color-danger-tint: #bb3c35;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root,
+  :root.md {
+    --app-background: #101413;
+    --app-surface: #1a201f;
+    --app-text: #eef2f1;
+    --app-muted: #9aa8a5;
+    --app-line: #2a3230;
+    --app-accent-soft: #332a4d;
+
+    --ion-background-color: #101413;
+    --ion-background-color-rgb: 16, 20, 19;
+    --ion-text-color: #eef2f1;
+    --ion-text-color-rgb: 238, 242, 241;
+    --ion-toolbar-background: #101413;
+    --ion-item-background: #1a201f;
+    --ion-item-border-color: #2a3230;
+    --ion-tab-bar-background: #1a201f;
+    --ion-tab-bar-border-color: #2a3230;
+    --ion-tab-bar-color: #9aa8a5;
+    --ion-tab-bar-color-selected: #b79bff;
+
+    --ion-color-primary: #b79bff;
+    --ion-color-primary-rgb: 183, 155, 255;
+    --ion-color-primary-contrast: #1f0f4d;
+    --ion-color-primary-contrast-rgb: 31, 15, 77;
+    --ion-color-primary-shade: #a188e0;
+    --ion-color-primary-tint: #bea5ff;
+    --ion-color-danger: #ff8a80;
+    --ion-color-danger-rgb: 255, 138, 128;
+    --ion-color-danger-contrast: #3b0906;
+    --ion-color-danger-contrast-rgb: 59, 9, 6;
+    --ion-color-danger-shade: #e07971;
+    --ion-color-danger-tint: #ff968d;
+  }
+}

@@ -1,0 +1,84 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Today</ion-title>
+  </ion-toolbar>
+</ion-header>
+<ion-content>
+  @if (loaded()) {
+    @if (weighInDue()) {
+      <ion-list class="group">
+        <ion-item routerLink="/weigh-ins/new" [detail]="true">
+          <div slot="start" class="mark" aria-hidden="true"><ion-icon name="scale"></ion-icon></div>
+          <ion-label class="ion-text-wrap">
+            <h2>Time to weigh yourself</h2>
+            <p>Add your weight to see your progress</p>
+          </ion-label>
+        </ion-item>
+      </ion-list>
+    }
+    @if (timer(); as timer) {
+      <h2 class="group-title">In progress</h2>
+      <ion-list class="group">
+        <ion-item routerLink="/timer" [detail]="true">
+          <div slot="start" class="mark" aria-hidden="true">
+            <ion-icon name="stopwatch"></ion-icon>
+          </div>
+          <ion-label>
+            <h2>Continue your workout</h2>
+            <p>{{ timer.runningSince === null ? 'Paused' : 'The time is running' }}</p>
+          </ion-label>
+        </ion-item>
+      </ion-list>
+    } @else {
+      @if (planned().length > 0) {
+        <h2 class="group-title">Planned for today</h2>
+        <ion-list class="group">
+          @for (item of planned(); track item.routine.id) {
+            <ion-item [button]="!item.done" [detail]="false" (click)="startPlanned(item)">
+              <div slot="start" class="mark" aria-hidden="true">
+                <ion-icon [name]="item.done ? 'checkmark-circle' : 'play'"></ion-icon>
+              </div>
+              <ion-label>
+                <h2>{{ item.routine.name }}</h2>
+                <p>
+                  @if (item.done) {
+                    Done
+                  } @else {
+                    Start · {{ item.routine.exercises.length }}
+                    {{ item.routine.exercises.length === 1 ? 'exercise' : 'exercises' }}
+                  }
+                </p>
+              </ion-label>
+            </ion-item>
+          }
+        </ion-list>
+      }
+      <h2 class="group-title">Start now</h2>
+      <div class="types">
+        @for (item of types; track item.type) {
+          <button type="button" (click)="choose(item.type)">
+            <ion-icon [name]="item.icon" aria-hidden="true"></ion-icon>
+            {{ item.label }}
+          </button>
+        }
+      </div>
+    }
+    <h2 class="group-title">This week</h2>
+    <dl class="totals">
+      <div>
+        <dt>Workouts</dt>
+        <dd>{{ totals().count }}</dd>
+      </div>
+      <div>
+        <dt>Time</dt>
+        <dd>{{ formatDuration(totals().duration) }}</dd>
+      </div>
+      @if (totals().distance > 0) {
+        <div>
+          <dt>Distance</dt>
+          <dd>{{ formatDistance(totals().distance) }}</dd>
+        </div>
+      }
+    </dl>
+  }
+</ion-content>
