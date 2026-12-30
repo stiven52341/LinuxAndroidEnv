@@ -3,6 +3,7 @@ import { NavController } from '@ionic/angular/lazy';
 import { vi } from 'vitest';
 
 import { AppComponent } from './app.component';
+import { AppShortcuts } from './app-shortcuts.service';
 import { PaymentReminders } from './payments/payment-reminders.service';
 import { RecurringTransactionRepository } from './recurring/recurring-transaction.repository';
 import { today } from './shared/dates';
@@ -10,6 +11,7 @@ import { today } from './shared/dates';
 describe('AppComponent', () => {
   const recurring = { createDue: vi.fn().mockResolvedValue(undefined) };
   const reminders = { refresh: vi.fn(), onTap: vi.fn() };
+  const shortcuts = { onOpen: vi.fn() };
   const navigation = { navigateForward: vi.fn() };
 
   beforeEach(() => {
@@ -18,6 +20,7 @@ describe('AppComponent', () => {
       providers: [
         { provide: RecurringTransactionRepository, useValue: recurring },
         { provide: PaymentReminders, useValue: reminders },
+        { provide: AppShortcuts, useValue: shortcuts },
         { provide: NavController, useValue: navigation },
       ],
     }).overrideTemplate(AppComponent, '');
@@ -34,6 +37,14 @@ describe('AppComponent', () => {
   it('opens the payments when a reminder is tapped', () => {
     const [[openPayments]] = reminders.onTap.mock.calls;
     openPayments();
+
+    expect(navigation.navigateForward).toHaveBeenCalledWith('/payments');
+  });
+
+  it('opens the page of a shortcut', async () => {
+    await vi.waitFor(() => expect(shortcuts.onOpen).toHaveBeenCalled());
+    const [[openPage]] = shortcuts.onOpen.mock.calls;
+    openPage('/payments');
 
     expect(navigation.navigateForward).toHaveBeenCalledWith('/payments');
   });

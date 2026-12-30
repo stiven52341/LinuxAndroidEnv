@@ -7,7 +7,9 @@ import { BudgetRepository } from '../budgets/budget.repository';
 import { RecurringTransactionRepository } from '../recurring/recurring-transaction.repository';
 import { ConfirmService } from '../shared/confirm.service';
 import { monthOf, today } from '../shared/dates';
-import { FOOD_BUDGET, FOOD_ID, WALLET, expense, saveAccounts } from '../../testing/fixtures';
+import { PaymentRepository } from '../payments/payment.repository';
+import { PaymentReminders } from '../payments/payment-reminders.service';
+import { FOOD_BUDGET, FOOD_ID, RENT, WALLET, expense, saveAccounts } from '../../testing/fixtures';
 import { MemoryDatabase } from '../../testing/memory-database';
 import { TransactionFormPage } from './transaction-form.page';
 import { TransactionRepository } from './transaction.repository';
@@ -20,7 +22,10 @@ type Form = Pick<TransactionFormPage, 'id'> & {
   frequency: { set(value: string): void };
   error(): string;
   changeType(type: string): void;
+  note(): string;
+  type(): string;
   save(): Promise<void>;
+  markPaidOnly(): Promise<void>;
   delete(id: string): Promise<void>;
 };
 
@@ -28,6 +33,7 @@ describe('TransactionFormPage', () => {
   const navigation = { navigateBack: vi.fn() };
   const toasts = { create: vi.fn() };
   const confirm = { confirmDeletion: vi.fn() };
+  const reminders = { refresh: vi.fn() };
   let fixture: ComponentFixture<TransactionFormPage>;
   let form: Form;
 
@@ -40,14 +46,17 @@ describe('TransactionFormPage', () => {
         { provide: NavController, useValue: navigation },
         { provide: ToastController, useValue: toasts },
         { provide: ConfirmService, useValue: confirm },
+        { provide: PaymentReminders, useValue: reminders },
       ],
     }).overrideTemplate(TransactionFormPage, '');
     await saveAccounts();
   });
 
-  async function open(id?: string): Promise<void> {
+  async function open(id?: string, query: Record<string, string> = {}): Promise<void> {
     fixture = TestBed.createComponent(TransactionFormPage);
-    fixture.componentRef.setInput('id', id);
+    for (const [name, value] of Object.entries({ id, ...query })) {
+      fixture.componentRef.setInput(name, value);
+    }
     form = fixture.componentInstance as unknown as Form;
     await fixture.componentInstance.ngOnInit();
   }
@@ -154,5 +163,56 @@ describe('TransactionFormPage', () => {
     confirm.confirmDeletion.mockResolvedValue(true);
     await form.delete(original.id);
     expect(await listCurrentMonth()).toHaveLength(0);
+  });
+
+  it('starts with the type of a shortcut', async () => {
+    await open(undefined, { newType: 'transfer' });
+
+    expect(form.type()).toBe('transfer');
+  });
+
+  describe('of a payment', () => {
+    let payments: PaymentRepository;
+
+    beforeEach(async () => {
+      payments = TestBed.inject(PaymentRepository);
+      await payments.save(RENT);
+    });
+
+    function openPayment(dueMonth: string): Promise<void> {
+      return open(undefined, { paymentId: RENT.id, dueMonth });
+    }
+
+    it('records the transaction and marks it as paid', async () => {
+      await openPayment('2026-01');
+      expect(form.note()).toBe('Rent');
+      fillExpense('250');
+      await form.save();
+
+      expect(await listCurrentMonth()).toMatchObject([{ amount: 25_000, note: 'Rent' }]);
+      expect((await payments.find(RENT.id))?.paidMonths).toEqual(['2026-01']);
+      expect(reminders.refresh).toHaveBeenCalledOnce();
+      expect(navigation.navigateBack).toHaveBeenCalledWith('/payments');
+    });
+
+    it('starts with the values of the last time and the date of today', async () => {
+      const last = expense({ amount: 25_000, note: 'Flat', date: '2026-01-30' });
+      await payments.markPaid(RENT.id, '2026-01', last);
+      await openPayment('2026-02');
+      expect(form.amountText()).toBe('250.00');
+      await form.save();
+
+      const [saved] = await listCurrentMonth();
+      expect(saved).toMatchObject({ amount: 25_000, note: 'Flat', date: today() });
+      expect(saved.id).not.toBe(last.id);
+    });
+
+    it('can be marked as paid without a transaction', async () => {
+      await openPayment('2026-01');
+      await form.markPaidOnly();
+
+      expect(await listCurrentMonth()).toEqual([]);
+      expect((await payments.find(RENT.id))?.paidMonths).toEqual(['2026-01']);
+    });
   });
 });

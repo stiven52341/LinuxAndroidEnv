@@ -10,6 +10,8 @@ All notable changes to this project are documented here, following [Keep a Chang
 - Spring Boot engine skeleton with a `/health` endpoint and SQLite storage.
 - JavaFX desktop project template (Maven, JUnit 5, google-java-format, Checkstyle, SpotBugs).
 - Ionic-Angular mobile project template (pnpm, ESLint, Prettier, Vitest).
+- Finance: shortcuts when the app icon is long pressed, to add transactions and mark payments as paid.
+- Finance: marking a payment as paid records its transaction.
 - Finance: payment dates, on one day or several, with reminders on the phone.
 - Finance: optional label in budgets, to tell apart several of the same category.
 - Finance: pay periods, to see what is left of the money of some days after the planned expenses.

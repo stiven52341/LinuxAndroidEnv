@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IonicModule, ViewWillEnter } from '@ionic/angular/lazy';
 
+import { ConfirmService } from '../shared/confirm.service';
 import { formatDateRange, today } from '../shared/dates';
 import { DuePayment, Payment, describeDue, toAgenda } from './payment';
 import { PaymentReminders } from './payment-reminders.service';
@@ -18,6 +19,7 @@ import { PaymentRepository } from './payment.repository';
 export class PaymentsPage implements ViewWillEnter {
   private readonly repository = inject(PaymentRepository);
   private readonly reminders = inject(PaymentReminders);
+  private readonly confirm = inject(ConfirmService);
 
   protected readonly payments = signal<Payment[]>([]);
   protected readonly date = signal(today());
@@ -51,23 +53,21 @@ export class PaymentsPage implements ViewWillEnter {
     return formatDateRange(interval.start, interval.end);
   }
 
-  protected async markPaid(due: DuePayment): Promise<void> {
-    await this.repository.markPaid(due);
-    await this.update();
-  }
-
-  protected async markUnpaid(due: DuePayment): Promise<void> {
-    await this.repository.markUnpaid(due);
-    await this.update();
+  protected async markUnpaid({ payment, month }: DuePayment): Promise<void> {
+    const mustConfirm = await this.repository.hasTransaction(payment.id, month);
+    if (
+      mustConfirm &&
+      !(await this.confirm.confirmDeletion('Undo this payment?', 'Its transaction is deleted too.'))
+    ) {
+      return;
+    }
+    await this.repository.markUnpaid(payment.id, month);
+    await this.show();
+    await this.reminders.refresh();
   }
 
   protected async allowReminders(): Promise<void> {
     await this.reminders.allow();
     await this.show();
-  }
-
-  private async update(): Promise<void> {
-    await this.show();
-    await this.reminders.refresh();
   }
 }

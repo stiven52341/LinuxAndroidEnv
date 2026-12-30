@@ -33,6 +33,11 @@ What is done and what is left in the Finance app. The plan of the whole project 
 - [x] Payments on one day or on any of several days, once or every month.
 - [x] Notifications on the phone before the last day and on it, and on the first day if there are several. They work without connection.
 - [x] Overdue, upcoming and last paid payments. A payment marked as paid stops its reminders until the next month.
+- [x] Marking a payment as paid records its transaction, with the values of the last time.
+
+### Quick access
+
+- [x] Shortcuts when the app icon is long pressed: add an expense, mark a payment as paid, add a transfer and add income.
 
 ### Foundation
 

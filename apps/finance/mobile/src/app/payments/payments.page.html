@@ -44,7 +44,8 @@
             slot="end"
             fill="outline"
             [attr.aria-label]="'Mark paid: ' + due.payment.name"
-            (click)="markPaid(due)"
+            routerLink="/transactions/new"
+            [queryParams]="{ paymentId: due.payment.id, dueMonth: due.month }"
           >
             Mark paid
           </ion-button>

@@ -10,6 +10,8 @@ import { BudgetRepository } from '../budgets/budget.repository';
 import { Category } from '../categories/category';
 import { CategoryRepository } from '../categories/category.repository';
 import { RecurringTransactionRepository } from '../recurring/recurring-transaction.repository';
+import { PaymentReminders } from '../payments/payment-reminders.service';
+import { PaymentRepository } from '../payments/payment.repository';
 import { ConfirmService } from '../shared/confirm.service';
 import { Frequency, formatDateRange, monthOf, today } from '../shared/dates';
 import { requireText, toFormError } from '../shared/form-error';
@@ -19,9 +21,13 @@ import { TransactionDraft, needsDestinationAmount, toDetails } from './transacti
 import { TransactionRepository } from './transaction.repository';
 
 const LIST_URL = '/tabs/transactions';
+const PAYMENTS_URL = '/payments';
 const TOAST_MILLISECONDS = 5000;
 
-/** Form to create, edit or delete a transaction, and to create a recurring one. */
+/**
+ * Form to create, edit or delete a transaction, and to create a recurring one. It also records the
+ * transaction of a payment, which is marked as paid when it is saved.
+ */
 @Component({
   selector: 'app-transaction-form',
   imports: [FormsModule, IonicModule],
@@ -34,12 +40,20 @@ export class TransactionFormPage implements OnInit {
   private readonly accountRepository = inject(AccountRepository);
   private readonly categoryRepository = inject(CategoryRepository);
   private readonly budgets = inject(BudgetRepository);
+  private readonly payments = inject(PaymentRepository);
+  private readonly reminders = inject(PaymentReminders);
   private readonly navigation = inject(NavController);
   private readonly toasts = inject(ToastController);
   private readonly confirm = inject(ConfirmService);
 
   /** Id of the transaction to edit, from the route. Not present when creating one. */
   readonly id = input<string>();
+  /** Type chosen at first in a new transaction, from the query. */
+  readonly newType = input<TransactionType>();
+  /** Id of the payment that is being made, from the query. Only present together with its month. */
+  readonly paymentId = input<string>();
+  /** Month of the last day to pay, from the query. */
+  readonly dueMonth = input<string>();
 
   protected readonly accounts = signal<Account[]>([]);
   protected readonly categories = signal<Category[]>([]);
@@ -55,6 +69,13 @@ export class TransactionFormPage implements OnInit {
   protected readonly error = signal('');
   protected readonly saving = signal(false);
 
+  protected readonly returnUrl = computed(() => (this.paymentId() ? PAYMENTS_URL : LIST_URL));
+  protected readonly title = computed(() => {
+    if (this.id()) {
+      return 'Edit transaction';
+    }
+    return this.paymentId() ? 'Mark paid' : 'New transaction';
+  });
   protected readonly availableCategories = computed(() =>
     this.categories().filter(({ type }) => type === this.type()),
   );
@@ -78,12 +99,17 @@ export class TransactionFormPage implements OnInit {
   async ngOnInit(): Promise<void> {
     this.accounts.set(await this.accountRepository.list());
     this.categories.set(await this.categoryRepository.list());
+    this.type.set(this.newType() ?? 'expense');
+    if (this.accounts().length === 1) {
+      this.accountId.set(this.accounts()[0].id);
+    }
     const id = this.id();
+    const paymentId = this.paymentId();
     const transaction = id ? await this.transactions.find(id) : undefined;
     if (transaction) {
       this.fill(transaction);
-    } else if (this.accounts().length === 1) {
-      this.accountId.set(this.accounts()[0].id);
+    } else if (paymentId) {
+      await this.fillPayment(paymentId);
     }
   }
 
@@ -102,12 +128,18 @@ export class TransactionFormPage implements OnInit {
       const date = requireText(this.date(), 'Choose a date');
       await this.store(details, date);
       await this.warnIfBudgetExceeded(details, date);
-      await this.navigation.navigateBack(LIST_URL);
+      await this.navigation.navigateBack(this.returnUrl());
     } catch (error) {
       this.error.set(toFormError(error));
     } finally {
       this.saving.set(false);
     }
+  }
+
+  /** For payments that are already in the transactions, such as the recurring ones. */
+  protected async markPaidOnly(): Promise<void> {
+    await this.markPaid();
+    await this.navigation.navigateBack(PAYMENTS_URL);
   }
 
   protected async delete(id: string): Promise<void> {
@@ -118,9 +150,14 @@ export class TransactionFormPage implements OnInit {
   }
 
   private async store(details: TransactionDetails, date: string): Promise<void> {
+    const transaction = { ...details, id: this.id() ?? crypto.randomUUID(), date };
+    if (this.paymentId()) {
+      await this.markPaid(transaction);
+      return;
+    }
     const frequency = this.frequency();
     if (frequency === 'none') {
-      await this.transactions.save({ ...details, id: this.id() ?? crypto.randomUUID(), date });
+      await this.transactions.save(transaction);
       return;
     }
     await this.recurring.create({
@@ -131,6 +168,21 @@ export class TransactionFormPage implements OnInit {
       createdOccurrences: 0,
     });
     await this.recurring.createDue(today());
+  }
+
+  private async markPaid(transaction?: Transaction): Promise<void> {
+    await this.payments.markPaid(this.paymentId() ?? '', this.dueMonth() ?? '', transaction);
+    await this.reminders.refresh();
+  }
+
+  /** Starts with the values of the last time, because most of them do not change. */
+  private async fillPayment(paymentId: string): Promise<void> {
+    const last = await this.payments.findLastTransaction(paymentId);
+    if (last) {
+      this.fill({ ...last, date: today() });
+      return;
+    }
+    this.note.set((await this.payments.find(paymentId))?.name ?? '');
   }
 
   private async warnIfBudgetExceeded(details: TransactionDetails, date: string): Promise<void> {

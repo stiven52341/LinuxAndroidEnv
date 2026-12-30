@@ -27,6 +27,8 @@ The APK is a debug build signed with the local debug key. Uninstalling the app d
 
 Payment reminders use `@capacitor/local-notifications` (MIT): Android shows them without a server or Google services. They are not exact alarms, so that the app does not need that permission. The plugin asks for JDK 21, and `android/build.gradle` makes it use the JDK of the build.
 
+The shortcuts of the app icon are in `res/xml/shortcuts.xml`, and `app-shortcuts.service.ts` has the page that each one opens. Change both together.
+
 ## Structure
 
 Each folder in `src/app` holds one feature: its types, its repository (SQL) and its pages.

@@ -70,7 +70,12 @@ export class PaymentFormPage implements OnInit {
   }
 
   protected async delete(id: string): Promise<void> {
-    if (await this.confirm.confirmDeletion('Delete this payment?', 'Its reminders stop too.')) {
+    if (
+      await this.confirm.confirmDeletion(
+        'Delete this payment?',
+        'Its reminders stop. The transactions already recorded are kept.',
+      )
+    ) {
       await this.repository.delete(id);
       await this.reminders.refresh();
       await this.navigation.navigateBack(LIST_URL);

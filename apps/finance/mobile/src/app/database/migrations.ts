@@ -118,6 +118,10 @@ export const MIGRATIONS: readonly string[] = [
     PRIMARY KEY (payment_id, due_month)
   );
   `,
+  `
+  ALTER TABLE paid_payments
+    ADD COLUMN transaction_id TEXT REFERENCES transactions (id) ON DELETE SET NULL;
+  `,
 ];
 
 /** Applies the migrations the database does not have yet. */

@@ -1,9 +1,9 @@
 <ion-header>
   <ion-toolbar>
     <ion-buttons slot="start">
-      <ion-back-button defaultHref="/tabs/transactions"></ion-back-button>
+      <ion-back-button [defaultHref]="returnUrl()"></ion-back-button>
     </ion-buttons>
-    <ion-title>{{ id() ? 'Edit transaction' : 'New transaction' }}</ion-title>
+    <ion-title>{{ title() }}</ion-title>
   </ion-toolbar>
 </ion-header>
 <ion-content>
@@ -103,7 +103,7 @@
           [(ngModel)]="note"
         ></ion-input>
       </ion-item>
-      @if (!id()) {
+      @if (!id() && !paymentId()) {
         <ion-item>
           <ion-select
             name="frequency"
@@ -124,6 +124,11 @@
       <p class="form-error" role="alert">{{ error() }}</p>
     }
   </form>
+  @if (paymentId()) {
+    <ion-button expand="block" fill="clear" (click)="markPaidOnly()">
+      Mark paid without a transaction
+    </ion-button>
+  }
   @if (id(); as id) {
     <ion-button expand="block" fill="clear" color="danger" (click)="delete(id)">Delete</ion-button>
   }

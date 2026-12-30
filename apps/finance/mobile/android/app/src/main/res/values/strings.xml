@@ -4,4 +4,14 @@
     <string name="title_activity_main">Finance</string>
     <string name="package_name">org.linuxandroidenv.finance</string>
     <string name="custom_url_scheme">org.linuxandroidenv.finance</string>
+
+    <!-- Shortcuts of the app icon: at most 10 and 25 characters, so that launchers do not cut them. -->
+    <string name="shortcut_expense">Expense</string>
+    <string name="shortcut_expense_long">Add an expense</string>
+    <string name="shortcut_payment">Mark paid</string>
+    <string name="shortcut_payment_long">Mark a payment as paid</string>
+    <string name="shortcut_transfer">Transfer</string>
+    <string name="shortcut_transfer_long">Add a transfer</string>
+    <string name="shortcut_income">Income</string>
+    <string name="shortcut_income_long">Add income</string>
 </resources>

@@ -32,7 +32,7 @@ Both projects must follow this model so that they can sync later.
 | `budgets` | Optional label, category, currency, limit, first and last day, and whether it repeats every month |
 | `pay_periods` | Currency, amount, first and last day, and whether it repeats every month |
 | `payments` | Name, first and last day to pay, whether it repeats every month, and days before the last one to remind |
-| `paid_payments` | Payment and month already paid |
+| `paid_payments` | Payment, month already paid and, if it was recorded, its transaction |
 | `recurring_transactions` | Transaction to repeat, frequency, first date and occurrences already created |
 | `schema_migrations` | Versions of the schema already applied |
 
@@ -50,6 +50,6 @@ Rules:
 - **A budget label** is only a name. Transactions belong to a category, so budgets with the same category, currency and days count the same expenses.
 - **What is left in a pay period** is its money minus the budgets in the same currency with all their days inside it. Budgets that only share some days are shown but not counted.
 - **Days to pay** keep their number every month, or use the last day of shorter months. Unlike a budget, ending on April 30 does not become May 31: a reminder one day early is safe, and one day late is not.
-- **A paid payment** is identified by the month of its last day, so it stays paid if its days change. Marking it does not create a transaction. Only the last missed time of each payment is shown as overdue.
+- **A paid payment** is identified by the month of its last day, so it stays paid if its days change. Marking it as paid records its transaction in the same step, starting with the values of the last time; it can also be marked without one, for payments that are already recorded. Undoing it deletes that transaction, but deleting the transaction keeps the payment as paid. Only the last missed time of each payment is shown as overdue.
 - **Reminders** are scheduled on the device around 9:00 for the next 12 months, and again when the app opens or a payment changes. They show the name of the payment, never an amount, because they can appear on the lock screen.
 - Accounts and categories in use cannot be deleted, and the currency of an account in use cannot change.

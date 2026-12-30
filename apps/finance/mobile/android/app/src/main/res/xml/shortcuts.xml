@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Actions shown when the app icon is long pressed. The app opens the page that corresponds to the
+     data of each one: see app-shortcuts.service.ts. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="expense"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_expense"
+        android:shortcutShortLabel="@string/shortcut_expense"
+        android:shortcutLongLabel="@string/shortcut_expense_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="finance-shortcut:expense"
+            android:targetClass="org.linuxandroidenv.finance.MainActivity"
+            android:targetPackage="org.linuxandroidenv.finance" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="payment"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_payment"
+        android:shortcutShortLabel="@string/shortcut_payment"
+        android:shortcutLongLabel="@string/shortcut_payment_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="finance-shortcut:payment"
+            android:targetClass="org.linuxandroidenv.finance.MainActivity"
+            android:targetPackage="org.linuxandroidenv.finance" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="transfer"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_transfer"
+        android:shortcutShortLabel="@string/shortcut_transfer"
+        android:shortcutLongLabel="@string/shortcut_transfer_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="finance-shortcut:transfer"
+            android:targetClass="org.linuxandroidenv.finance.MainActivity"
+            android:targetPackage="org.linuxandroidenv.finance" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="income"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_income"
+        android:shortcutShortLabel="@string/shortcut_income"
+        android:shortcutLongLabel="@string/shortcut_income_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="finance-shortcut:income"
+            android:targetClass="org.linuxandroidenv.finance.MainActivity"
+            android:targetPackage="org.linuxandroidenv.finance" />
+    </shortcut>
+</shortcuts>
