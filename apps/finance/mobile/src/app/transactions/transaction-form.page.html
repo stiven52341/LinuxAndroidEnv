@@ -90,7 +90,7 @@
         <ion-input
           name="date"
           type="date"
-          [label]="frequency() === 'none' ? 'Date' : 'First date'"
+          [label]="dateLabel()"
           labelPlacement="stacked"
           [(ngModel)]="date"
         ></ion-input>
@@ -112,7 +112,9 @@
             interface="action-sheet"
             [(ngModel)]="frequency"
           >
-            <ion-select-option value="none">Never</ion-select-option>
+            @if (!recurringId()) {
+              <ion-select-option value="none">Never</ion-select-option>
+            }
             <ion-select-option value="weekly">Every week</ion-select-option>
             <ion-select-option value="monthly">Every month</ion-select-option>
             <ion-select-option value="yearly">Every year</ion-select-option>
@@ -127,6 +129,12 @@
   @if (paymentId()) {
     <ion-button expand="block" fill="clear" (click)="markPaidOnly()">
       Mark paid without a transaction
+    </ion-button>
+  }
+  @if (recurringId(); as recurringId) {
+    <p class="form-note">The transactions already created do not change.</p>
+    <ion-button expand="block" fill="clear" color="danger" (click)="stopRepeating(recurringId)">
+      Stop repeating
     </ion-button>
   }
   @if (id(); as id) {

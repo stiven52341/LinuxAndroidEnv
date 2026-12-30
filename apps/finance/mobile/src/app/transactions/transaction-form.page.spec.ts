@@ -6,7 +6,7 @@ import { Database } from '../database/database';
 import { BudgetRepository } from '../budgets/budget.repository';
 import { RecurringTransactionRepository } from '../recurring/recurring-transaction.repository';
 import { ConfirmService } from '../shared/confirm.service';
-import { monthOf, today } from '../shared/dates';
+import { addDays, monthOf, today } from '../shared/dates';
 import { PaymentRepository } from '../payments/payment.repository';
 import { PaymentReminders } from '../payments/payment-reminders.service';
 import { FOOD_BUDGET, FOOD_ID, RENT, WALLET, expense, saveAccounts } from '../../testing/fixtures';
@@ -27,12 +27,14 @@ type Form = Pick<TransactionFormPage, 'id'> & {
   save(): Promise<void>;
   markPaidOnly(): Promise<void>;
   delete(id: string): Promise<void>;
+  date: { set(value: string): void; (): string };
+  stopRepeating(id: string): Promise<void>;
 };
 
 describe('TransactionFormPage', () => {
   const navigation = { navigateBack: vi.fn() };
   const toasts = { create: vi.fn() };
-  const confirm = { confirmDeletion: vi.fn() };
+  const confirm = { confirm: vi.fn(), confirmDeletion: vi.fn() };
   const reminders = { refresh: vi.fn() };
   let fixture: ComponentFixture<TransactionFormPage>;
   let form: Form;
@@ -169,6 +171,73 @@ describe('TransactionFormPage', () => {
     await open(undefined, { newType: 'transfer' });
 
     expect(form.type()).toBe('transfer');
+  });
+
+  describe('of a recurring transaction', () => {
+    let recurring: RecurringTransactionRepository;
+    const next = addDays(today(), 7);
+
+    beforeEach(async () => {
+      recurring = TestBed.inject(RecurringTransactionRepository);
+      await recurring.create({
+        ...expense(),
+        id: 'rule',
+        frequency: 'weekly',
+        startDate: today(),
+        createdOccurrences: 0,
+      });
+      await recurring.createDue(today());
+      await open(undefined, { recurringId: 'rule' });
+    });
+
+    it('changes the amount without changing the dates or what was created', async () => {
+      expect(form.amountText()).toBe('1.00');
+      expect(form.date()).toBe(next);
+      form.amountText.set('3');
+      await form.save();
+
+      expect(await recurring.list()).toMatchObject([
+        { id: 'rule', amount: 300, startDate: today(), createdOccurrences: 1 },
+      ]);
+      expect(await listCurrentMonth()).toMatchObject([{ amount: 100 }]);
+      expect(navigation.navigateBack).toHaveBeenCalledWith('/recurring');
+    });
+
+    it('continues from the new date', async () => {
+      form.date.set(addDays(next, 1));
+      form.frequency.set('monthly');
+      await form.save();
+
+      expect(await recurring.list()).toMatchObject([
+        { frequency: 'monthly', startDate: addDays(next, 1), createdOccurrences: 0 },
+      ]);
+    });
+
+    it('creates the occurrence of today if the next date is moved to it', async () => {
+      form.date.set(today());
+      await form.save();
+
+      expect(await listCurrentMonth()).toHaveLength(2);
+    });
+
+    it('rejects a next date in the past', async () => {
+      form.date.set(addDays(today(), -1));
+      await form.save();
+
+      expect(form.error()).toContain('past');
+      expect(await recurring.list()).toMatchObject([{ id: 'rule' }]);
+    });
+
+    it('stops only after confirmation', async () => {
+      confirm.confirm.mockResolvedValue(false);
+      await form.stopRepeating('rule');
+      expect(await recurring.list()).toHaveLength(1);
+
+      confirm.confirm.mockResolvedValue(true);
+      await form.stopRepeating('rule');
+      expect(await recurring.list()).toEqual([]);
+      expect(await listCurrentMonth()).toHaveLength(1);
+    });
   });
 
   describe('of a payment', () => {

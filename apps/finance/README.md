@@ -14,7 +14,7 @@ See the [roadmap](./ROADMAP.md) for what is done and what is left.
 - **Accounts**, each with a type, one currency and an opening balance. Credit cards and debts show what is owed; they are paid with transfers. A credit card can have a limit, to see the credit available, and a closing day. Amounts in different currencies are never added up and there are no exchange rates.
 - **Transactions**: expenses, income and transfers between accounts. A transfer between currencies stores both amounts.
 - **Categories** for expenses and income.
-- **Recurring transactions**, every week, month or year.
+- **Recurring transactions**, every week, month or year. They can be edited and stopped without changing the transactions already created.
 - **Budgets**: a limit per category and currency for any days, such as each half of the month, that can repeat every month, with an alert when a new expense exceeds it.
 - **Pay periods**: the money available for some days, such as each half-month pay, and what is left after the expenses planned with budgets.
 - **Payment dates**: what to pay on a day, such as the rent, or on any of several days, such as a credit card, once or every month, with reminders on the phone.
@@ -48,6 +48,7 @@ Rules:
 - **Available credit** is the limit minus what is owed. A closing day that a month does not have is its last day.
 - **Balances** are calculated from the transactions, never stored.
 - **Occurrences** of a recurring transaction are created when the app starts or returns to the foreground, including the missed ones. Their ids are derived from the rule and the occurrence number, so two devices do not duplicate them. A monthly rule that starts on the 31st uses the last day of shorter months.
+- **Editing a recurring transaction** changes only the next occurrences. If its frequency or next date changes, it is replaced by one with a new id, so that its occurrences do not get the ids of the ones already created.
 - **A repeated budget** covers the same days of each month. Ending on the last day of a month means until the end of every month.
 - **A budget label** is only a name. Transactions belong to a category, so budgets with the same category, currency and days count the same expenses.
 - **What is left in a pay period** is its money minus the budgets in the same currency with all their days inside it. Budgets that only share some days are shown but not counted.

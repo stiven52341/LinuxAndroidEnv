@@ -53,6 +53,28 @@ describe('RecurringTransactionRepository', () => {
     expect(await datesIn('2026-01')).toEqual([]);
   });
 
+  it('changes only the next occurrences', async () => {
+    await recurring.createDue('2026-01-31');
+    await recurring.update(RENT.id, { ...RENT, amount: 900 });
+    await recurring.createDue('2026-03-31');
+
+    const amounts = async (month: string) =>
+      (await transactions.listByMonth(month)).map(({ date, amount }) => [date, amount]);
+    expect(await amounts('2026-01')).toEqual([['2026-01-31', 100]]);
+    expect(await amounts('2026-02')).toEqual([['2026-02-28', 900]]);
+    expect(await amounts('2026-03')).toEqual([['2026-03-31', 900]]);
+  });
+
+  it('continues on other dates when it is replaced', async () => {
+    await recurring.createDue('2026-01-31');
+    await recurring.replace(RENT.id, { ...RENT, id: 'new', startDate: '2026-02-10' });
+    await recurring.createDue('2026-03-31');
+
+    expect(await datesIn('2026-01')).toEqual(['2026-01-31']);
+    expect(await datesIn('2026-02')).toEqual(['2026-02-10']);
+    expect(await datesIn('2026-03')).toEqual(['2026-03-10']);
+  });
+
   it('keeps the created transactions when it is deleted', async () => {
     await recurring.createDue('2026-01-31');
     await recurring.delete(RENT.id);

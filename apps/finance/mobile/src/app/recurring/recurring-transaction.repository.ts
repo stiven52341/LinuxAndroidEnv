@@ -2,9 +2,10 @@ import { Injectable, inject } from '@angular/core';
 
 import { Database, SqlStatement } from '../database/database';
 import { occurrenceDate } from '../shared/dates';
+import { TransactionDetails } from '../transactions/transaction';
 import { insertIfMissing } from '../transactions/transaction.repository';
 import { occurrenceId } from './occurrence-id';
-import { RecurringListItem, RecurringTransaction } from './recurring-transaction';
+import { RecurringListItem, RecurringTransaction, nextDate } from './recurring-transaction';
 
 /** Stores the recurring transactions and adds their occurrences to the transactions. */
 @Injectable({ providedIn: 'root' })
@@ -30,30 +31,36 @@ export class RecurringTransactionRepository {
 
   /** Creates a recurring transaction. Its occurrences are added by `createDue`. */
   create(rule: RecurringTransaction): Promise<void> {
+    return this.database.runAll([insertRule(rule)]);
+  }
+
+  /** The recurring transaction with an id, if it exists. */
+  async find(id: string): Promise<RecurringTransaction | undefined> {
+    return (await this.list()).find((rule) => rule.id === id);
+  }
+
+  /** Changes what the next occurrences do, but not when. The ones already created are kept. */
+  update(id: string, details: TransactionDetails): Promise<void> {
     return this.database.run(
-      `INSERT INTO recurring_transactions (id, type, account_id, category_id,
-         destination_account_id, amount, destination_amount, note, frequency, start_date,
-         created_occurrences)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [
-        rule.id,
-        rule.type,
-        rule.accountId,
-        rule.categoryId,
-        rule.destinationAccountId,
-        rule.amount,
-        rule.destinationAmount,
-        rule.note,
-        rule.frequency,
-        rule.startDate,
-        rule.createdOccurrences,
-      ],
+      `UPDATE recurring_transactions SET type = ?, account_id = ?, category_id = ?,
+         destination_account_id = ?, amount = ?, destination_amount = ?, note = ?
+       WHERE id = ?`,
+      [...detailValues(details), id],
     );
+  }
+
+  /**
+   * Replaces a recurring transaction with one that has other dates. It must have another id: the
+   * ids of the occurrences come from it, and the new ones would be taken for the ones already
+   * created.
+   */
+  replace(id: string, rule: RecurringTransaction): Promise<void> {
+    return this.database.runAll([deleteRule(id), insertRule(rule)]);
   }
 
   /** Stops a recurring transaction. The transactions it created are kept. */
   delete(id: string): Promise<void> {
-    return this.database.run('DELETE FROM recurring_transactions WHERE id = ?', [id]);
+    return this.database.runAll([deleteRule(id)]);
   }
 
   /** Adds the transactions of every occurrence up to a day that were not added before. */
@@ -67,10 +74,42 @@ export class RecurringTransactionRepository {
   }
 }
 
+function insertRule(rule: RecurringTransaction): SqlStatement {
+  return {
+    statement: `INSERT INTO recurring_transactions (type, account_id, category_id,
+        destination_account_id, amount, destination_amount, note, id, frequency, start_date,
+        created_occurrences)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    values: [
+      ...detailValues(rule),
+      rule.id,
+      rule.frequency,
+      rule.startDate,
+      rule.createdOccurrences,
+    ],
+  };
+}
+
+function deleteRule(id: string): SqlStatement {
+  return { statement: 'DELETE FROM recurring_transactions WHERE id = ?', values: [id] };
+}
+
+function detailValues(details: TransactionDetails): SqlStatement['values'] {
+  return [
+    details.type,
+    details.accountId,
+    details.categoryId,
+    details.destinationAccountId,
+    details.amount,
+    details.destinationAmount,
+    details.note,
+  ];
+}
+
 async function dueStatements(rule: RecurringTransaction, today: string): Promise<SqlStatement[]> {
   const statements: SqlStatement[] = [];
   let index = rule.createdOccurrences;
-  let date = occurrenceDate(rule.startDate, rule.frequency, index);
+  let date = nextDate(rule);
   while (date <= today) {
     statements.push(insertIfMissing({ ...rule, id: await occurrenceId(rule.id, index), date }));
     index++;

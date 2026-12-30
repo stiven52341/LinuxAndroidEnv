@@ -20,7 +20,7 @@ What is done and what is left in the Finance app. The plan of the whole project 
 - [x] List by month, grouped by day.
 - [x] Create, edit and delete, with notes.
 - [x] Expense and income categories, with defaults.
-- [x] Recurring transactions (weekly, monthly and yearly) that also create the missed occurrences.
+- [x] Recurring transactions (weekly, monthly and yearly) that also create the missed occurrences. They can be edited and stopped.
 
 ### Budgets and summary
 
@@ -64,7 +64,6 @@ Until sync exists, uninstalling the app or losing the phone loses everything tha
 
 ### 2. Complete the mobile app
 
-- [ ] Edit recurring transactions. Today they can only be created and stopped.
 - [ ] Signed release version. Today it is a debug build that depends on the debug key of one computer.
 - [ ] Replace `IonicModule`, deprecated by Ionic, here and in the mobile template.
 

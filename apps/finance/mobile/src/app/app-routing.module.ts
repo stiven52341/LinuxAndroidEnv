@@ -69,6 +69,7 @@ const routes: Routes = [
     path: 'recurring',
     loadComponent: () => import('./recurring/recurring.page').then((m) => m.RecurringPage),
   },
+  { path: 'recurring/:recurringId', loadComponent: transactionForm },
 ];
 
 @NgModule({

@@ -12,7 +12,7 @@
   }
   <ion-list class="group">
     @for (item of items(); track item.id) {
-      <ion-item>
+      <ion-item [routerLink]="['/recurring', item.id]" [detail]="true">
         <ion-label>
           <h2>{{ item.categoryName ?? item.accountName + ' → ' + item.destinationAccountName }}</h2>
           <p>
@@ -26,9 +26,6 @@
             }
           </p>
         </ion-label>
-        <ion-button slot="end" fill="clear" color="medium" (click)="delete(item)">
-          <ion-icon slot="icon-only" name="trash" aria-label="Stop repeating"></ion-icon>
-        </ion-button>
       </ion-item>
     }
   </ion-list>

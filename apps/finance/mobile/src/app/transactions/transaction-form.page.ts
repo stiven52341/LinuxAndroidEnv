@@ -9,12 +9,13 @@ import { isWithin } from '../shared/schedule';
 import { BudgetRepository } from '../budgets/budget.repository';
 import { Category } from '../categories/category';
 import { CategoryRepository } from '../categories/category.repository';
+import { RecurringTransaction, nextDate } from '../recurring/recurring-transaction';
 import { RecurringTransactionRepository } from '../recurring/recurring-transaction.repository';
 import { PaymentReminders } from '../payments/payment-reminders.service';
 import { PaymentRepository } from '../payments/payment.repository';
 import { ConfirmService } from '../shared/confirm.service';
 import { Frequency, formatDateRange, monthOf, today } from '../shared/dates';
-import { requireText, toFormError } from '../shared/form-error';
+import { InvalidInputError, requireText, toFormError } from '../shared/form-error';
 import { formatAmount, toAmountText } from '../shared/money';
 import { Transaction, TransactionDetails, TransactionType } from './transaction';
 import { TransactionDraft, needsDestinationAmount, toDetails } from './transaction-draft';
@@ -22,11 +23,12 @@ import { TransactionRepository } from './transaction.repository';
 
 const LIST_URL = '/tabs/transactions';
 const PAYMENTS_URL = '/payments';
+const RECURRING_URL = '/recurring';
 const TOAST_MILLISECONDS = 5000;
 
 /**
- * Form to create, edit or delete a transaction, and to create a recurring one. It also records the
- * transaction of a payment, which is marked as paid when it is saved.
+ * Form to create, edit or delete a transaction, once or recurring. It also records the transaction
+ * of a payment, which is marked as paid when it is saved.
  */
 @Component({
   selector: 'app-transaction-form',
@@ -48,6 +50,8 @@ export class TransactionFormPage implements OnInit {
 
   /** Id of the transaction to edit, from the route. Not present when creating one. */
   readonly id = input<string>();
+  /** Id of the recurring transaction to edit, from the route. */
+  readonly recurringId = input<string>();
   /** Type chosen at first in a new transaction, from the query. */
   readonly newType = input<TransactionType>();
   /** Id of the payment that is being made, from the query. Only present together with its month. */
@@ -69,12 +73,26 @@ export class TransactionFormPage implements OnInit {
   protected readonly error = signal('');
   protected readonly saving = signal(false);
 
-  protected readonly returnUrl = computed(() => (this.paymentId() ? PAYMENTS_URL : LIST_URL));
+  protected readonly returnUrl = computed(() => {
+    if (this.recurringId()) {
+      return RECURRING_URL;
+    }
+    return this.paymentId() ? PAYMENTS_URL : LIST_URL;
+  });
   protected readonly title = computed(() => {
+    if (this.recurringId()) {
+      return 'Edit recurring';
+    }
     if (this.id()) {
       return 'Edit transaction';
     }
     return this.paymentId() ? 'Mark paid' : 'New transaction';
+  });
+  protected readonly dateLabel = computed(() => {
+    if (this.recurringId()) {
+      return 'Next date';
+    }
+    return this.frequency() === 'none' ? 'Date' : 'First date';
   });
   protected readonly availableCategories = computed(() =>
     this.categories().filter(({ type }) => type === this.type()),
@@ -96,6 +114,9 @@ export class TransactionFormPage implements OnInit {
     note: this.note(),
   }));
 
+  /** Recurring transaction as it was when the form was opened. */
+  private rule?: RecurringTransaction;
+
   async ngOnInit(): Promise<void> {
     this.accounts.set(await this.accountRepository.list());
     this.categories.set(await this.categoryRepository.list());
@@ -105,9 +126,12 @@ export class TransactionFormPage implements OnInit {
     }
     const id = this.id();
     const paymentId = this.paymentId();
+    const recurringId = this.recurringId();
     const transaction = id ? await this.transactions.find(id) : undefined;
     if (transaction) {
       this.fill(transaction);
+    } else if (recurringId) {
+      await this.fillRecurring(recurringId);
     } else if (paymentId) {
       await this.fillPayment(paymentId);
     }
@@ -149,7 +173,23 @@ export class TransactionFormPage implements OnInit {
     }
   }
 
+  protected async stopRepeating(recurringId: string): Promise<void> {
+    const confirmed = await this.confirm.confirm(
+      'Stop repeating this transaction?',
+      'The transactions already created are kept.',
+      'Stop',
+    );
+    if (confirmed) {
+      await this.recurring.delete(recurringId);
+      await this.navigation.navigateBack(RECURRING_URL);
+    }
+  }
+
   private async store(details: TransactionDetails, date: string): Promise<void> {
+    if (this.rule) {
+      await this.updateRecurring(this.rule, details, date);
+      return;
+    }
     const transaction = { ...details, id: this.id() ?? crypto.randomUUID(), date };
     if (this.paymentId()) {
       await this.markPaid(transaction);
@@ -160,19 +200,39 @@ export class TransactionFormPage implements OnInit {
       await this.transactions.save(transaction);
       return;
     }
-    await this.recurring.create({
-      ...details,
-      id: crypto.randomUUID(),
-      frequency,
-      startDate: date,
-      createdOccurrences: 0,
-    });
+    await this.recurring.create(newRule(details, frequency, date));
+    await this.recurring.createDue(today());
+  }
+
+  /** The occurrences only move if their dates change, so one of the 31st stays on that day. */
+  private async updateRecurring(
+    rule: RecurringTransaction,
+    details: TransactionDetails,
+    date: string,
+  ): Promise<void> {
+    const frequency = this.frequency();
+    if (frequency === 'none' || (frequency === rule.frequency && date === nextDate(rule))) {
+      await this.recurring.update(rule.id, details);
+      return;
+    }
+    if (date < today()) {
+      throw new InvalidInputError('The next date cannot be in the past');
+    }
+    await this.recurring.replace(rule.id, newRule(details, frequency, date));
     await this.recurring.createDue(today());
   }
 
   private async markPaid(transaction?: Transaction): Promise<void> {
     await this.payments.markPaid(this.paymentId() ?? '', this.dueMonth() ?? '', transaction);
     await this.reminders.refresh();
+  }
+
+  private async fillRecurring(recurringId: string): Promise<void> {
+    this.rule = await this.recurring.find(recurringId);
+    if (this.rule) {
+      this.fill({ ...this.rule, date: nextDate(this.rule) });
+      this.frequency.set(this.rule.frequency);
+    }
   }
 
   /** Starts with the values of the last time, because most of them do not change. */
@@ -186,7 +246,7 @@ export class TransactionFormPage implements OnInit {
   }
 
   private async warnIfBudgetExceeded(details: TransactionDetails, date: string): Promise<void> {
-    if (details.type !== 'expense') {
+    if (details.type !== 'expense' || this.recurringId()) {
       return;
     }
     const status = (await this.budgets.listStatus(monthOf(date))).find(
@@ -230,4 +290,12 @@ export class TransactionFormPage implements OnInit {
   private currencyOf(accountId: string): string {
     return this.accounts().find(({ id }) => id === accountId)?.currency ?? '';
   }
+}
+
+function newRule(
+  details: TransactionDetails,
+  frequency: Frequency,
+  startDate: string,
+): RecurringTransaction {
+  return { ...details, id: crypto.randomUUID(), frequency, startDate, createdOccurrences: 0 };
 }
