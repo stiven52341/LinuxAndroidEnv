@@ -12,6 +12,8 @@ import {
 import { TransactionRepository } from '../transactions/transaction.repository';
 import { SummaryRepository } from './summary.repository';
 
+const MARCH = { start: '2026-03-01', end: '2026-03-31' };
+
 describe('SummaryRepository', () => {
   beforeEach(async () => {
     await provideMemoryDatabase();
@@ -27,7 +29,7 @@ describe('SummaryRepository', () => {
     await transactions.save(expense({ amount: 7, accountId: DOLLARS.id }));
     await transactions.save(transfer({ amount: 3_000, destinationAmount: 3_000 }));
 
-    const [euros, dollars] = await TestBed.inject(SummaryRepository).summarize('2026-03');
+    const [euros, dollars] = await TestBed.inject(SummaryRepository).summarize(MARCH);
 
     expect(euros).toMatchObject({ currency: 'EUR', income: 5_000, expenses: 1_150 });
     expect(
@@ -39,7 +41,23 @@ describe('SummaryRepository', () => {
     expect(dollars).toMatchObject({ currency: 'USD', income: 0, expenses: 7 });
   });
 
+  it('includes the first and the last day, and no other', async () => {
+    const transactions = TestBed.inject(TransactionRepository);
+    for (const [date, amount] of [
+      ['2026-02-28', 1],
+      ['2026-03-01', 10],
+      ['2026-03-31', 100],
+      ['2026-04-01', 1_000],
+    ] as const) {
+      await transactions.save(expense({ date, amount }));
+    }
+
+    expect(await TestBed.inject(SummaryRepository).summarize(MARCH)).toMatchObject([
+      { expenses: 110 },
+    ]);
+  });
+
   it('is empty in a month without transactions', async () => {
-    expect(await TestBed.inject(SummaryRepository).summarize('2026-03')).toEqual([]);
+    expect(await TestBed.inject(SummaryRepository).summarize(MARCH)).toEqual([]);
   });
 });

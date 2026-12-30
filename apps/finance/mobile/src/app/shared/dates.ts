@@ -75,11 +75,15 @@ export function formatDate(date: string): string {
   }).format(new Date(date));
 }
 
-/** Text of the days between two dates, such as "Jan 1 – 15", in the language of the device. */
-export function formatDateRange(start: string, end: string): string {
+/**
+ * Text of the days between two dates, such as "Jan 1 – 15", in the language of the device. The year
+ * is only included if asked.
+ */
+export function formatDateRange(start: string, end: string, year?: 'numeric'): string {
   return new Intl.DateTimeFormat(undefined, {
     day: 'numeric',
     month: 'short',
+    year,
     timeZone: 'UTC',
   }).formatRange(new Date(start), new Date(end));
 }

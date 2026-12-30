@@ -213,16 +213,17 @@ ion-content:has(ion-fab) {
   width: 40px;
 }
 
-// Secondary figures of a page, side by side.
+// Secondary figures of a page, side by side, or one below the other if an amount does not fit.
 .totals {
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
   gap: 16px;
-  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
   margin: 0 16px 24px;
 
   div {
     background: var(--app-surface);
     border-radius: var(--app-group-radius);
+    flex: 1 1 130px;
     padding: 16px;
   }
 
@@ -232,10 +233,10 @@ ion-content:has(ion-fab) {
   }
 
   dd {
-    font-size: 1.125rem;
+    font-size: 1rem;
     font-variant-numeric: tabular-nums;
     font-weight: 600;
     margin: 4px 0 0;
-    overflow-wrap: anywhere;
+    white-space: nowrap;
   }
 }

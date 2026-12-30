@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { BudgetRepository } from '../budgets/budget.repository';
 import { Database } from '../database/database';
 import { firstDay, lastDay } from '../shared/dates';
-import { intervalsWithin } from '../shared/schedule';
+import { Interval, intervalsWithin } from '../shared/schedule';
 import { PayPeriod, PeriodPlan, planPeriod } from './pay-period';
 
 /** SQLite has no booleans: it stores 0 or 1. */
@@ -33,6 +33,13 @@ export class PayPeriodRepository {
       period &&
       intervalsWithin(period, { start, end: start }).find((candidate) => candidate.start === start);
     return interval && planPeriod(period, interval, await this.budgets.list());
+  }
+
+  /** Days of the first pay period that covers a day, if there is any. */
+  async findIntervalAt(date: string): Promise<Interval | undefined> {
+    return (await this.list()).flatMap((period) =>
+      intervalsWithin(period, { start: date, end: date }),
+    )[0];
   }
 
   /** The pay period with an id, if it exists. */

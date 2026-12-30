@@ -26,7 +26,7 @@ What is done and what is left in the Finance app. The plan of the whole project 
 - [x] Budget per category and currency for any days (half month, month or custom), once or every month, with an alert inside the app when it is exceeded.
 - [x] Optional label in each budget, such as electricity or internet.
 - [x] Pay periods: money for some days, planned expenses and what is left.
-- [x] Monthly summary: spent, income, balance and expenses by category.
+- [x] Summary by half month, month or any dates: spent, income, balance and expenses by category.
 
 ### Payment dates
 
@@ -64,7 +64,6 @@ Until sync exists, uninstalling the app or losing the phone loses everything tha
 ### 2. Complete the mobile app
 
 - [ ] Credit cards: credit limit, available credit and closing date. The days to pay are already in the payment dates.
-- [ ] Summary by half month or any dates, like the budgets. Today it only shows whole months.
 - [ ] Edit recurring transactions. Today they can only be created and stopped.
 - [ ] Signed release version. Today it is a debug build that depends on the debug key of one computer.
 - [ ] Replace `IonicModule`, deprecated by Ionic, here and in the mobile template.

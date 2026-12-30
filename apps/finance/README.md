@@ -18,7 +18,7 @@ See the [roadmap](./ROADMAP.md) for what is done and what is left.
 - **Budgets**: a limit per category and currency for any days, such as each half of the month, that can repeat every month, with an alert when a new expense exceeds it.
 - **Pay periods**: the money available for some days, such as each half-month pay, and what is left after the expenses planned with budgets.
 - **Payment dates**: what to pay on a day, such as the rent, or on any of several days, such as a credit card, once or every month, with reminders on the phone.
-- **Monthly summary**: income, expenses, and expenses by category.
+- **Summary**: income, expenses, and expenses by category, of each half of the month, a month or any dates.
 - **Backup**: save all the data in a file and restore it.
 
 ## Data model

@@ -1,8 +1,8 @@
 import { Injectable, inject } from '@angular/core';
 
 import { Database } from '../database/database';
-import { addMonths, firstDay } from '../shared/dates';
 import { addAmounts } from '../shared/money';
+import { Interval } from '../shared/schedule';
 
 /** Money spent in a category, in minor units. */
 export interface CategoryExpense {
@@ -11,8 +11,8 @@ export interface CategoryExpense {
   amount: number;
 }
 
-/** Movements of a month in one currency, in minor units. Transfers are not included. */
-export interface MonthlySummary {
+/** Movements of some days in one currency, in minor units. Transfers are not included. */
+export interface CurrencySummary {
   currency: string;
   income: number;
   expenses: number;
@@ -28,23 +28,23 @@ interface CategoryTotal {
   amount: number;
 }
 
-/** Calculates the monthly summaries. */
+/** Calculates the summaries. */
 @Injectable({ providedIn: 'root' })
 export class SummaryRepository {
   private readonly database = inject(Database);
 
-  /** Summary of a month for each currency with movements. Currencies are never added up. */
-  async summarize(month: string): Promise<MonthlySummary[]> {
+  /** Summary of some days for each currency with movements. Currencies are never added up. */
+  async summarize({ start, end }: Interval): Promise<CurrencySummary[]> {
     const totals = await this.database.query<CategoryTotal>(
       `SELECT a.currency, t.type, c.id AS categoryId, c.name AS categoryName,
          SUM(t.amount) AS amount
        FROM transactions t
        JOIN accounts a ON a.id = t.account_id
        JOIN categories c ON c.id = t.category_id
-       WHERE t.date >= ? AND t.date < ?
+       WHERE t.date >= ? AND t.date <= ?
        GROUP BY a.currency, t.type, c.id
        ORDER BY a.currency, amount DESC, c.name`,
-      [firstDay(month), firstDay(addMonths(month, 1))],
+      [start, end],
     );
     const currencies = [...new Set(totals.map(({ currency }) => currency))];
     return currencies.map((currency) =>
@@ -56,7 +56,7 @@ export class SummaryRepository {
   }
 }
 
-function toSummary(currency: string, totals: CategoryTotal[]): MonthlySummary {
+function toSummary(currency: string, totals: CategoryTotal[]): CurrencySummary {
   const expenses = totals.filter(({ type }) => type === 'expense');
   const income = totals.filter(({ type }) => type === 'income');
   return {

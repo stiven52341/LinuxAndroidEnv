@@ -40,6 +40,11 @@ export function halfMonthOf(date: string): Interval {
   return isWithin(date, firstHalf.interval) ? firstHalf.interval : secondHalf.interval;
 }
 
+/** Month that contains a day. */
+export function monthIntervalOf(date: string): Interval {
+  return { start: firstDay(monthOf(date)), end: lastDay(monthOf(date)) };
+}
+
 /** Tells whether an interval contains a day. */
 export function isWithin(date: string, { start, end }: Interval): boolean {
   return start <= date && date <= end;

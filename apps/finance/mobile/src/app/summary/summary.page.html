@@ -2,11 +2,53 @@
   <ion-toolbar>
     <ion-title>Summary</ion-title>
   </ion-toolbar>
-  <app-month-picker [month]="month()" (monthChange)="show($event)"></app-month-picker>
+  <ion-toolbar>
+    <ion-segment
+      mode="ios"
+      aria-label="Days to show"
+      [ngModel]="mode()"
+      (ngModelChange)="changeMode($event)"
+    >
+      <ion-segment-button value="half">Half month</ion-segment-button>
+      <ion-segment-button value="month">Month</ion-segment-button>
+      <ion-segment-button value="dates">Dates</ion-segment-button>
+    </ion-segment>
+  </ion-toolbar>
+  @if (stepped(); as stepped) {
+    <app-step-toolbar
+      [unit]="stepped.mode === 'half' ? 'half month' : 'month'"
+      [label]="stepped.label"
+      (move)="move($event)"
+    />
+  }
 </ion-header>
 <ion-content>
-  @if (loaded() && summaries().length === 0) {
-    <p class="empty">No income or expenses in this month.</p>
+  @if (!stepped()) {
+    <ion-list class="group dates">
+      <ion-item>
+        <ion-input
+          type="date"
+          label="From"
+          labelPlacement="stacked"
+          [ngModel]="days().start"
+          (ngModelChange)="show({ start: $event, end: days().end })"
+        ></ion-input>
+      </ion-item>
+      <ion-item>
+        <ion-input
+          type="date"
+          label="To"
+          labelPlacement="stacked"
+          [ngModel]="days().end"
+          (ngModelChange)="show({ start: days().start, end: $event })"
+        ></ion-input>
+      </ion-item>
+    </ion-list>
+  }
+  @if (error()) {
+    <p class="form-error" role="alert">{{ error() }}</p>
+  } @else if (loaded() && summaries().length === 0) {
+    <p class="empty">No income or expenses in these days.</p>
   }
   @for (summary of summaries(); track summary.currency) {
     <section [attr.aria-label]="summary.currency">
