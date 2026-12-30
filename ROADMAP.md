@@ -89,7 +89,8 @@ Goal: track expenses and understand spending.
 The detailed list of what is done and what is left is in the [Finance roadmap](./apps/finance/ROADMAP.md).
 
 - [x] First version of the mobile app, running on Android without sync.
-- [ ] Backup, export and import.
+- [x] Backup and restore of all the data.
+- [ ] Import and export of transactions as CSV.
 - [ ] Desktop app.
 - [ ] Sync through the engine and alerts through the notification service.
 

@@ -19,6 +19,7 @@ See the [roadmap](./ROADMAP.md) for what is done and what is left.
 - **Pay periods**: the money available for some days, such as each half-month pay, and what is left after the expenses planned with budgets.
 - **Payment dates**: what to pay on a day, such as the rent, or on any of several days, such as a credit card, once or every month, with reminders on the phone.
 - **Monthly summary**: income, expenses, and expenses by category.
+- **Backup**: save all the data in a file and restore it.
 
 ## Data model
 
@@ -53,3 +54,21 @@ Rules:
 - **A paid payment** is identified by the month of its last day, so it stays paid if its days change. Marking it as paid records its transaction in the same step, starting with the values of the last time; it can also be marked without one, for payments that are already recorded. Undoing it deletes that transaction, but deleting the transaction keeps the payment as paid. Only the last missed time of each payment is shown as overdue.
 - **Reminders** are scheduled on the device around 9:00 for the next 12 months, and again when the app opens or a payment changes. They show the name of the payment, never an amount, because they can appear on the lock screen.
 - Accounts and categories in use cannot be deleted, and the currency of an account in use cannot change.
+
+## Backup file
+
+A JSON file in UTF-8 that both projects must read and write in the same way:
+
+```json
+{
+  "format": "linuxandroidenv.finance.backup",
+  "schemaVersion": 7,
+  "createdAt": "2026-12-29T15:00:00.000Z",
+  "tables": { "accounts": [{ "id": "…", "name": "Wallet", "opening_balance": 10000 }] }
+}
+```
+
+- `tables` has every table of the data model except `schema_migrations`, with all its columns. Money is in minor units, as in the database.
+- Restoring **replaces** all the data, in one transaction: if anything is wrong, nothing changes.
+- A backup of an older schema version is accepted, and the columns it lacks get their default value. One of a newer version is rejected.
+- The file is **not encrypted**, and the app says so. Encrypting it would need a password, and losing the password would lose the backup.

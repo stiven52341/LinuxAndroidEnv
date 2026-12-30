@@ -1,0 +1,98 @@
+import { Component, inject, signal } from '@angular/core';
+import { IonicModule } from '@ionic/angular/lazy';
+
+import { PaymentReminders } from '../payments/payment-reminders.service';
+import { RecurringTransactionRepository } from '../recurring/recurring-transaction.repository';
+import { ConfirmService } from '../shared/confirm.service';
+import { today } from '../shared/dates';
+import { toFormError } from '../shared/form-error';
+import { Backup, backupFileName, formatBackup, parseBackup } from './backup';
+import { BackupFiles } from './backup-file.service';
+import { BackupRepository } from './backup.repository';
+
+/** Saves all the data in a file and restores it. */
+@Component({
+  selector: 'app-backup',
+  imports: [IonicModule],
+  templateUrl: 'backup.page.html',
+})
+export class BackupPage {
+  private readonly repository = inject(BackupRepository);
+  private readonly files = inject(BackupFiles);
+  private readonly confirm = inject(ConfirmService);
+  private readonly recurring = inject(RecurringTransactionRepository);
+  private readonly reminders = inject(PaymentReminders);
+
+  protected readonly busy = signal(false);
+  protected readonly result = signal('');
+  protected readonly error = signal('');
+
+  protected save(): Promise<void> {
+    return this.runOnce(async () => {
+      const content = formatBackup(await this.repository.create());
+      if (await this.files.save(backupFileName(today()), content)) {
+        this.result.set('Backup saved');
+      }
+    });
+  }
+
+  protected async restore(input: HTMLInputElement): Promise<void> {
+    const file = input.files?.[0];
+    if (!file) {
+      return;
+    }
+    await this.runOnce(async () => {
+      const backup = parseBackup(await file.text());
+      if (await this.confirmReplacement(backup)) {
+        await this.repository.restore(backup);
+        await this.recurring.createDue(today());
+        await this.reminders.refresh();
+        this.result.set(`Restored ${describeContent(backup)}`);
+      }
+    });
+    // Otherwise choosing the same file again would do nothing.
+    input.value = '';
+  }
+
+  private async confirmReplacement(backup: Backup): Promise<boolean> {
+    const date = new Date(backup.createdAt).toLocaleString(undefined, {
+      dateStyle: 'long',
+      timeStyle: 'short',
+    });
+    const current = await this.repository.create();
+    return this.confirm.confirm(
+      'Replace all your data?',
+      `The backup of ${date} has ${describeContent(backup)}. It replaces everything in the app,
+      which now has ${describeContent(current)}.`,
+      'Replace',
+    );
+  }
+
+  private async runOnce(action: () => Promise<void>): Promise<void> {
+    if (this.busy()) {
+      return;
+    }
+    this.busy.set(true);
+    this.result.set('');
+    this.error.set('');
+    try {
+      await action();
+    } catch (error) {
+      this.error.set(toFormError(error));
+    } finally {
+      this.busy.set(false);
+    }
+  }
+}
+
+function describeContent({ tables }: Backup): string {
+  const count = (table: string, one: string, many: string) => {
+    const { length } = tables[table] ?? [];
+    return `${length} ${length === 1 ? one : many}`;
+  };
+  return [
+    count('accounts', 'account', 'accounts'),
+    count('transactions', 'transaction', 'transactions'),
+    count('budgets', 'budget', 'budgets'),
+  ].join(', ');
+}

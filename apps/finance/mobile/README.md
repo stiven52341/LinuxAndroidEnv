@@ -23,11 +23,13 @@ pnpm run android:build    # builds the web app, copies it and creates the APK
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 ```
 
-The APK is a debug build signed with the local debug key. Uninstalling the app deletes its data, and Android backup is disabled so that financial data does not leave the phone.
+The APK is a debug build signed with the local debug key. Uninstalling the app deletes its data, so save a backup first (More → Backup), and Android backup is disabled so that financial data does not leave the phone.
 
 Payment reminders use `@capacitor/local-notifications` (MIT): Android shows them without a server or Google services. They are not exact alarms, so that the app does not need that permission. The plugin asks for JDK 21, and `android/build.gradle` makes it use the JDK of the build.
 
 The shortcuts of the app icon are in `res/xml/shortcuts.xml`, and `app-shortcuts.service.ts` has the page that each one opens. Change both together.
+
+Backups are saved with the file picker of Android through `BackupFilePlugin.java`, a small plugin of this app, so it needs no storage permission and no dependency. They are restored with a normal file input.
 
 ## Structure
 

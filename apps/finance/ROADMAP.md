@@ -2,7 +2,7 @@
 
 What is done and what is left in the Finance app. The plan of the whole project is in the [main roadmap](../../ROADMAP.md). Update this file in the same change that completes an item.
 
-**Now:** the mobile app works on Android, without sync. **Next:** export and import, because there is no backup yet.
+**Now:** the mobile app works on Android, without sync. **Next:** import and export transactions as CSV, and complete the mobile app.
 
 ## Done (mobile)
 
@@ -39,6 +39,10 @@ What is done and what is left in the Finance app. The plan of the whole project 
 
 - [x] Shortcuts when the app icon is long pressed: add an expense, mark a payment as paid, add a transfer and add income.
 
+### Backup
+
+- [x] Save all the data in a file, where the user chooses, and restore it. The file is not encrypted.
+
 ### Foundation
 
 - [x] Internal SQLite database with versioned migrations.
@@ -53,9 +57,8 @@ What is done and what is left in the Finance app. The plan of the whole project 
 
 ### 1. Protect the data
 
-Until sync exists, uninstalling the app or losing the phone loses everything.
+Until sync exists, uninstalling the app or losing the phone loses everything that is not in a backup.
 
-- [ ] Export all the data to a file and restore it, as a full backup.
 - [ ] Import and export transactions as CSV.
 
 ### 2. Complete the mobile app
@@ -70,7 +73,7 @@ Until sync exists, uninstalling the app or losing the phone loses everything.
 
 - [ ] Project created from the desktop template, with the [same data model](./README.md#data-model) and `BigDecimal` for money.
 - [ ] Same features as the mobile app.
-- [ ] Import and restore the files exported by the mobile app.
+- [ ] Restore the [backups](./README.md#backup-file) and import the files exported by the mobile app.
 
 ### 4. Sync (needs the engine, Phase 1)
 

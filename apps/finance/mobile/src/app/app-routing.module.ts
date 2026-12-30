@@ -62,6 +62,10 @@ const routes: Routes = [
   { path: 'categories/new', loadComponent: categoryForm },
   { path: 'categories/:id', loadComponent: categoryForm },
   {
+    path: 'backup',
+    loadComponent: () => import('./backup/backup.page').then((m) => m.BackupPage),
+  },
+  {
     path: 'recurring',
     loadComponent: () => import('./recurring/recurring.page').then((m) => m.RecurringPage),
   },

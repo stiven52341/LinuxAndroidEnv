@@ -1,0 +1,40 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/more"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Backup</ion-title>
+  </ion-toolbar>
+</ion-header>
+<ion-content>
+  <ion-list class="group">
+    <ion-item button="true" [detail]="false" [disabled]="busy()" (click)="save()">
+      <ion-icon slot="start" name="download" aria-hidden="true"></ion-icon>
+      <ion-label class="ion-text-wrap">
+        <h2>Save a backup</h2>
+        <p>Copies all your data to a file</p>
+      </ion-label>
+    </ion-item>
+    <ion-item button="true" [detail]="false" [disabled]="busy()" (click)="fileInput.click()">
+      <ion-icon slot="start" name="refresh" aria-hidden="true"></ion-icon>
+      <ion-label class="ion-text-wrap">
+        <h2>Restore a backup</h2>
+        <p>Replaces all your data with a file</p>
+      </ion-label>
+    </ion-item>
+  </ion-list>
+  <!-- Accepts any file: some file managers do not know the type of a downloaded backup. -->
+  <input #fileInput type="file" aria-label="Backup file" hidden (change)="restore(fileInput)" />
+  <div role="status">
+    @if (result()) {
+      <p class="form-note">{{ result() }}</p>
+    }
+  </div>
+  @if (error()) {
+    <p class="form-error" role="alert">{{ error() }}</p>
+  }
+  <p class="form-note">
+    The file is not encrypted: anyone who opens it can read your finances. Keep it in a private
+    place, outside this phone.
+  </p>
+</ion-content>

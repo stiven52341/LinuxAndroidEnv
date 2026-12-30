@@ -3,6 +3,9 @@ import { Database } from './database';
 /**
  * Schema changes in order; the version of each one is its position, starting at 1.
  * Never edit a released migration: add a new one.
+ *
+ * Backups of older versions are restored into the current schema. A new column needs a default value
+ * or to accept NULL, and one that is renamed or removed must be converted in `BackupRepository`.
  */
 export const MIGRATIONS: readonly string[] = [
   `
