@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 
-import { expense, provideMemoryDatabase, saveAccounts } from '../../testing/fixtures';
+import { FOOD_BUDGET, expense, provideMemoryDatabase, saveAccounts } from '../../testing/fixtures';
+import { BudgetRepository } from '../budgets/budget.repository';
 import { TransactionRepository } from '../transactions/transaction.repository';
 import { occurrenceId } from './occurrence-id';
 import { RecurringTransaction } from './recurring-transaction';
@@ -51,6 +52,24 @@ describe('RecurringTransactionRepository', () => {
     await recurring.createDue('2026-01-31');
 
     expect(await datesIn('2026-01')).toEqual([]);
+  });
+
+  it('uses its budget only in the days that the budget covers', async () => {
+    await TestBed.inject(BudgetRepository).save(FOOD_BUDGET);
+    await recurring.create({
+      ...RENT,
+      id: 'weekly',
+      frequency: 'weekly',
+      startDate: '2026-03-10',
+      budgetId: FOOD_BUDGET.id,
+    });
+    await recurring.createDue('2026-03-17');
+
+    const created = await transactions.listByMonth('2026-03');
+    expect(created.map(({ date, budgetId }) => [date, budgetId])).toEqual([
+      ['2026-03-17', null],
+      ['2026-03-10', FOOD_BUDGET.id],
+    ]);
   });
 
   it('changes only the next occurrences', async () => {

@@ -1,7 +1,10 @@
 import { Injectable, inject } from '@angular/core';
 
+import { Budget } from '../budgets/budget';
+import { BudgetRepository } from '../budgets/budget.repository';
 import { Database, SqlStatement } from '../database/database';
 import { occurrenceDate } from '../shared/dates';
+import { covers } from '../shared/schedule';
 import { TransactionDetails } from '../transactions/transaction';
 import { insertIfMissing } from '../transactions/transaction.repository';
 import { occurrenceId } from './occurrence-id';
@@ -11,13 +14,14 @@ import { RecurringListItem, RecurringTransaction, nextDate } from './recurring-t
 @Injectable({ providedIn: 'root' })
 export class RecurringTransactionRepository {
   private readonly database = inject(Database);
+  private readonly budgets = inject(BudgetRepository);
 
   /** All the recurring transactions, the oldest first. */
   list(): Promise<RecurringListItem[]> {
     return this.database.query<RecurringListItem>(
       `SELECT r.id, r.type, r.account_id AS accountId, r.category_id AS categoryId,
          r.destination_account_id AS destinationAccountId, r.amount,
-         r.destination_amount AS destinationAmount, r.note, r.frequency,
+         r.destination_amount AS destinationAmount, r.note, r.budget_id AS budgetId, r.frequency,
          r.start_date AS startDate, r.created_occurrences AS createdOccurrences,
          a.name AS accountName, a.currency, c.name AS categoryName,
          d.name AS destinationAccountName
@@ -43,7 +47,8 @@ export class RecurringTransactionRepository {
   update(id: string, details: TransactionDetails): Promise<void> {
     return this.database.run(
       `UPDATE recurring_transactions SET type = ?, account_id = ?, category_id = ?,
-         destination_account_id = ?, amount = ?, destination_amount = ?, note = ?
+         destination_account_id = ?, amount = ?, destination_amount = ?, note = ?,
+         budget_id = ?
        WHERE id = ?`,
       [...detailValues(details), id],
     );
@@ -65,8 +70,10 @@ export class RecurringTransactionRepository {
 
   /** Adds the transactions of every occurrence up to a day that were not added before. */
   async createDue(today: string): Promise<void> {
+    const budgets = await this.budgets.list();
     for (const rule of await this.list()) {
-      const statements = await dueStatements(rule, today);
+      const budget = budgets.find(({ id }) => id === rule.budgetId);
+      const statements = await dueStatements(rule, budget, today);
       if (statements.length > 0) {
         await this.database.runAll(statements);
       }
@@ -77,9 +84,9 @@ export class RecurringTransactionRepository {
 function insertRule(rule: RecurringTransaction): SqlStatement {
   return {
     statement: `INSERT INTO recurring_transactions (type, account_id, category_id,
-        destination_account_id, amount, destination_amount, note, id, frequency, start_date,
+        destination_account_id, amount, destination_amount, note, budget_id, id, frequency, start_date,
         created_occurrences)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     values: [
       ...detailValues(rule),
       rule.id,
@@ -103,15 +110,23 @@ function detailValues(details: TransactionDetails): SqlStatement['values'] {
     details.amount,
     details.destinationAmount,
     details.note,
+    details.budgetId,
   ];
 }
 
-async function dueStatements(rule: RecurringTransaction, today: string): Promise<SqlStatement[]> {
+async function dueStatements(
+  rule: RecurringTransaction,
+  budget: Budget | undefined,
+  today: string,
+): Promise<SqlStatement[]> {
   const statements: SqlStatement[] = [];
   let index = rule.createdOccurrences;
   let date = nextDate(rule);
   while (date <= today) {
-    statements.push(insertIfMissing({ ...rule, id: await occurrenceId(rule.id, index), date }));
+    // The budget may not cover this day, such as one of the first half of the month.
+    const budgetId = budget && covers(budget, date) ? budget.id : null;
+    const id = await occurrenceId(rule.id, index);
+    statements.push(insertIfMissing({ ...rule, id, date, budgetId }));
     index++;
     date = occurrenceDate(rule.startDate, rule.frequency, index);
   }

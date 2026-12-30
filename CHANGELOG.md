@@ -10,6 +10,7 @@ All notable changes to this project are documented here, following [Keep a Chang
 - Spring Boot engine skeleton with a `/health` endpoint and SQLite storage.
 - JavaFX desktop project template (Maven, JUnit 5, google-java-format, Checkstyle, SpotBugs).
 - Ionic-Angular mobile project template (pnpm, ESLint, Prettier, Vitest).
+- Finance: the budget of each expense can be chosen, so that it does not count in others of the same category.
 - Finance: recurring transactions can be edited.
 - Finance: limit, available credit and closing date of credit cards.
 - Finance: summary by half month or any dates, starting with the current pay period.

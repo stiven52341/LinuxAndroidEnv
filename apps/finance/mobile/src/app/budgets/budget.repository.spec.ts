@@ -72,6 +72,29 @@ describe('BudgetRepository', () => {
     expect((await budgets.list()).map(budgetTitle)).toEqual(['Food', 'Market']);
   });
 
+  it('counts an expense only in the budget chosen for it', async () => {
+    await budgets.save({ ...FOOD_BUDGET, id: 'market', label: 'Market' });
+    await transactions.save(expense({ amount: 200, budgetId: 'market' }));
+    await transactions.save(expense({ amount: 30, categoryId: HOUSING_ID, budgetId: 'market' }));
+
+    const statuses = await budgets.listStatus('2026-03');
+    expect(statuses.map(({ id, spent }) => [id, spent])).toEqual([
+      [FOOD_BUDGET.id, 0],
+      ['market', 230],
+    ]);
+  });
+
+  it('keeps the expenses of a deleted budget', async () => {
+    await budgets.save({ ...FOOD_BUDGET, id: 'market', label: 'Market' });
+    const bought = expense({ amount: 200, budgetId: 'market' });
+    await transactions.save(bought);
+
+    await budgets.delete('market');
+
+    expect(await transactions.find(bought.id)).toMatchObject({ budgetId: null });
+    expect(await budgets.listStatus('2026-03')).toMatchObject([{ spent: 200 }]);
+  });
+
   it('updates and deletes a budget', async () => {
     await budgets.save({ ...FOOD_BUDGET, limit: 900, label: 'Out', repeatsMonthly: false });
     expect(await budgets.find(FOOD_BUDGET.id)).toMatchObject({

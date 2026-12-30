@@ -6,8 +6,8 @@ import { Transaction, TransactionListItem } from './transaction';
 
 const INSERT = `
   INSERT INTO transactions (id, type, account_id, category_id, destination_account_id,
-    amount, destination_amount, date, note)
-  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`;
+    amount, destination_amount, date, note, budget_id)
+  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
 
 /** Statement that creates a transaction, or does nothing if it already exists. */
 export function insertIfMissing(transaction: Transaction): SqlStatement {
@@ -25,6 +25,7 @@ export class TransactionRepository {
       `SELECT t.id, t.type, t.account_id AS accountId, t.category_id AS categoryId,
          t.destination_account_id AS destinationAccountId, t.amount,
          t.destination_amount AS destinationAmount, t.date, t.note,
+         t.budget_id AS budgetId,
          a.name AS accountName, a.currency, c.name AS categoryName,
          d.name AS destinationAccountName
        FROM transactions t
@@ -42,7 +43,8 @@ export class TransactionRepository {
     const rows = await this.database.query<Transaction>(
       `SELECT id, type, account_id AS accountId, category_id AS categoryId,
          destination_account_id AS destinationAccountId, amount,
-         destination_amount AS destinationAmount, date, note
+         destination_amount AS destinationAmount, date, note,
+         budget_id AS budgetId
        FROM transactions WHERE id = ?`,
       [id],
     );
@@ -61,7 +63,8 @@ export class TransactionRepository {
          amount = excluded.amount,
          destination_amount = excluded.destination_amount,
          date = excluded.date,
-         note = excluded.note`,
+         note = excluded.note,
+         budget_id = excluded.budget_id`,
       toValues(transaction),
     );
   }
@@ -83,5 +86,6 @@ function toValues(transaction: Transaction): SqlStatement['values'] {
     transaction.destinationAmount,
     transaction.date,
     transaction.note,
+    transaction.budgetId,
   ];
 }

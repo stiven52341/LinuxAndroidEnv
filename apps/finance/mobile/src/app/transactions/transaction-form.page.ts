@@ -23,8 +23,8 @@ import {
 
 import { Account } from '../accounts/account';
 import { AccountRepository } from '../accounts/account.repository';
-import { budgetTitle, isExceeded } from '../budgets/budget';
-import { isWithin } from '../shared/schedule';
+import { NamedBudget, budgetTitle, isExceeded } from '../budgets/budget';
+import { covers, isWithin } from '../shared/schedule';
 import { BudgetRepository } from '../budgets/budget.repository';
 import { Category } from '../categories/category';
 import { CategoryRepository } from '../categories/category.repository';
@@ -101,6 +101,9 @@ export class TransactionFormPage implements OnInit {
   protected readonly type = signal<TransactionType>('expense');
   protected readonly accountId = signal('');
   protected readonly categoryId = signal('');
+  private readonly budgetList = signal<NamedBudget[]>([]);
+  /** Budget chosen by the user. It stops being valid if the date or the account change. */
+  private readonly chosenBudgetId = signal('');
   protected readonly destinationAccountId = signal('');
   protected readonly amountText = signal('');
   protected readonly destinationAmountText = signal('');
@@ -135,6 +138,29 @@ export class TransactionFormPage implements OnInit {
     this.categories().filter(({ type }) => type === this.type()),
   );
   protected readonly currency = computed(() => this.currencyOf(this.accountId()));
+  /** Budgets that an expense with this date and currency can belong to. */
+  protected readonly availableBudgets = computed(() =>
+    this.type() === 'expense'
+      ? this.budgetList().filter(
+          (budget) =>
+            budget.currency === this.currency() &&
+            this.date() !== '' &&
+            covers(budget, this.date()),
+        )
+      : [],
+  );
+  private readonly categoryBudgets = computed(() =>
+    this.availableBudgets().filter(({ categoryId }) => categoryId === this.categoryId()),
+  );
+  /** The chosen budget or, without one, the only budget of the category. */
+  protected readonly budgetId = computed(() => {
+    if (this.availableBudgets().some(({ id }) => id === this.chosenBudgetId())) {
+      return this.chosenBudgetId();
+    }
+    const budgets = this.categoryBudgets();
+    return budgets.length === 1 ? budgets[0].id : '';
+  });
+  protected readonly budgetTitle = budgetTitle;
   protected readonly destinationCurrency = computed(() =>
     this.currencyOf(this.destinationAccountId()),
   );
@@ -145,6 +171,7 @@ export class TransactionFormPage implements OnInit {
     type: this.type(),
     accountId: this.accountId(),
     categoryId: this.categoryId(),
+    budgetId: this.budgetId(),
     destinationAccountId: this.destinationAccountId(),
     amountText: this.amountText(),
     destinationAmountText: this.destinationAmountText(),
@@ -157,6 +184,7 @@ export class TransactionFormPage implements OnInit {
   async ngOnInit(): Promise<void> {
     this.accounts.set(await this.accountRepository.list());
     this.categories.set(await this.categoryRepository.list());
+    this.budgetList.set(await this.budgets.list());
     this.type.set(this.newType() ?? 'expense');
     if (this.accounts().length === 1) {
       this.accountId.set(this.accounts()[0].id);
@@ -181,12 +209,27 @@ export class TransactionFormPage implements OnInit {
     }
   }
 
+  protected changeCategory(categoryId: string): void {
+    this.categoryId.set(categoryId);
+    this.chosenBudgetId.set('');
+  }
+
+  /** A budget has a category, so choosing it also chooses the category. */
+  protected chooseBudget(budgetId: string): void {
+    this.chosenBudgetId.set(budgetId);
+    const budget = this.availableBudgets().find(({ id }) => id === budgetId);
+    if (budget) {
+      this.categoryId.set(budget.categoryId);
+    }
+  }
+
   protected async save(): Promise<void> {
     this.error.set('');
     this.saving.set(true);
     try {
       const details = toDetails(this.draft(), this.accounts());
       const date = requireText(this.date(), 'Choose a date');
+      this.requireBudgetIfAmbiguous();
       await this.store(details, date);
       await this.warnIfBudgetExceeded(details, date);
       await this.navigation.navigateBack(this.returnUrl());
@@ -219,6 +262,13 @@ export class TransactionFormPage implements OnInit {
     if (confirmed) {
       await this.recurring.delete(recurringId);
       await this.navigation.navigateBack(RECURRING_URL);
+    }
+  }
+
+  /** Without a choice, the expense would count in every budget of its category. */
+  private requireBudgetIfAmbiguous(): void {
+    if (!this.budgetId() && this.categoryBudgets().length > 1) {
+      throw new InvalidInputError('Choose a budget');
     }
   }
 
@@ -283,13 +333,12 @@ export class TransactionFormPage implements OnInit {
   }
 
   private async warnIfBudgetExceeded(details: TransactionDetails, date: string): Promise<void> {
-    if (details.type !== 'expense' || this.recurringId()) {
+    if (!details.budgetId || this.recurringId()) {
       return;
     }
     const status = (await this.budgets.listStatus(monthOf(date))).find(
       (candidate) =>
-        candidate.categoryId === details.categoryId &&
-        candidate.currency === this.currency() &&
+        candidate.id === details.budgetId &&
         isWithin(date, candidate.interval) &&
         isExceeded(candidate),
     );
@@ -313,6 +362,7 @@ export class TransactionFormPage implements OnInit {
     this.type.set(transaction.type);
     this.accountId.set(transaction.accountId);
     this.categoryId.set(transaction.categoryId ?? '');
+    this.chosenBudgetId.set(transaction.budgetId ?? '');
     this.destinationAccountId.set(transaction.destinationAccountId ?? '');
     this.amountText.set(toAmountText(transaction.amount, this.currency()));
     if (transaction.destinationAmount !== null) {

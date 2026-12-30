@@ -96,6 +96,7 @@ export function expense(changes: Partial<Transaction> = {}): Transaction {
     type: 'expense',
     accountId: WALLET.id,
     categoryId: FOOD_ID,
+    budgetId: null,
     destinationAccountId: null,
     amount: 100,
     destinationAmount: null,

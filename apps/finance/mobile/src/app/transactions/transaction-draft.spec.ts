@@ -8,6 +8,7 @@ function draft(changes: Partial<TransactionDraft> = {}): TransactionDraft {
     type: 'expense',
     accountId: WALLET.id,
     categoryId: FOOD_ID,
+    budgetId: '',
     destinationAccountId: '',
     amountText: '12.50',
     destinationAmountText: '',
@@ -22,11 +23,19 @@ describe('toDetails', () => {
       type: 'expense',
       accountId: WALLET.id,
       categoryId: FOOD_ID,
+      budgetId: null,
       destinationAccountId: null,
       amount: 1250,
       destinationAmount: null,
       note: 'Lunch',
     });
+  });
+
+  it('keeps the budget only in expenses', () => {
+    const budgeted = draft({ budgetId: 'food' });
+
+    expect(toDetails(budgeted, ACCOUNTS).budgetId).toBe('food');
+    expect(toDetails({ ...budgeted, type: 'income' }, ACCOUNTS).budgetId).toBeNull();
   });
 
   it('receives the same amount in a transfer without currency change', () => {

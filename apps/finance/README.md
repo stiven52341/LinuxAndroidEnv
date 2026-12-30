@@ -29,7 +29,7 @@ Both projects must follow this model so that they can sync later.
 |---|---|
 | `accounts` | Name, type (`cash`, `checking`, `savings`, `investment`, `credit_card`, `debt` or `other`), currency, opening balance and, optionally in credit cards, limit and closing day |
 | `categories` | Name and type (`expense` or `income`) |
-| `transactions` | Type, account, amount, date and note, plus a category or a destination |
+| `transactions` | Type, account, amount, date and note, plus a category and, optionally in expenses, a budget, or a destination |
 | `budgets` | Optional label, category, currency, limit, first and last day, and whether it repeats every month |
 | `pay_periods` | Currency, amount, first and last day, and whether it repeats every month |
 | `payments` | Name, first and last day to pay, whether it repeats every month, and days before the last one to remind |
@@ -50,7 +50,10 @@ Rules:
 - **Occurrences** of a recurring transaction are created when the app starts or returns to the foreground, including the missed ones. Their ids are derived from the rule and the occurrence number, so two devices do not duplicate them. A monthly rule that starts on the 31st uses the last day of shorter months.
 - **Editing a recurring transaction** changes only the next occurrences. If its frequency or next date changes, it is replaced by one with a new id, so that its occurrences do not get the ids of the ones already created.
 - **A repeated budget** covers the same days of each month. Ending on the last day of a month means until the end of every month.
-- **A budget label** is only a name. Transactions belong to a category, so budgets with the same category, currency and days count the same expenses.
+- **A budget label** is only a name, to tell apart budgets of the same category.
+- **The budget of an expense** is chosen among the ones that cover its date in its currency, and choosing it also chooses its category. It is chosen automatically if the category has only one, and it is required if the category has several. The expense counts only in that budget, while its date is in the days of the budget and the currency is the same.
+- **An expense without a budget** counts in every budget of its category, currency and days. This happens with the ones created before budgets could be chosen, or before their budget existed, and when their budget is deleted.
+- **The occurrences** of a recurring expense have its budget only on the days that the budget covers.
 - **What is left in a pay period** is its money minus the budgets in the same currency with all their days inside it. Budgets that only share some days are shown but not counted.
 - **Days to pay** keep their number every month, or use the last day of shorter months. Unlike a budget, ending on April 30 does not become May 31: a reminder one day early is safe, and one day late is not.
 - **A paid payment** is identified by the month of its last day, so it stays paid if its days change. Marking it as paid records its transaction in the same step, starting with the values of the last time; it can also be marked without one, for payments that are already recorded. Undoing it deletes that transaction, but deleting the transaction keeps the payment as paid. Only the last missed time of each payment is shown as overdue.
@@ -64,7 +67,7 @@ A JSON file in UTF-8 that both projects must read and write in the same way:
 ```json
 {
   "format": "linuxandroidenv.finance.backup",
-  "schemaVersion": 8,
+  "schemaVersion": 9,
   "createdAt": "2026-12-29T15:00:00.000Z",
   "tables": { "accounts": [{ "id": "…", "name": "Wallet", "opening_balance": 10000 }] }
 }

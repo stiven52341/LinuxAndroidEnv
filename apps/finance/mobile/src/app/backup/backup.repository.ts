@@ -8,8 +8,8 @@ import { Backup, BackupRow, DAMAGED_BACKUP, SCHEMA_VERSION } from './backup';
 export const BACKUP_TABLES = [
   'accounts',
   'categories',
-  'transactions',
   'budgets',
+  'transactions',
   'recurring_transactions',
   'pay_periods',
   'payments',

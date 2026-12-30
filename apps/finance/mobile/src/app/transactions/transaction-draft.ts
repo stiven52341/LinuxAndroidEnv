@@ -8,6 +8,8 @@ export interface TransactionDraft {
   type: TransactionType;
   accountId: string;
   categoryId: string;
+  /** Empty if there is no budget to choose. */
+  budgetId: string;
   destinationAccountId: string;
   amountText: string;
   destinationAmountText: string;
@@ -42,6 +44,7 @@ export function toDetails(draft: TransactionDraft, accounts: Account[]): Transac
     return {
       ...common,
       categoryId: draft.categoryId,
+      budgetId: draft.type === 'expense' ? draft.budgetId || null : null,
       destinationAccountId: null,
       destinationAmount: null,
     };
@@ -57,6 +60,7 @@ export function toDetails(draft: TransactionDraft, accounts: Account[]): Transac
   return {
     ...common,
     categoryId: null,
+    budgetId: null,
     destinationAccountId: destination.id,
     destinationAmount: needsDestinationAmount(draft, accounts)
       ? parsePositive(draft.destinationAmountText, destination.currency)

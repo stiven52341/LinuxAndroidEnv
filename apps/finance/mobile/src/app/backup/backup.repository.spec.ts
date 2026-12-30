@@ -29,6 +29,7 @@ describe('BackupRepository', () => {
     await saveAccounts();
     await TestBed.inject(TransactionRepository).save(transfer({ note: "Mom's 🎁" }));
     await TestBed.inject(BudgetRepository).save(FOOD_BUDGET);
+    await TestBed.inject(TransactionRepository).save(expense({ budgetId: FOOD_BUDGET.id }));
     const payments = TestBed.inject(PaymentRepository);
     await payments.save(RENT);
     await payments.save(CARD_PAYMENT);
@@ -80,6 +81,7 @@ describe('BackupRepository', () => {
     const backup = await changedBackup((older) => {
       older.schemaVersion = SCHEMA_VERSION - 1;
       older.tables['paid_payments'].forEach((row) => delete row['transaction_id']);
+      older.tables['transactions'].forEach((row) => delete row['budget_id']);
       delete older.tables['budgets'];
     });
 

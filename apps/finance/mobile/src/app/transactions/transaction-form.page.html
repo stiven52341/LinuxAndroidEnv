@@ -78,13 +78,36 @@
             label="Category"
             labelPlacement="stacked"
             interface="action-sheet"
-            [(ngModel)]="categoryId"
+            [ngModel]="categoryId()"
+            (ngModelChange)="changeCategory($event)"
           >
             @for (category of availableCategories(); track category.id) {
               <ion-select-option [value]="category.id">{{ category.name }}</ion-select-option>
             }
           </ion-select>
         </ion-item>
+        @if (availableBudgets().length > 0) {
+          <ion-item>
+            <ion-select
+              name="budget"
+              label="Budget"
+              labelPlacement="stacked"
+              interface="action-sheet"
+              placeholder="None"
+              [ngModel]="budgetId()"
+              (ngModelChange)="chooseBudget($event)"
+            >
+              @for (budget of availableBudgets(); track budget.id) {
+                <ion-select-option [value]="budget.id">
+                  {{ budgetTitle(budget) }}
+                  @if (budget.label) {
+                    · {{ budget.categoryName }}
+                  }
+                </ion-select-option>
+              }
+            </ion-select>
+          </ion-item>
+        }
       }
       <ion-item>
         <ion-input

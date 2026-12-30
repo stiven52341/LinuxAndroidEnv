@@ -9,7 +9,16 @@ import { ConfirmService } from '../shared/confirm.service';
 import { addDays, monthOf, today } from '../shared/dates';
 import { PaymentRepository } from '../payments/payment.repository';
 import { PaymentReminders } from '../payments/payment-reminders.service';
-import { FOOD_BUDGET, FOOD_ID, RENT, WALLET, expense, saveAccounts } from '../../testing/fixtures';
+import {
+  DOLLARS,
+  FOOD_BUDGET,
+  FOOD_ID,
+  HOUSING_ID,
+  RENT,
+  WALLET,
+  expense,
+  saveAccounts,
+} from '../../testing/fixtures';
 import { MemoryDatabase } from '../../testing/memory-database';
 import { TransactionFormPage } from './transaction-form.page';
 import { TransactionRepository } from './transaction.repository';
@@ -18,6 +27,9 @@ import { TransactionRepository } from './transaction.repository';
 type Form = Pick<TransactionFormPage, 'id'> & {
   accountId: { set(value: string): void };
   categoryId: { set(value: string): void; (): string };
+  budgetId(): string;
+  chooseBudget(id: string): void;
+  changeCategory(id: string): void;
   amountText: { set(value: string): void; (): string };
   frequency: { set(value: string): void };
   error(): string;
@@ -139,6 +151,62 @@ describe('TransactionFormPage', () => {
     await form.save();
 
     expect(toasts.create).not.toHaveBeenCalled();
+  });
+
+  describe('with several budgets', () => {
+    const current = { ...FOOD_BUDGET, startDate: today(), endDate: today() };
+
+    beforeEach(async () => {
+      const budgets = TestBed.inject(BudgetRepository);
+      await budgets.save({ ...current, id: 'market', label: 'Market' });
+      await budgets.save({ ...current, id: 'restaurants', label: 'Restaurants' });
+      await budgets.save({ ...current, id: 'power', label: 'Power', categoryId: HOUSING_ID });
+      await open();
+      fillExpense('1');
+    });
+
+    it('asks for the budget if the category has more than one', async () => {
+      await form.save();
+      expect(form.error()).toBe('Choose a budget');
+
+      form.chooseBudget('restaurants');
+      await form.save();
+      expect(await listCurrentMonth()).toMatchObject([{ budgetId: 'restaurants' }]);
+    });
+
+    it('chooses the only budget of the category', () => {
+      form.changeCategory(HOUSING_ID);
+
+      expect(form.budgetId()).toBe('power');
+    });
+
+    it('chooses the category of the budget', () => {
+      form.chooseBudget('power');
+
+      expect(form.categoryId()).toBe(HOUSING_ID);
+    });
+
+    it('forgets the budget when the category, the date or the currency do not match', () => {
+      form.chooseBudget('market');
+      form.changeCategory(FOOD_ID);
+      expect(form.budgetId()).toBe('');
+
+      form.chooseBudget('market');
+      form.accountId.set(DOLLARS.id);
+      expect(form.budgetId()).toBe('');
+
+      form.accountId.set(WALLET.id);
+      form.date.set(addDays(today(), 1));
+      expect(form.budgetId()).toBe('');
+    });
+
+    it('shows the budget of an existing expense', async () => {
+      const original = expense({ date: today(), budgetId: 'market' });
+      await TestBed.inject(TransactionRepository).save(original);
+      await open(original.id);
+
+      expect(form.budgetId()).toBe('market');
+    });
   });
 
   it('creates a recurring transaction with its first occurrence', async () => {

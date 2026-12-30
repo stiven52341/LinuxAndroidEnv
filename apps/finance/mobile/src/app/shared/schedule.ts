@@ -71,6 +71,11 @@ export function intervalsWithin(schedule: Schedule, days: Interval): Interval[] 
   return intervals;
 }
 
+/** Tells whether a schedule covers a day. */
+export function covers(schedule: Schedule, date: string): boolean {
+  return intervalsWithin(schedule, { start: date, end: date }).length > 0;
+}
+
 /** Intervals of a schedule that have any day in a month, in order. */
 export function intervalsIn(schedule: Schedule, month: string): Interval[] {
   return intervalsWithin(schedule, { start: firstDay(month), end: lastDay(month) });

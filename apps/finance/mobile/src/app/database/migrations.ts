@@ -129,6 +129,13 @@ export const MIGRATIONS: readonly string[] = [
   ALTER TABLE accounts ADD COLUMN credit_limit INTEGER CHECK (credit_limit > 0);
   ALTER TABLE accounts ADD COLUMN closing_day INTEGER CHECK (closing_day BETWEEN 1 AND 31);
   `,
+  `
+  ALTER TABLE transactions
+    ADD COLUMN budget_id TEXT REFERENCES budgets (id) ON DELETE SET NULL;
+  ALTER TABLE recurring_transactions
+    ADD COLUMN budget_id TEXT REFERENCES budgets (id) ON DELETE SET NULL;
+  CREATE INDEX transactions_by_budget ON transactions (budget_id);
+  `,
 ];
 
 /** Applies the migrations the database does not have yet. */

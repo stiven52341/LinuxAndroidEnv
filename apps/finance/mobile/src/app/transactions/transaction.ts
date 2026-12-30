@@ -7,6 +7,8 @@ export interface TransactionDetails {
   accountId: string;
   /** `null` only in transfers. */
   categoryId: string | null;
+  /** Budget chosen for an expense; `null` if it only counts by its category. */
+  budgetId: string | null;
   /** Account that receives a transfer; `null` otherwise. */
   destinationAccountId: string | null;
   /** Positive minor units in the currency of the account. */
