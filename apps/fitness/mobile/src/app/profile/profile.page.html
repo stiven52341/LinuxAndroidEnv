@@ -41,4 +41,11 @@
     }
     <ion-button type="submit" expand="block">Save</ion-button>
   </form>
+  <h2 class="group-title">Data</h2>
+  <ion-list class="group">
+    <ion-item routerLink="/backup" [detail]="true">
+      <ion-icon slot="start" name="shield-checkmark" aria-hidden="true"></ion-icon>
+      <ion-label>Backup</ion-label>
+    </ion-item>
+  </ion-list>
 </ion-content>

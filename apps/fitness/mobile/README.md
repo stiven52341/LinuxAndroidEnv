@@ -23,9 +23,11 @@ pnpm run android:build    # builds the web app, copies it and creates the APK
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 ```
 
-The APK is a debug build signed with the local debug key. Uninstalling the app deletes its data, and Android backup is disabled so that health data does not leave the phone.
+The APK is a debug build signed with the local debug key. Uninstalling the app deletes its data, so save a backup first (Profile → Backup), and Android backup is disabled so that health data does not leave the phone.
 
 The weigh-in reminder uses `@capacitor/local-notifications` (MIT): Android shows it without a server or Google services. It is not an exact alarm, so that the app does not need that permission. The plugin asks for JDK 21, and `android/build.gradle` makes it use the JDK of the build.
+
+Backups are saved with the file picker of Android through `BackupFilePlugin.java`, a small plugin of this app, so it needs no storage permission and no dependency. They are restored with a normal file input.
 
 ## Structure
 
@@ -34,6 +36,7 @@ Each folder in `src/app` holds one feature: its types, its repository (SQL) and 
 - `profile/`: date of birth, height and units, and the welcome page. The guards send the user there until there is a profile.
 - `weigh-ins/`: weight, body mass index, chart and reminder.
 - `workouts/`, `routines/` and `timer/`: exercise done, planned and in progress. `exercises/` is what the first two share.
+- `backup/`: copy of all the data in a file. It is also open without a profile, to restore it in a new phone.
 - `today/`: first page, with what to do today.
 - `database/`: access to SQLite and versioned migrations. Repositories depend on the abstract `Database`, so the tests run the real SQL in an in-memory database (`src/testing`).
 - `shared/`: dates, durations, weights and form helpers.

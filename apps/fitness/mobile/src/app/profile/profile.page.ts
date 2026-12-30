@@ -1,11 +1,15 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import {
   IonButton,
   IonContent,
   IonHeader,
+  IonIcon,
   IonItem,
+  IonLabel,
   IonList,
+  IonRouterLink,
   IonSelect,
   IonSelectOption,
   IonTitle,
@@ -28,13 +32,17 @@ import { ProfileRepository } from './profile.repository';
     IonButton,
     IonContent,
     IonHeader,
+    IonIcon,
     IonItem,
+    IonLabel,
     IonList,
+    IonRouterLink,
     IonSelect,
     IonSelectOption,
     IonTitle,
     IonToolbar,
     ProfileFieldsComponent,
+    RouterLink,
   ],
   templateUrl: 'profile.page.html',
 })

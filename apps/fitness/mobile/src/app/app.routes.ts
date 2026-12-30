@@ -51,5 +51,7 @@ export const routes: Routes = [
     canActivate: [requireNoProfile],
     loadComponent: () => import('./profile/welcome.page').then((m) => m.WelcomePage),
   },
+  // Also from the welcome page, to recover the data in a new phone.
+  { path: 'backup', loadComponent: () => import('./backup/backup.page').then((m) => m.BackupPage) },
   ...pages.map((page) => ({ ...page, canActivate: [requireProfile] })),
 ];

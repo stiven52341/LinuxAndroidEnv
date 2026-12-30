@@ -16,6 +16,7 @@ See the [roadmap](./ROADMAP.md) for what is done and what is left.
 - **Reminder** to be weighed again: every week, two weeks or month, or never.
 - **Workouts**: running, walking, gym or other. They are timed, or added later by hand, with distance, pace and notes.
 - **Routines**: exercises with their sets, reps and weight, planned for some days of the week. In the gym, each one is marked when it is done.
+- **Backup**: save all the data in a file and restore it, also from the welcome page of a new phone.
 - **Units**: kilograms or pounds, and centimeters or feet.
 
 ## Data model
@@ -47,3 +48,22 @@ Rules:
 - **The timer** stores the moment when it started, not a count, so it is right even if the phone sleeps or Android closes the app. It is cleared in the same step that saves the workout.
 - **A workout keeps its own copy** of the exercises and the name of its routine, so changing or deleting the routine does not change what was done.
 - **Weeks** start on Monday.
+
+## Backup file
+
+A JSON file in UTF-8 that both projects must read and write in the same way:
+
+```json
+{
+  "format": "linuxandroidenv.fitness.backup",
+  "schemaVersion": 1,
+  "createdAt": "2026-12-30T15:00:00.000Z",
+  "tables": { "weigh_ins": [{ "id": "…", "date": "2026-12-30", "weight": 80500 }] }
+}
+```
+
+- `tables` has every table of the data model except `schema_migrations` and `timer`, with all its columns. Measures are integers, as in the database.
+- Restoring **replaces** all the data, in one transaction: if anything is wrong, nothing changes. A workout in progress keeps its time, but no longer has its routine.
+- A backup without the profile is rejected.
+- A backup of an older schema version is accepted, and the columns it lacks get their default value. One of a newer version is rejected.
+- The file is **not encrypted**, and the app says so. Encrypting it would need a password, and losing the password would lose the backup.

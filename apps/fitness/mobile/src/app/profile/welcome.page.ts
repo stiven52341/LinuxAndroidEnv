@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import {
   IonButton,
   IonContent,
@@ -7,6 +8,7 @@ import {
   IonHeader,
   IonInput,
   IonItem,
+  IonRouterLink,
   IonTitle,
   IonToolbar,
   NavController,
@@ -37,9 +39,11 @@ const DEFAULT_FREQUENCY = 'monthly';
     IonHeader,
     IonInput,
     IonItem,
+    IonRouterLink,
     IonTitle,
     IonToolbar,
     ProfileFieldsComponent,
+    RouterLink,
   ],
   templateUrl: 'welcome.page.html',
 })
