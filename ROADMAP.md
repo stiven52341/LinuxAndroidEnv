@@ -91,7 +91,7 @@ The detailed list of what is done and what is left is in the [Finance roadmap](.
 - [x] First version of the mobile app, running on Android without sync.
 - [x] Backup and restore of all the data.
 - [ ] Import and export of transactions as CSV.
-- [ ] Desktop app.
+- [ ] Desktop app, once the engine is more advanced.
 - [ ] Sync through the engine and alerts through the notification service.
 
 **Done when:** expenses entered on the phone appear on the desktop, and exceeding a budget notifies both devices.

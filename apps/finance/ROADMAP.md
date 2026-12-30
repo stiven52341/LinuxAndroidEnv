@@ -2,7 +2,7 @@
 
 What is done and what is left in the Finance app. The plan of the whole project is in the [main roadmap](../../ROADMAP.md). Update this file in the same change that completes an item.
 
-**Now:** the mobile app works on Android, without sync. **Next:** import and export transactions as CSV, and complete the mobile app.
+**Now:** the mobile app works on Android, without sync. **Next:** the desktop app, once the sync engine is more advanced. CSV and the signed release are left for later.
 
 ## Done (mobile)
 
@@ -68,6 +68,8 @@ Until sync exists, uninstalling the app or losing the phone loses everything tha
 - [ ] Signed release version. Today it is a debug build that depends on the debug key of one computer.
 
 ### 3. Desktop app (JavaFX)
+
+It waits until the sync engine is more advanced.
 
 - [ ] Project created from the desktop template, with the [same data model](./README.md#data-model) and `BigDecimal` for money.
 - [ ] Same features as the mobile app.
