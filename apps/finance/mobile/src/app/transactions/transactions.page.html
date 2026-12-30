@@ -9,6 +9,7 @@
     <div class="empty">
       <p>Create an account, such as your wallet or your bank, to start.</p>
       <ion-button routerLink="/accounts/new">Create account</ion-button>
+      <ion-button fill="clear" routerLink="/backup">Restore a backup</ion-button>
     </div>
   } @else if (loaded() && items().length === 0) {
     <p class="empty">No transactions in this month.</p>

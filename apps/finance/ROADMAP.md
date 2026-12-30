@@ -44,7 +44,7 @@ What is done and what is left in the Finance app. The plan of the whole project 
 
 ### Backup
 
-- [x] Save all the data in a file, where the user chooses, and restore it. The file is not encrypted.
+- [x] Save all the data in a file, where the user chooses, and restore it, also from the first page while there are no accounts. The file is not encrypted.
 
 ### Foundation
 
