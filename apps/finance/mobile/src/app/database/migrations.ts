@@ -125,6 +125,10 @@ export const MIGRATIONS: readonly string[] = [
   ALTER TABLE paid_payments
     ADD COLUMN transaction_id TEXT REFERENCES transactions (id) ON DELETE SET NULL;
   `,
+  `
+  ALTER TABLE accounts ADD COLUMN credit_limit INTEGER CHECK (credit_limit > 0);
+  ALTER TABLE accounts ADD COLUMN closing_day INTEGER CHECK (closing_day BETWEEN 1 AND 31);
+  `,
 ];
 
 /** Applies the migrations the database does not have yet. */

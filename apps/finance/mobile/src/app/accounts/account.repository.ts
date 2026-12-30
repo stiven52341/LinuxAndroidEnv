@@ -12,6 +12,7 @@ export class AccountRepository {
   list(): Promise<AccountWithBalance[]> {
     return this.database.query<AccountWithBalance>(`
       SELECT id, name, type, currency, opening_balance AS openingBalance,
+        credit_limit AS creditLimit, closing_day AS closingDay,
         opening_balance
         + COALESCE((
             SELECT SUM(CASE type WHEN 'income' THEN amount ELSE -amount END)
@@ -28,13 +29,24 @@ export class AccountRepository {
   /** Creates the account, or updates it if it exists. */
   save(account: Account): Promise<void> {
     return this.database.run(
-      `INSERT INTO accounts (id, name, type, currency, opening_balance) VALUES (?, ?, ?, ?, ?)
+      `INSERT INTO accounts (id, name, type, currency, opening_balance, credit_limit, closing_day)
+       VALUES (?, ?, ?, ?, ?, ?, ?)
        ON CONFLICT (id) DO UPDATE SET
          name = excluded.name,
          type = excluded.type,
          currency = excluded.currency,
-         opening_balance = excluded.opening_balance`,
-      [account.id, account.name, account.type, account.currency, account.openingBalance],
+         opening_balance = excluded.opening_balance,
+         credit_limit = excluded.credit_limit,
+         closing_day = excluded.closing_day`,
+      [
+        account.id,
+        account.name,
+        account.type,
+        account.currency,
+        account.openingBalance,
+        account.creditLimit,
+        account.closingDay,
+      ],
     );
   }
 

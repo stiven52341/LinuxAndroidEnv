@@ -25,7 +25,23 @@
           </div>
           <ion-label>
             <h2>{{ account.name }}</h2>
-            <p>{{ typeInfo(account.type).label }}</p>
+            @if (available(account); as credit) {
+              @if (credit.isOver) {
+                <p>
+                  <ion-text color="danger">
+                    <ion-icon name="warning" aria-hidden="true"></ion-icon>
+                    {{ credit.amount | money: account.currency }} over the limit
+                  </ion-text>
+                </p>
+              } @else {
+                <p>{{ credit.amount | money: account.currency }} available</p>
+              }
+            } @else {
+              <p>{{ typeInfo(account.type).label }}</p>
+            }
+            @if (account.closingDay) {
+              <p>Closes {{ closingDate(account.closingDay) }}</p>
+            }
           </ion-label>
           <ion-text
             slot="end"

@@ -10,6 +10,10 @@ export interface Account {
   currency: string;
   /** Minor units before the first transaction; negative if they are owed. */
   openingBalance: number;
+  /** Most that can be owed in a credit card, in minor units, if the user entered it. */
+  creditLimit: number | null;
+  /** Day of the month when a credit card closes its statement, if the user entered it. */
+  closingDay: number | null;
 }
 
 /** Account with its current balance in minor units; negative if it is owed. */

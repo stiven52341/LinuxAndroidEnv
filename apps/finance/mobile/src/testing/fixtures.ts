@@ -18,6 +18,8 @@ export const WALLET: Account = {
   type: 'cash',
   currency: 'EUR',
   openingBalance: 10_000,
+  creditLimit: null,
+  closingDay: null,
 };
 export const BANK: Account = {
   id: 'bank',
@@ -25,6 +27,8 @@ export const BANK: Account = {
   type: 'checking',
   currency: 'EUR',
   openingBalance: 0,
+  creditLimit: null,
+  closingDay: null,
 };
 export const DOLLARS: Account = {
   id: 'usd',
@@ -32,6 +36,8 @@ export const DOLLARS: Account = {
   type: 'savings',
   currency: 'USD',
   openingBalance: 0,
+  creditLimit: null,
+  closingDay: null,
 };
 
 /** Budget of 5.00 EUR for food in the first half of every month. */
@@ -116,4 +122,6 @@ export const CARD: Account = {
   type: 'credit_card',
   currency: 'EUR',
   openingBalance: -30_000,
+  creditLimit: null,
+  closingDay: null,
 };

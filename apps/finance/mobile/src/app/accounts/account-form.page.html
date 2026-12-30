@@ -44,6 +44,39 @@
         ></ion-input>
       </ion-item>
     </ion-list>
+    @if (isCard()) {
+      <h2 class="group-title">Optional</h2>
+      <ion-list class="group">
+        <ion-item>
+          <ion-input
+            name="creditLimit"
+            type="number"
+            step="any"
+            min="0"
+            inputmode="decimal"
+            label="Credit limit"
+            labelPlacement="stacked"
+            helperText="To see how much you can still spend"
+            [value]="creditLimitText()"
+            (ionInput)="creditLimitText.set($event.detail.value ?? '')"
+          ></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-input
+            name="closingDay"
+            type="number"
+            min="1"
+            max="31"
+            inputmode="numeric"
+            label="Closing day"
+            labelPlacement="stacked"
+            helperText="Day of the month when the statement closes, such as 20"
+            [value]="closingDayText()"
+            (ionInput)="closingDayText.set($event.detail.value ?? '')"
+          ></ion-input>
+        </ion-item>
+      </ion-list>
+    }
     @if (error()) {
       <p class="form-error" role="alert">{{ error() }}</p>
     }

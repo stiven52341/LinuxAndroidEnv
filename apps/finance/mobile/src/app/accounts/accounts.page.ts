@@ -2,11 +2,13 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IonicModule, ViewWillEnter } from '@ionic/angular/lazy';
 
+import { formatShortDate, today } from '../shared/dates';
 import { negateAmount } from '../shared/money';
 import { MoneyPipe } from '../shared/money.pipe';
 import { AccountWithBalance, groupAccounts, totalsByCurrency } from './account';
 import { accountTypeInfo } from './account-type';
 import { AccountRepository } from './account.repository';
+import { availableCredit, nextClosingDate } from './credit-card';
 
 /** Accounts with their balances. */
 @Component({
@@ -26,6 +28,20 @@ export class AccountsPage implements ViewWillEnter {
   /** Amount to show in a group: debts are shown as the positive amount that is owed. */
   protected shownAmount(balance: number, isDebt: boolean): number {
     return isDebt ? negateAmount(balance) : balance;
+  }
+
+  /** Credit left in a card, or how much it is over its limit. */
+  protected available(account: AccountWithBalance): { amount: number; isOver: boolean } | null {
+    const credit = availableCredit(account);
+    if (credit === null) {
+      return null;
+    }
+    const isOver = credit < 0;
+    return { amount: isOver ? negateAmount(credit) : credit, isOver };
+  }
+
+  protected closingDate(closingDay: number): string {
+    return formatShortDate(nextClosingDate(closingDay, today()));
   }
 
   async ionViewWillEnter(): Promise<void> {

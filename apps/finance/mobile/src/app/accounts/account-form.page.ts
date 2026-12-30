@@ -9,6 +9,7 @@ import { negateAmount, parseAmount, toAmountText } from '../shared/money';
 import { Account } from './account';
 import { ACCOUNT_TYPES, AccountType, accountTypeInfo } from './account-type';
 import { AccountRepository } from './account.repository';
+import { parseClosingDay } from './credit-card';
 
 const LIST_URL = '/tabs/accounts';
 
@@ -33,6 +34,9 @@ export class AccountFormPage implements OnInit {
   protected readonly currency = signal('');
   /** Opening balance or, in a debt, the positive amount that is owed. */
   protected readonly openingBalanceText = signal('0');
+  protected readonly isCard = computed(() => this.type() === 'credit_card');
+  protected readonly creditLimitText = signal('');
+  protected readonly closingDayText = signal('');
   protected readonly inUse = signal(false);
   protected readonly error = signal('');
 
@@ -46,6 +50,10 @@ export class AccountFormPage implements OnInit {
       this.openingBalanceText.set(
         toAmountText(this.applySign(account.openingBalance), account.currency),
       );
+      if (account.creditLimit !== null) {
+        this.creditLimitText.set(toAmountText(account.creditLimit, account.currency));
+      }
+      this.closingDayText.set(String(account.closingDay ?? ''));
       this.inUse.set(await this.repository.isInUse(account.id));
     }
     this.currency.set((account ?? accounts[0])?.currency ?? '');
@@ -93,7 +101,20 @@ export class AccountFormPage implements OnInit {
       type: this.type(),
       currency,
       openingBalance: this.applySign(openingBalance),
+      creditLimit: this.isCard() ? this.parseCreditLimit(currency) : null,
+      closingDay: this.isCard() ? parseClosingDay(this.closingDayText()) : null,
     };
+  }
+
+  private parseCreditLimit(currency: string): number | null {
+    if (!this.creditLimitText().trim()) {
+      return null;
+    }
+    const limit = parseAmount(this.creditLimitText(), currency);
+    if (limit === null || limit <= 0) {
+      throw new InvalidInputError('Enter a valid credit limit, without thousands separators');
+    }
+    return limit;
   }
 
   /** Converts a stored balance into the amount of the form, and the other way around. */

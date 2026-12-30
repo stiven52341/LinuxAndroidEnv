@@ -12,6 +12,9 @@ interface Form {
   name: { set(value: string): void };
   currency: { set(value: string): void };
   openingBalanceText: { (): string; set(value: string): void };
+  creditLimitText: { (): string; set(value: string): void };
+  closingDayText: { (): string; set(value: string): void };
+  error(): string;
   changeType(type: AccountType): void;
   save(): Promise<void>;
 }
@@ -64,6 +67,41 @@ describe('AccountFormPage', () => {
     await form.save();
 
     expect(await accounts.list()).toMatchObject([{ type: 'debt', balance: -500 }]);
+  });
+
+  it('stores the limit and the closing day of a card', async () => {
+    await accounts.save(CARD);
+    const form = await open(CARD.id);
+    form.creditLimitText.set('500');
+    form.closingDayText.set('20');
+    await form.save();
+
+    expect(await accounts.list()).toMatchObject([{ creditLimit: 50_000, closingDay: 20 }]);
+    const reopened = await open(CARD.id);
+    expect(reopened.creditLimitText()).toBe('500.00');
+    expect(reopened.closingDayText()).toBe('20');
+  });
+
+  it('forgets the limit and the closing day of an account that is no longer a card', async () => {
+    await accounts.save({ ...CARD, creditLimit: 50_000, closingDay: 20 });
+    const form = await open(CARD.id);
+    form.changeType('debt');
+    await form.save();
+
+    expect(await accounts.list()).toMatchObject([{ creditLimit: null, closingDay: null }]);
+  });
+
+  it.each([
+    ['0', '', 'credit limit'],
+    ['', '32', 'closing day'],
+  ])('rejects the limit "%s" with the closing day "%s"', async (limit, day, message) => {
+    await accounts.save(CARD);
+    const form = await open(CARD.id);
+    form.creditLimitText.set(limit);
+    form.closingDayText.set(day);
+    await form.save();
+
+    expect(form.error()).toContain(message);
   });
 
   it('does not store a negative zero in a debt without balance', async () => {

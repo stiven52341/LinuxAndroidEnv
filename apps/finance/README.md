@@ -11,7 +11,7 @@ See the [roadmap](./ROADMAP.md) for what is done and what is left.
 
 ## What it does
 
-- **Accounts**, each with a type, one currency and an opening balance. Credit cards and debts show what is owed; they are paid with transfers. Amounts in different currencies are never added up and there are no exchange rates.
+- **Accounts**, each with a type, one currency and an opening balance. Credit cards and debts show what is owed; they are paid with transfers. A credit card can have a limit, to see the credit available, and a closing day. Amounts in different currencies are never added up and there are no exchange rates.
 - **Transactions**: expenses, income and transfers between accounts. A transfer between currencies stores both amounts.
 - **Categories** for expenses and income.
 - **Recurring transactions**, every week, month or year.
@@ -27,7 +27,7 @@ Both projects must follow this model so that they can sync later.
 
 | Table | Content |
 |---|---|
-| `accounts` | Name, type (`cash`, `checking`, `savings`, `investment`, `credit_card`, `debt` or `other`), currency and opening balance |
+| `accounts` | Name, type (`cash`, `checking`, `savings`, `investment`, `credit_card`, `debt` or `other`), currency, opening balance and, optionally in credit cards, limit and closing day |
 | `categories` | Name and type (`expense` or `income`) |
 | `transactions` | Type, account, amount, date and note, plus a category or a destination |
 | `budgets` | Optional label, category, currency, limit, first and last day, and whether it repeats every month |
@@ -45,6 +45,7 @@ Rules:
 - **Default categories** have fixed ids, so they are the same on every device.
 - **A transfer is one record**, so it can never be half synced.
 - **Debts** have a negative balance. Only the screens show it as a positive amount owed.
+- **Available credit** is the limit minus what is owed. A closing day that a month does not have is its last day.
 - **Balances** are calculated from the transactions, never stored.
 - **Occurrences** of a recurring transaction are created when the app starts or returns to the foreground, including the missed ones. Their ids are derived from the rule and the occurrence number, so two devices do not duplicate them. A monthly rule that starts on the 31st uses the last day of shorter months.
 - **A repeated budget** covers the same days of each month. Ending on the last day of a month means until the end of every month.
@@ -62,7 +63,7 @@ A JSON file in UTF-8 that both projects must read and write in the same way:
 ```json
 {
   "format": "linuxandroidenv.finance.backup",
-  "schemaVersion": 7,
+  "schemaVersion": 8,
   "createdAt": "2026-12-29T15:00:00.000Z",
   "tables": { "accounts": [{ "id": "…", "name": "Wallet", "opening_balance": 10000 }] }
 }

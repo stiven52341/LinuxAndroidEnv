@@ -4,6 +4,7 @@ import {
   daysBetween,
   formatDate,
   formatDateRange,
+  formatShortDate,
   lastDay,
   monthsBetween,
   occurrenceDate,
@@ -60,6 +61,12 @@ describe('monthsBetween', () => {
   it('counts across years in both directions', () => {
     expect(monthsBetween('2025-11', '2026-02')).toBe(3);
     expect(monthsBetween('2026-02', '2025-11')).toBe(-3);
+  });
+});
+
+describe('formatShortDate', () => {
+  it('shows the day', () => {
+    expect(formatShortDate('2026-01-20')).toMatch(/20/);
   });
 });
 

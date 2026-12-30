@@ -75,6 +75,15 @@ export function formatDate(date: string): string {
   }).format(new Date(date));
 }
 
+/** Short text of a day, such as "Jan 20", in the language of the device. */
+export function formatShortDate(date: string): string {
+  return new Intl.DateTimeFormat(undefined, {
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'UTC',
+  }).format(new Date(date));
+}
+
 /**
  * Text of the days between two dates, such as "Jan 1 – 15", in the language of the device. The year
  * is only included if asked.

@@ -10,6 +10,7 @@ What is done and what is left in the Finance app. The plan of the whole project 
 
 - [x] Accounts with one currency each and an opening balance; balances calculated from the transactions.
 - [x] Account types: cash, checking, savings, investment, credit card, loan or debt, and other.
+- [x] Credit cards: optional limit, available credit and next closing date.
 - [x] What you have separated from what you owe, with the net worth per currency.
 - [x] Full currency list with the decimals of ISO 4217, and search by name or code.
 
@@ -63,7 +64,6 @@ Until sync exists, uninstalling the app or losing the phone loses everything tha
 
 ### 2. Complete the mobile app
 
-- [ ] Credit cards: credit limit, available credit and closing date. The days to pay are already in the payment dates.
 - [ ] Edit recurring transactions. Today they can only be created and stopped.
 - [ ] Signed release version. Today it is a debug build that depends on the debug key of one computer.
 - [ ] Replace `IonicModule`, deprecated by Ionic, here and in the mobile template.
