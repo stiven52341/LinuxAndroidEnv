@@ -21,14 +21,16 @@ export class RecurringTransactionRepository {
     return this.database.query<RecurringListItem>(
       `SELECT r.id, r.type, r.account_id AS accountId, r.category_id AS categoryId,
          r.destination_account_id AS destinationAccountId, r.amount,
-         r.destination_amount AS destinationAmount, r.note, r.budget_id AS budgetId, r.frequency,
+         r.destination_amount AS destinationAmount, r.note, r.budget_id AS budgetId,
+         r.debt_account_id AS debtAccountId, r.debt_amount AS debtAmount, r.frequency,
          r.start_date AS startDate, r.created_occurrences AS createdOccurrences,
          a.name AS accountName, a.currency, c.name AS categoryName,
-         d.name AS destinationAccountName
+         d.name AS destinationAccountName, o.name AS debtAccountName
        FROM recurring_transactions r
        JOIN accounts a ON a.id = r.account_id
        LEFT JOIN categories c ON c.id = r.category_id
        LEFT JOIN accounts d ON d.id = r.destination_account_id
+       LEFT JOIN accounts o ON o.id = r.debt_account_id
        ORDER BY r.start_date, r.rowid`,
     );
   }
@@ -48,7 +50,7 @@ export class RecurringTransactionRepository {
     return this.database.run(
       `UPDATE recurring_transactions SET type = ?, account_id = ?, category_id = ?,
          destination_account_id = ?, amount = ?, destination_amount = ?, note = ?,
-         budget_id = ?
+         budget_id = ?, debt_account_id = ?, debt_amount = ?
        WHERE id = ?`,
       [...detailValues(details), id],
     );
@@ -84,9 +86,10 @@ export class RecurringTransactionRepository {
 function insertRule(rule: RecurringTransaction): SqlStatement {
   return {
     statement: `INSERT INTO recurring_transactions (type, account_id, category_id,
-        destination_account_id, amount, destination_amount, note, budget_id, id, frequency, start_date,
+        destination_account_id, amount, destination_amount, note, budget_id,
+        debt_account_id, debt_amount, id, frequency, start_date,
         created_occurrences)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     values: [
       ...detailValues(rule),
       rule.id,
@@ -111,6 +114,8 @@ function detailValues(details: TransactionDetails): SqlStatement['values'] {
     details.destinationAmount,
     details.note,
     details.budgetId,
+    details.debtAccountId,
+    details.debtAmount,
   ];
 }
 

@@ -35,6 +35,7 @@ All notable changes to this project are documented here, following [Keep a Chang
 
 ### Changed
 
+- Finance: debts and credit cards are paid with expenses. Transfers are only between accounts with money, and paying a credit card does not count as spent in the summary, because its purchases already do.
 - Finance: expenses only count in the budget chosen by the user, never by their category. The ones created before do not count in any until a budget is chosen.
 - Finance and the mobile template start without NgModules: standalone components, no `zone.js`, and only the Ionic components and icons in use.
 - Finance: money is calculated with `decimal.js`; decimal calculations with floating point are now forbidden in every app.

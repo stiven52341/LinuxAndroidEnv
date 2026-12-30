@@ -11,6 +11,10 @@ export interface TransactionDetails {
   budgetId: string | null;
   /** Account that receives a transfer; `null` otherwise. */
   destinationAccountId: string | null;
+  /** Credit card or loan that an expense pays; `null` if it does not pay a debt. */
+  debtAccountId: string | null;
+  /** Minor units taken off the debt, in its currency; `null` without a debt. */
+  debtAmount: number | null;
   /** Positive minor units in the currency of the account. */
   amount: number;
   /** Minor units received by a transfer, in the currency of its destination. */
@@ -30,6 +34,7 @@ export interface TransactionListItem extends Transaction {
   currency: string;
   categoryName: string | null;
   destinationAccountName: string | null;
+  debtAccountName: string | null;
 }
 
 /** Transactions of one day. */

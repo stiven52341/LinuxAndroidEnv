@@ -11,8 +11,8 @@ See the [roadmap](./ROADMAP.md) for what is done and what is left.
 
 ## What it does
 
-- **Accounts**, each with a type, one currency and an opening balance. Credit cards and debts show what is owed; they are paid with transfers. A credit card can have a limit, to see the credit available, and a closing day. Amounts in different currencies are never added up and there are no exchange rates.
-- **Transactions**: expenses, income and transfers between accounts. A transfer between currencies stores both amounts.
+- **Accounts**, each with a type, one currency and an opening balance. Credit cards and debts show what is owed; they are paid with expenses. A credit card can have a limit, to see the credit available, and a closing day. Amounts in different currencies are never added up and there are no exchange rates.
+- **Transactions**: expenses, income and transfers between accounts with money. An expense can pay a credit card or a debt. A transfer between currencies stores both amounts.
 - **Categories** for expenses and income.
 - **Recurring transactions**, every week, month or year. They can be edited and stopped without changing the transactions already created.
 - **Budgets**: a limit for the expenses assigned to it, with a category and currency, for any days, such as each half of the month, that can repeat every month, with an alert when a new expense exceeds it.
@@ -29,7 +29,7 @@ Both projects must follow this model so that they can sync later.
 |---|---|
 | `accounts` | Name, type (`cash`, `checking`, `savings`, `investment`, `credit_card`, `debt` or `other`), currency, opening balance and, optionally in credit cards, limit and closing day |
 | `categories` | Name and type (`expense` or `income`) |
-| `transactions` | Type, account, amount, date and note, plus a category and, optionally in expenses, a budget, or a destination |
+| `transactions` | Type, account, amount, date and note, plus a category and, optionally in expenses, a budget and the debt it pays with the amount taken off it, or a destination |
 | `budgets` | Optional label, category, currency, limit, first and last day, and whether it repeats every month |
 | `pay_periods` | Currency, amount, first and last day, and whether it repeats every month |
 | `payments` | Name, first and last day to pay, whether it repeats every month, and days before the last one to remind |
@@ -45,6 +45,9 @@ Rules:
 - **Default categories** have fixed ids, so they are the same on every device.
 - **A transfer is one record**, so it can never be half synced.
 - **Debts** have a negative balance. Only the screens show it as a positive amount owed.
+- **Transfers** are only between accounts with the user's money, never from or to a credit card or a debt.
+- **A debt is paid with an expense** from an account with money. If the debt is in another currency, both amounts are stored. The payment counts in the budget chosen for it, like any expense. In the summary, the payment of a loan is an expense, but the one of a credit card is not, because the purchases made with the card already are.
+- **Older transfers to debts** are kept and still reduce the debt, and older recurring ones still create transfers. When one is edited, it must become an expense.
 - **Available credit** is the limit minus what is owed. A closing day that a month does not have is its last day.
 - **Balances** are calculated from the transactions, never stored.
 - **Occurrences** of a recurring transaction are created when the app starts or returns to the foreground, including the missed ones. Their ids are derived from the rule and the occurrence number, so two devices do not duplicate them. A monthly rule that starts on the 31st uses the last day of shorter months.
@@ -67,7 +70,7 @@ A JSON file in UTF-8 that both projects must read and write in the same way:
 ```json
 {
   "format": "linuxandroidenv.finance.backup",
-  "schemaVersion": 9,
+  "schemaVersion": 10,
   "createdAt": "2026-12-29T15:00:00.000Z",
   "tables": { "accounts": [{ "id": "…", "name": "Wallet", "opening_balance": 10000 }] }
 }

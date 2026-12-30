@@ -136,6 +136,13 @@ export const MIGRATIONS: readonly string[] = [
     ADD COLUMN budget_id TEXT REFERENCES budgets (id) ON DELETE SET NULL;
   CREATE INDEX transactions_by_budget ON transactions (budget_id);
   `,
+  `
+  ALTER TABLE transactions ADD COLUMN debt_account_id TEXT REFERENCES accounts (id);
+  ALTER TABLE transactions ADD COLUMN debt_amount INTEGER CHECK (debt_amount > 0);
+  ALTER TABLE recurring_transactions ADD COLUMN debt_account_id TEXT REFERENCES accounts (id);
+  ALTER TABLE recurring_transactions ADD COLUMN debt_amount INTEGER CHECK (debt_amount > 0);
+  CREATE INDEX transactions_by_debt ON transactions (debt_account_id);
+  `,
 ];
 
 /** Applies the migrations the database does not have yet. */

@@ -21,6 +21,10 @@ export class AccountRepository {
         + COALESCE((
             SELECT SUM(destination_amount)
             FROM transactions WHERE destination_account_id = accounts.id
+          ), 0)
+        + COALESCE((
+            SELECT SUM(debt_amount)
+            FROM transactions WHERE debt_account_id = accounts.id
           ), 0) AS balance
       FROM accounts
       ORDER BY name COLLATE NOCASE`);
@@ -53,10 +57,11 @@ export class AccountRepository {
   /** Tells whether any transaction uses the account, so it cannot be deleted. */
   async isInUse(id: string): Promise<boolean> {
     const rows = await this.database.query(
-      `SELECT 1 FROM transactions WHERE account_id = ? OR destination_account_id = ?
+      `SELECT 1 FROM transactions
+         WHERE account_id = ? OR destination_account_id = ? OR debt_account_id = ?
        UNION SELECT 1 FROM recurring_transactions
-         WHERE account_id = ? OR destination_account_id = ?`,
-      [id, id, id, id],
+         WHERE account_id = ? OR destination_account_id = ? OR debt_account_id = ?`,
+      [id, id, id, id, id, id],
     );
     return rows.length > 0;
   }

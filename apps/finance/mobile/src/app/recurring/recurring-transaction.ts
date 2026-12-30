@@ -22,4 +22,5 @@ export interface RecurringListItem extends RecurringTransaction {
   currency: string;
   categoryName: string | null;
   destinationAccountName: string | null;
+  debtAccountName: string | null;
 }

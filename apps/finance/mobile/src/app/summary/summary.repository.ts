@@ -11,7 +11,10 @@ export interface CategoryExpense {
   amount: number;
 }
 
-/** Movements of some days in one currency, in minor units. Transfers are not included. */
+/**
+ * Movements of some days in one currency, in minor units. Transfers are not included, and neither
+ * are the payments of credit cards, because the purchases made with them are already expenses.
+ */
 export interface CurrencySummary {
   currency: string;
   income: number;
@@ -41,7 +44,8 @@ export class SummaryRepository {
        FROM transactions t
        JOIN accounts a ON a.id = t.account_id
        JOIN categories c ON c.id = t.category_id
-       WHERE t.date >= ? AND t.date <= ?
+       LEFT JOIN accounts d ON d.id = t.debt_account_id
+       WHERE t.date >= ? AND t.date <= ? AND d.type IS NOT 'credit_card'
        GROUP BY a.currency, t.type, c.id
        ORDER BY a.currency, amount DESC, c.name`,
       [start, end],

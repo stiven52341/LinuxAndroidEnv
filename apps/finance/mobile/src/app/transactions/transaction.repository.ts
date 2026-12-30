@@ -6,8 +6,8 @@ import { Transaction, TransactionListItem } from './transaction';
 
 const INSERT = `
   INSERT INTO transactions (id, type, account_id, category_id, destination_account_id,
-    amount, destination_amount, date, note, budget_id)
-  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
+    amount, destination_amount, date, note, budget_id, debt_account_id, debt_amount)
+  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
 
 /** Statement that creates a transaction, or does nothing if it already exists. */
 export function insertIfMissing(transaction: Transaction): SqlStatement {
@@ -25,13 +25,14 @@ export class TransactionRepository {
       `SELECT t.id, t.type, t.account_id AS accountId, t.category_id AS categoryId,
          t.destination_account_id AS destinationAccountId, t.amount,
          t.destination_amount AS destinationAmount, t.date, t.note,
-         t.budget_id AS budgetId,
+         t.budget_id AS budgetId, t.debt_account_id AS debtAccountId, t.debt_amount AS debtAmount,
          a.name AS accountName, a.currency, c.name AS categoryName,
-         d.name AS destinationAccountName
+         d.name AS destinationAccountName, o.name AS debtAccountName
        FROM transactions t
        JOIN accounts a ON a.id = t.account_id
        LEFT JOIN categories c ON c.id = t.category_id
        LEFT JOIN accounts d ON d.id = t.destination_account_id
+       LEFT JOIN accounts o ON o.id = t.debt_account_id
        WHERE t.date >= ? AND t.date < ?
        ORDER BY t.date DESC, t.rowid DESC`,
       [firstDay(month), firstDay(addMonths(month, 1))],
@@ -44,7 +45,7 @@ export class TransactionRepository {
       `SELECT id, type, account_id AS accountId, category_id AS categoryId,
          destination_account_id AS destinationAccountId, amount,
          destination_amount AS destinationAmount, date, note,
-         budget_id AS budgetId
+         budget_id AS budgetId, debt_account_id AS debtAccountId, debt_amount AS debtAmount
        FROM transactions WHERE id = ?`,
       [id],
     );
@@ -64,7 +65,9 @@ export class TransactionRepository {
          destination_amount = excluded.destination_amount,
          date = excluded.date,
          note = excluded.note,
-         budget_id = excluded.budget_id`,
+         budget_id = excluded.budget_id,
+         debt_account_id = excluded.debt_account_id,
+         debt_amount = excluded.debt_amount`,
       toValues(transaction),
     );
   }
@@ -87,5 +90,7 @@ function toValues(transaction: Transaction): SqlStatement['values'] {
     transaction.date,
     transaction.note,
     transaction.budgetId,
+    transaction.debtAccountId,
+    transaction.debtAmount,
   ];
 }

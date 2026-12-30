@@ -36,7 +36,7 @@
           interface="action-sheet"
           [(ngModel)]="accountId"
         >
-          @for (account of accounts(); track account.id) {
+          @for (account of sourceAccounts(); track account.id) {
             <ion-select-option [value]="account.id">{{ account.name }}</ion-select-option>
           }
         </ion-select>
@@ -50,7 +50,7 @@
             interface="action-sheet"
             [(ngModel)]="destinationAccountId"
           >
-            @for (account of accounts(); track account.id) {
+            @for (account of moneyAccounts(); track account.id) {
               <ion-select-option [value]="account.id">{{ account.name }}</ion-select-option>
             }
           </ion-select>
@@ -86,6 +86,39 @@
             }
           </ion-select>
         </ion-item>
+        @if (type() === 'expense' && debts().length > 0) {
+          <ion-item>
+            <ion-select
+              name="debt"
+              label="Pays a debt"
+              labelPlacement="stacked"
+              interface="action-sheet"
+              [ngModel]="debtAccountId()"
+              (ngModelChange)="chooseDebt($event)"
+            >
+              <ion-select-option value="">No</ion-select-option>
+              @for (debt of debts(); track debt.id) {
+                <ion-select-option [value]="debt.id">{{ debt.name }}</ion-select-option>
+              }
+            </ion-select>
+          </ion-item>
+          @if (debtChangesCurrency()) {
+            <ion-item>
+              <ion-input
+                name="debtAmount"
+                type="number"
+                step="any"
+                min="0"
+                label="Amount paid {{ debtCurrency() }}"
+                labelPlacement="stacked"
+                inputmode="decimal"
+                placeholder="0"
+                [value]="debtAmountText()"
+                (ionInput)="debtAmountText.set($event.detail.value ?? '')"
+              ></ion-input>
+            </ion-item>
+          }
+        }
         @if (availableBudgets().length > 0) {
           <ion-item>
             <ion-select

@@ -69,13 +69,21 @@ describe('AccountRepository', () => {
     expect(await balanceOf(DOLLARS.id)).toBeUndefined();
   });
 
-  it('reduces a debt when it is paid with a transfer', async () => {
+  it('reduces a debt when it is paid with an expense', async () => {
     await accounts.save(CARD);
     await transactions.save(expense({ accountId: CARD.id, amount: 5_000 }));
     await transactions.save(
-      transfer({ destinationAccountId: CARD.id, amount: 20_000, destinationAmount: 20_000 }),
+      expense({ debtAccountId: CARD.id, amount: 20_000, debtAmount: 20_000 }),
     );
 
     expect(await balanceOf(CARD.id)).toBe(-15_000);
+    expect(await balanceOf(WALLET.id)).toBe(-10_000);
+  });
+
+  it('protects a debt that has payments', async () => {
+    await accounts.save(CARD);
+    await transactions.save(expense({ debtAccountId: CARD.id, debtAmount: 100 }));
+
+    expect(await accounts.isInUse(CARD.id)).toBe(true);
   });
 });

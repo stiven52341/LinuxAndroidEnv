@@ -97,6 +97,8 @@ export function expense(changes: Partial<Transaction> = {}): Transaction {
     accountId: WALLET.id,
     categoryId: FOOD_ID,
     budgetId: null,
+    debtAccountId: null,
+    debtAmount: null,
     destinationAccountId: null,
     amount: 100,
     destinationAmount: null,
@@ -116,6 +118,17 @@ export function transfer(changes: Partial<Transaction> = {}): Transaction {
     ...changes,
   });
 }
+
+/** Loan of 300.00 EUR. */
+export const LOAN: Account = {
+  id: 'loan',
+  name: 'Loan',
+  type: 'debt',
+  currency: 'EUR',
+  openingBalance: -30_000,
+  creditLimit: null,
+  closingDay: null,
+};
 
 export const CARD: Account = {
   id: 'card',

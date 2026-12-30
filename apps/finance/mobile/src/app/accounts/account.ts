@@ -38,6 +38,11 @@ export function totalsByCurrency(accounts: AccountWithBalance[]): CurrencyTotal[
     .sort((first, second) => first.currency.localeCompare(second.currency));
 }
 
+/** Tells whether an account is money the user owes, such as a credit card or a loan. */
+export function isDebtAccount({ type }: Account): boolean {
+  return accountTypeInfo(type).isDebt;
+}
+
 /** Accounts shown together. */
 export interface AccountGroup {
   title: string;
@@ -48,9 +53,8 @@ export interface AccountGroup {
 
 /** Separates what the user has from what the user owes, without empty groups. */
 export function groupAccounts(accounts: AccountWithBalance[]): AccountGroup[] {
-  const isDebt = ({ type }: Account) => accountTypeInfo(type).isDebt;
   return [
-    { title: 'What you have', isDebt: false, accounts: accounts.filter((a) => !isDebt(a)) },
-    { title: 'What you owe', isDebt: true, accounts: accounts.filter(isDebt) },
+    { title: 'What you have', isDebt: false, accounts: accounts.filter((a) => !isDebtAccount(a)) },
+    { title: 'What you owe', isDebt: true, accounts: accounts.filter(isDebtAccount) },
   ].filter((group) => group.accounts.length > 0);
 }

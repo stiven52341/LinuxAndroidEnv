@@ -1,6 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 
-import { FOOD_BUDGET, expense, provideMemoryDatabase, saveAccounts } from '../../testing/fixtures';
+import {
+  CARD,
+  FOOD_BUDGET,
+  expense,
+  provideMemoryDatabase,
+  saveAccounts,
+} from '../../testing/fixtures';
+import { AccountRepository } from '../accounts/account.repository';
 import { BudgetRepository } from '../budgets/budget.repository';
 import { TransactionRepository } from '../transactions/transaction.repository';
 import { occurrenceId } from './occurrence-id';
@@ -69,6 +76,16 @@ describe('RecurringTransactionRepository', () => {
     expect(created.map(({ date, budgetId }) => [date, budgetId])).toEqual([
       ['2026-03-17', null],
       ['2026-03-10', FOOD_BUDGET.id],
+    ]);
+  });
+
+  it('pays its debt in each occurrence', async () => {
+    await TestBed.inject(AccountRepository).save(CARD);
+    await recurring.update(RENT.id, { ...RENT, debtAccountId: CARD.id, debtAmount: 100 });
+    await recurring.createDue('2026-01-31');
+
+    expect(await transactions.listByMonth('2026-01')).toMatchObject([
+      { debtAccountId: CARD.id, debtAmount: 100, debtAccountName: 'Card' },
     ]);
   });
 

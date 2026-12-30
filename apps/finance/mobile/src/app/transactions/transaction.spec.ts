@@ -8,6 +8,7 @@ function item(id: string, date: string): TransactionListItem {
     currency: WALLET.currency,
     categoryName: 'Food',
     destinationAccountName: null,
+    debtAccountName: null,
   };
 }
 

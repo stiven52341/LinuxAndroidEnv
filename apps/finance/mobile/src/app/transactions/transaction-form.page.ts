@@ -21,7 +21,7 @@ import {
   ToastController,
 } from '@ionic/angular';
 
-import { Account } from '../accounts/account';
+import { Account, isDebtAccount } from '../accounts/account';
 import { AccountRepository } from '../accounts/account.repository';
 import { NamedBudget, budgetTitle, isExceeded } from '../budgets/budget';
 import { covers, isWithin } from '../shared/schedule';
@@ -37,7 +37,12 @@ import { Frequency, formatDateRange, monthOf, today } from '../shared/dates';
 import { InvalidInputError, requireText, toFormError } from '../shared/form-error';
 import { formatAmount, toAmountText } from '../shared/money';
 import { Transaction, TransactionDetails, TransactionType } from './transaction';
-import { TransactionDraft, needsDestinationAmount, toDetails } from './transaction-draft';
+import {
+  TransactionDraft,
+  needsDebtAmount,
+  needsDestinationAmount,
+  toDetails,
+} from './transaction-draft';
 import { TransactionRepository } from './transaction.repository';
 
 const LIST_URL = '/tabs/transactions';
@@ -107,6 +112,8 @@ export class TransactionFormPage implements OnInit {
   protected readonly destinationAccountId = signal('');
   protected readonly amountText = signal('');
   protected readonly destinationAmountText = signal('');
+  protected readonly debtAccountId = signal('');
+  protected readonly debtAmountText = signal('');
   protected readonly date = signal(today());
   protected readonly note = signal('');
   protected readonly frequency = signal<Frequency | 'none'>('none');
@@ -137,6 +144,16 @@ export class TransactionFormPage implements OnInit {
   protected readonly availableCategories = computed(() =>
     this.categories().filter(({ type }) => type === this.type()),
   );
+  protected readonly debts = computed(() => this.accounts().filter(isDebtAccount));
+  protected readonly moneyAccounts = computed(() =>
+    this.accounts().filter((account) => !isDebtAccount(account)),
+  );
+  /** Purchases can be made with a credit card, but transfers and payments of debts cannot. */
+  protected readonly sourceAccounts = computed(() =>
+    this.type() === 'transfer' || (this.type() === 'expense' && this.debtAccountId())
+      ? this.moneyAccounts()
+      : this.accounts(),
+  );
   protected readonly currency = computed(() => this.currencyOf(this.accountId()));
   /** Budgets that an expense with this date and currency can belong to. */
   protected readonly availableBudgets = computed(() =>
@@ -162,6 +179,10 @@ export class TransactionFormPage implements OnInit {
   protected readonly changesCurrency = computed(() =>
     needsDestinationAmount(this.draft(), this.accounts()),
   );
+  protected readonly debtCurrency = computed(() => this.currencyOf(this.debtAccountId()));
+  protected readonly debtChangesCurrency = computed(() =>
+    needsDebtAmount(this.draft(), this.accounts()),
+  );
   private readonly draft = computed<TransactionDraft>(() => ({
     type: this.type(),
     accountId: this.accountId(),
@@ -170,6 +191,8 @@ export class TransactionFormPage implements OnInit {
     destinationAccountId: this.destinationAccountId(),
     amountText: this.amountText(),
     destinationAmountText: this.destinationAmountText(),
+    debtAccountId: this.debtAccountId(),
+    debtAmountText: this.debtAmountText(),
     note: this.note(),
   }));
 
@@ -202,6 +225,12 @@ export class TransactionFormPage implements OnInit {
     if (!this.availableCategories().some(({ id }) => id === this.categoryId())) {
       this.categoryId.set('');
     }
+    this.clearUnavailableAccount();
+  }
+
+  protected chooseDebt(debtAccountId: string): void {
+    this.debtAccountId.set(debtAccountId);
+    this.clearUnavailableAccount();
   }
 
   protected changeCategory(categoryId: string): void {
@@ -256,6 +285,12 @@ export class TransactionFormPage implements OnInit {
     if (confirmed) {
       await this.recurring.delete(recurringId);
       await this.navigation.navigateBack(RECURRING_URL);
+    }
+  }
+
+  private clearUnavailableAccount(): void {
+    if (!this.sourceAccounts().some(({ id }) => id === this.accountId())) {
+      this.accountId.set('');
     }
   }
 
@@ -360,8 +395,25 @@ export class TransactionFormPage implements OnInit {
         toAmountText(transaction.destinationAmount, this.destinationCurrency()),
       );
     }
+    this.fillDebt(transaction);
     this.date.set(transaction.date);
     this.note.set(transaction.note);
+  }
+
+  /**
+   * Debts used to be paid with transfers. The debt of one of them is kept, so that changing its type
+   * to expense is enough to correct it.
+   */
+  private fillDebt(transaction: Transaction): void {
+    const paidWithTransfer = this.debts().some(({ id }) => id === transaction.destinationAccountId);
+    const debtAccountId = paidWithTransfer
+      ? transaction.destinationAccountId
+      : transaction.debtAccountId;
+    const debtAmount = paidWithTransfer ? transaction.destinationAmount : transaction.debtAmount;
+    this.debtAccountId.set(debtAccountId ?? '');
+    if (debtAmount !== null) {
+      this.debtAmountText.set(toAmountText(debtAmount, this.debtCurrency()));
+    }
   }
 
   private currencyOf(accountId: string): string {

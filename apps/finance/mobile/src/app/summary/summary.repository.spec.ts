@@ -1,14 +1,17 @@
 import { TestBed } from '@angular/core/testing';
 
 import {
+  CARD,
   DOLLARS,
   HOUSING_ID,
+  LOAN,
   SALARY_ID,
   expense,
   provideMemoryDatabase,
   saveAccounts,
   transfer,
 } from '../../testing/fixtures';
+import { AccountRepository } from '../accounts/account.repository';
 import { TransactionRepository } from '../transactions/transaction.repository';
 import { SummaryRepository } from './summary.repository';
 
@@ -39,6 +42,20 @@ describe('SummaryRepository', () => {
       ['Food', 250],
     ]);
     expect(dollars).toMatchObject({ currency: 'USD', income: 0, expenses: 7 });
+  });
+
+  it('counts the payments of loans but not the ones of credit cards', async () => {
+    const accounts = TestBed.inject(AccountRepository);
+    const transactions = TestBed.inject(TransactionRepository);
+    await accounts.save(CARD);
+    await accounts.save(LOAN);
+    await transactions.save(expense({ accountId: CARD.id, amount: 500 }));
+    await transactions.save(expense({ debtAccountId: CARD.id, amount: 500, debtAmount: 500 }));
+    await transactions.save(expense({ debtAccountId: LOAN.id, amount: 70, debtAmount: 70 }));
+
+    expect(await TestBed.inject(SummaryRepository).summarize(MARCH)).toMatchObject([
+      { expenses: 570 },
+    ]);
   });
 
   it('includes the first and the last day, and no other', async () => {

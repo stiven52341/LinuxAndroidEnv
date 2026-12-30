@@ -17,6 +17,7 @@ What is done and what is left in the Finance app. The plan of the whole project 
 ### Transactions
 
 - [x] Expenses, income and transfers, including transfers between currencies.
+- [x] Payments of debts and credit cards recorded as expenses.
 - [x] List by month, grouped by day.
 - [x] Create, edit and delete, with notes.
 - [x] Expense and income categories, with defaults.

@@ -3,6 +3,7 @@ import { NavController, ToastController } from '@ionic/angular';
 import { vi } from 'vitest';
 
 import { Database } from '../database/database';
+import { AccountRepository } from '../accounts/account.repository';
 import { BudgetRepository } from '../budgets/budget.repository';
 import { RecurringTransactionRepository } from '../recurring/recurring-transaction.repository';
 import { ConfirmService } from '../shared/confirm.service';
@@ -10,6 +11,7 @@ import { addDays, monthOf, today } from '../shared/dates';
 import { PaymentRepository } from '../payments/payment.repository';
 import { PaymentReminders } from '../payments/payment-reminders.service';
 import {
+  CARD,
   DOLLARS,
   FOOD_BUDGET,
   FOOD_ID,
@@ -18,6 +20,7 @@ import {
   WALLET,
   expense,
   saveAccounts,
+  transfer,
 } from '../../testing/fixtures';
 import { MemoryDatabase } from '../../testing/memory-database';
 import { TransactionFormPage } from './transaction-form.page';
@@ -25,7 +28,10 @@ import { TransactionRepository } from './transaction.repository';
 
 /** Gives the tests access to what the template uses. */
 type Form = Pick<TransactionFormPage, 'id'> & {
-  accountId: { set(value: string): void };
+  accountId: { set(value: string): void; (): string };
+  debtAccountId(): string;
+  chooseDebt(id: string): void;
+  moneyAccounts(): { id: string }[];
   categoryId: { set(value: string): void; (): string };
   budgetId(): string;
   chooseBudget(id: string): void;
@@ -241,6 +247,51 @@ describe('TransactionFormPage', () => {
     confirm.confirmDeletion.mockResolvedValue(true);
     await form.delete(original.id);
     expect(await listCurrentMonth()).toHaveLength(0);
+  });
+
+  describe('with a debt', () => {
+    beforeEach(() => TestBed.inject(AccountRepository).save(CARD));
+
+    it('records its payment as an expense', async () => {
+      await open();
+      fillExpense('10');
+      form.chooseDebt(CARD.id);
+      await form.save();
+
+      expect(await listCurrentMonth()).toMatchObject([
+        { type: 'expense', debtAccountId: CARD.id, debtAmount: 1000 },
+      ]);
+    });
+
+    it('is not offered in transfers nor to pay a debt', async () => {
+      await open();
+      expect(form.moneyAccounts().map(({ id }) => id)).not.toContain(CARD.id);
+
+      form.accountId.set(CARD.id);
+      form.chooseDebt(CARD.id);
+      expect(form.accountId()).toBe('');
+
+      form.chooseDebt('');
+      form.accountId.set(CARD.id);
+      form.changeType('transfer');
+      expect(form.accountId()).toBe('');
+    });
+
+    it('turns an old transfer that paid it into an expense', async () => {
+      const old = transfer({ date: today(), destinationAccountId: CARD.id });
+      await TestBed.inject(TransactionRepository).save(old);
+      await open(old.id);
+      await form.save();
+      expect(form.error()).toContain('as an expense');
+
+      form.changeType('expense');
+      form.changeCategory(FOOD_ID);
+      await form.save();
+
+      expect(await listCurrentMonth()).toMatchObject([
+        { id: old.id, type: 'expense', destinationAccountId: null, debtAccountId: CARD.id },
+      ]);
+    });
   });
 
   it('starts with the type of a shortcut', async () => {
