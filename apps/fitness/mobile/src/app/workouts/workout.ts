@@ -19,6 +19,11 @@ export const WORKOUT_TYPES: readonly { type: WorkoutType; label: string; icon: s
   { type: 'other', label: 'Other', icon: 'body' },
 ];
 
+/** Kinds of workout whose distance the phone can measure. Their pace is also shown. */
+export function hasMeasuredDistance(type: WorkoutType): boolean {
+  return type === 'run' || type === 'walk';
+}
+
 /** Exercise done on a day. */
 export interface Workout {
   id: string;
@@ -102,7 +107,7 @@ export function describeWorkout({ type, duration, distance, exercises }: Workout
   const parts = [formatDuration(duration)];
   if (distance !== null) {
     parts.push(formatDistance(distance));
-    if (type !== 'other') {
+    if (hasMeasuredDistance(type)) {
       parts.push(formatPace(duration, distance));
     }
   }
@@ -153,7 +158,8 @@ function toKilometers(distance: number): Decimal {
   return new Decimal(distance).dividedBy(METERS_PER_KILOMETER);
 }
 
-function formatPace(duration: number, distance: number): string {
+/** Text of the time that each kilometer takes, such as "5:30 /km". */
+export function formatPace(duration: number, distance: number): string {
   const pace = new Decimal(duration).dividedBy(toKilometers(distance)).round().toNumber();
   return `${formatClock(pace)} /km`;
 }

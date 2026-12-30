@@ -7,6 +7,7 @@ import { ProfileRepository } from '../profile/profile.repository';
 import { Routine } from '../routines/routine';
 import { RoutineRepository } from '../routines/routine.repository';
 import { TimerRepository } from '../timer/timer.repository';
+import { DistanceTracker } from '../tracking/distance-tracker.service';
 import { WeighInRepository } from '../weigh-ins/weigh-in.repository';
 import { WorkoutTotals, WorkoutType } from '../workouts/workout';
 import { WorkoutRepository } from '../workouts/workout.repository';
@@ -23,6 +24,7 @@ interface Page {
 
 describe('TodayPage', () => {
   const navigation = { navigateForward: vi.fn() };
+  const distance = { reset: vi.fn() };
   const sheet = { present: vi.fn(), onDidDismiss: vi.fn() };
   let page: Page;
 
@@ -34,6 +36,7 @@ describe('TodayPage', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: NavController, useValue: navigation },
+        { provide: DistanceTracker, useValue: distance },
         { provide: ActionSheetController, useValue: { create: async () => sheet } },
       ],
     }).overrideTemplate(TodayPage, '');
@@ -86,6 +89,8 @@ describe('TodayPage', () => {
 
     await page.choose('run');
     expect(await timers.find()).toMatchObject({ type: 'run', routineId: null });
+    // Otherwise it would start with the distance of a discarded workout.
+    expect(distance.reset).toHaveBeenCalledOnce();
 
     sheet.onDidDismiss.mockResolvedValue({ data: { routineId: LEGS.id } });
     await page.choose('gym');

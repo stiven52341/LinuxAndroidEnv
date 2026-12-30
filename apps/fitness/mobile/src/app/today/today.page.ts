@@ -22,6 +22,7 @@ import { startOfWeek, today, weekdayOf } from '../shared/dates';
 import { formatDuration } from '../shared/duration';
 import { Timer, startTimer } from '../timer/timer';
 import { TimerRepository } from '../timer/timer.repository';
+import { DistanceTracker } from '../tracking/distance-tracker.service';
 import { isWeighInDue } from '../weigh-ins/weigh-in-schedule';
 import { WeighInRepository } from '../weigh-ins/weigh-in.repository';
 import { WORKOUT_TYPES, Workout, WorkoutType, formatDistance, totalsOf } from '../workouts/workout';
@@ -58,6 +59,7 @@ export class TodayPage implements ViewWillEnter {
   private readonly routines = inject(RoutineRepository);
   private readonly workouts = inject(WorkoutRepository);
   private readonly timers = inject(TimerRepository);
+  private readonly distance = inject(DistanceTracker);
   private readonly navigation = inject(NavController);
   private readonly actionSheets = inject(ActionSheetController);
 
@@ -90,6 +92,7 @@ export class TodayPage implements ViewWillEnter {
   }
 
   protected async start(type: WorkoutType, routineId: string | null = null): Promise<void> {
+    await this.distance.reset();
     await this.timers.save(startTimer(type, routineId, new Date()));
     await this.navigation.navigateForward('/timer');
   }

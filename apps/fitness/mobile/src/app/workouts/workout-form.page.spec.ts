@@ -8,6 +8,7 @@ import { ProfileRepository } from '../profile/profile.repository';
 import { RoutineRepository } from '../routines/routine.repository';
 import { today } from '../shared/dates';
 import { TimerRepository } from '../timer/timer.repository';
+import { DistanceTracker } from '../tracking/distance-tracker.service';
 import { Workout, WorkoutType } from './workout';
 import { WorkoutFormPage } from './workout-form.page';
 import { WorkoutRepository } from './workout.repository';
@@ -23,12 +24,17 @@ interface Page {
 }
 
 describe('WorkoutFormPage', () => {
+  const tracker = { read: vi.fn(), reset: vi.fn() };
   let workouts: WorkoutRepository;
 
   beforeEach(async () => {
+    vi.resetAllMocks();
     await provideMemoryDatabase();
     TestBed.configureTestingModule({
-      providers: [{ provide: NavController, useValue: { navigateBack: vi.fn() } }],
+      providers: [
+        { provide: NavController, useValue: { navigateBack: vi.fn() } },
+        { provide: DistanceTracker, useValue: tracker },
+      ],
     }).overrideTemplate(WorkoutFormPage, '');
     workouts = TestBed.inject(WorkoutRepository);
     await TestBed.inject(ProfileRepository).save(PROFILE);
@@ -72,6 +78,41 @@ describe('WorkoutFormPage', () => {
     });
     expect(workout.exercises.map(({ name }) => name)).toEqual(['Lunge']);
     expect(await timers.find()).toBeUndefined();
+  });
+
+  it('fills in the distance measured in a run and forgets it once saved', async () => {
+    await TestBed.inject(TimerRepository).save({
+      type: 'run',
+      routineId: null,
+      date: '2026-03-15',
+      elapsed: 1_800_000,
+      runningSince: null,
+      doneExercises: [],
+    });
+    tracker.read.mockResolvedValue({ meters: 5_247, signal: 'good' });
+
+    const page = await open({ fromTimer: 'true' });
+    expect(tracker.reset).not.toHaveBeenCalled();
+    await page.save();
+
+    expect(await saved()).toMatchObject([{ type: 'run', distance: 5_250 }]);
+    expect(tracker.reset).toHaveBeenCalledOnce();
+  });
+
+  it('leaves the distance empty if it was not measured', async () => {
+    await TestBed.inject(TimerRepository).save({
+      type: 'walk',
+      routineId: null,
+      date: '2026-03-15',
+      elapsed: 1_800_000,
+      runningSince: null,
+      doneExercises: [],
+    });
+    tracker.read.mockResolvedValue({ meters: 0, signal: 'denied' });
+
+    await (await open({ fromTimer: 'true' })).save();
+
+    expect(await saved()).toMatchObject([{ type: 'walk', distance: null }]);
   });
 
   it('copies the exercises of a routine without sharing their ids', async () => {

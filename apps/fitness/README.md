@@ -14,7 +14,7 @@ See the [roadmap](./ROADMAP.md) for what is done and what is left.
 - **Welcome**: the first time, it asks for the date of birth, height and weight, and calculates the body mass index.
 - **Progress**: weight and body mass index over time, with a chart and the change since the start and since the time before.
 - **Reminder** to be weighed again: every week, two weeks or month, or never.
-- **Workouts**: running, walking, gym or other. They are timed, or added later by hand, with distance, pace and notes.
+- **Workouts**: running, walking, gym or other. They are timed, or added later by hand, with distance, pace and notes. The distance of a run or a walk is measured with the GPS of the phone, and can be corrected.
 - **Routines**: exercises with their sets, reps and weight, planned for some days of the week. In the gym, each one is marked when it is done.
 - **Backup**: save all the data in a file and restore it, also from the welcome page of a new phone.
 - **Units**: kilograms or pounds, and centimeters or feet.
@@ -46,6 +46,8 @@ Rules:
 - **The next weigh-in** is counted from the last one. A monthly one on the 31st uses the last day of shorter months.
 - **Reminders** are scheduled on the device around 9:00 for the next 12 times, and again when the app starts or the weight or the profile change. They never show a weight, because they can appear on the lock screen.
 - **The timer** stores the moment when it started, not a count, so it is right even if the phone sleeps or Android closes the app. It is cleared in the same step that saves the workout.
+- **The measured distance** adds up the moves of 10 meters or more between the positions of the GPS, and ignores the ones with an error above 25 meters or faster than a runner. It is filled in when the workout finishes, rounded to 10 meters, and the user can change it. It is only an estimate, so it is calculated with floating point and stored as whole meters.
+- **Positions are never stored**, only the total distance. The location is only used while the time of a run or a walk is running, and never in a pause.
 - **A workout keeps its own copy** of the exercises and the name of its routine, so changing or deleting the routine does not change what was done.
 - **Weeks** start on Monday.
 

@@ -7,6 +7,7 @@ All notable changes to this project are documented here, following [Keep a Chang
 ### Added
 
 - Finance: a backup can be restored from the first page of a new installation.
+- Fitness: the distance and pace of runs and walks are measured with the GPS.
 - Fitness: backup of all the data in a file, and its restoration.
 - Fitness mobile app: weight and body mass index over time with a monthly reminder, timed workouts and planned routines. It works on the device only; it does not sync yet.
 - Repository layout with `engine/`, `apps/`, `templates/` and `docs/`; every app is a separate project.

@@ -33,10 +33,20 @@ import { toFormError } from '../shared/form-error';
 import { WeightUnit } from '../shared/weight';
 import { elapsedSeconds } from '../timer/timer';
 import { TimerRepository } from '../timer/timer.repository';
-import { WORKOUT_TYPES, Workout, WorkoutType, toDistanceText, toWorkout } from './workout';
+import { DistanceTracker } from '../tracking/distance-tracker.service';
+import {
+  WORKOUT_TYPES,
+  Workout,
+  WorkoutType,
+  hasMeasuredDistance,
+  toDistanceText,
+  toWorkout,
+} from './workout';
 import { WorkoutRepository } from './workout.repository';
 
 const LIST_URL = '/tabs/workouts';
+/** The GPS is not more precise, and the field accepts two decimals of a kilometer. */
+const MEASURED_PRECISION = 10;
 
 /** Form to add, edit or delete a workout, or to complete the one that was timed. */
 @Component({
@@ -69,6 +79,7 @@ export class WorkoutFormPage implements OnInit {
   private readonly repository = inject(WorkoutRepository);
   private readonly routineRepository = inject(RoutineRepository);
   private readonly timers = inject(TimerRepository);
+  private readonly tracker = inject(DistanceTracker);
   private readonly profiles = inject(ProfileRepository);
   private readonly navigation = inject(NavController);
   private readonly confirm = inject(ConfirmService);
@@ -121,7 +132,12 @@ export class WorkoutFormPage implements OnInit {
     this.error.set('');
     try {
       const workout = this.read();
-      await (this.fromTimer() ? this.repository.saveTimed(workout) : this.repository.save(workout));
+      if (this.fromTimer()) {
+        await this.repository.saveTimed(workout);
+        await this.tracker.reset();
+      } else {
+        await this.repository.save(workout);
+      }
       await this.navigation.navigateBack(LIST_URL);
     } catch (error) {
       this.error.set(toFormError(error));
@@ -171,6 +187,9 @@ export class WorkoutFormPage implements OnInit {
     this.type.set(timer.type);
     this.date.set(timer.date);
     this.durationText.set(toDurationText(elapsedSeconds(timer, new Date())));
+    if (hasMeasuredDistance(timer.type)) {
+      this.distanceText.set(toMeasuredText((await this.tracker.read())?.meters ?? 0));
+    }
     const routine = this.routines().find(({ id }) => id === timer.routineId);
     if (routine) {
       this.chooseRoutine(routine.id);
@@ -186,4 +205,9 @@ export class WorkoutFormPage implements OnInit {
       })),
     );
   }
+}
+
+function toMeasuredText(meters: number): string {
+  const rounded = Math.round(meters / MEASURED_PRECISION) * MEASURED_PRECISION;
+  return toDistanceText(rounded || null);
 }

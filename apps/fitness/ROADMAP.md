@@ -10,6 +10,7 @@ What is done and what is left in the Fitness app. The plan of the whole project 
 - [x] Weight over time, with a chart, the history and the changes.
 - [x] Reminder to be weighed again, on the phone and inside the app.
 - [x] Timer for workouts, with pauses, that survives closing the app.
+- [x] Distance and pace of runs and walks measured with the GPS, also with the screen off, without Google services.
 - [x] Workouts by month: add, edit and delete, with duration, distance, pace and notes.
 - [x] Routines with exercises and days of the week, and exercises marked as done in the gym.
 - [x] What is planned for today and what was done this week.
@@ -41,7 +42,7 @@ It waits until the sync engine is more advanced.
 - Reminders of the planned routines.
 - Progress of each exercise over time.
 - Body measurements and photos.
-- Distance measured with GPS.
+- Map of the route. It needs to store where the user was.
 - Exercises measured by time instead of reps, and changing their order.
 - Distances in miles.
 

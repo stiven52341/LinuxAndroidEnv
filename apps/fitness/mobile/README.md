@@ -27,6 +27,10 @@ The APK is a debug build signed with the local debug key. Uninstalling the app d
 
 The weigh-in reminder uses `@capacitor/local-notifications` (MIT): Android shows it without a server or Google services. It is not an exact alarm, so that the app does not need that permission. The plugin asks for JDK 21, and `android/build.gradle` makes it use the JDK of the build.
 
+The distance is measured by `DistanceService.java`, a foreground service that reads the GPS of Android directly, because a web page stops when the screen is off and the usual plugins need Google services. It shows a notification while it runs, and the app asks for the location the first time that a run or a walk starts. `DistanceMeter.java` decides which positions count; its tests run in `pnpm run android:build`. In a browser the distance is not measured.
+
+Some phones stop the location when the screen is off to save battery. If that happens, allow the app to use the battery without restrictions.
+
 Backups are saved with the file picker of Android through `BackupFilePlugin.java`, a small plugin of this app, so it needs no storage permission and no dependency. They are restored with a normal file input.
 
 ## Structure
@@ -37,6 +41,7 @@ Each folder in `src/app` holds one feature: its types, its repository (SQL) and 
 - `weigh-ins/`: weight, body mass index, chart and reminder.
 - `workouts/`, `routines/` and `timer/`: exercise done, planned and in progress. `exercises/` is what the first two share.
 - `backup/`: copy of all the data in a file. It is also open without a profile, to restore it in a new phone.
+- `tracking/`: access to the service that measures the distance.
 - `today/`: first page, with what to do today.
 - `database/`: access to SQLite and versioned migrations. Repositories depend on the abstract `Database`, so the tests run the real SQL in an in-memory database (`src/testing`).
 - `shared/`: dates, durations, weights and form helpers.

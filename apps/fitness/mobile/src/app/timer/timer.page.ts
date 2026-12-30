@@ -25,12 +25,27 @@ import { RoutineRepository } from '../routines/routine.repository';
 import { ConfirmService } from '../shared/confirm.service';
 import { formatClock } from '../shared/duration';
 import { WeightUnit } from '../shared/weight';
-import { WORKOUT_TYPES } from '../workouts/workout';
+import { Distance, DistanceTracker } from '../tracking/distance-tracker.service';
+import {
+  WORKOUT_TYPES,
+  formatDistance,
+  formatPace,
+  hasMeasuredDistance,
+} from '../workouts/workout';
 import { Timer, elapsedSeconds, pauseTimer, resumeTimer, toggleExercise } from './timer';
 import { TimerRepository } from './timer.repository';
 
 const HOME_URL = '/tabs/today';
 const TICK_MILLISECONDS = 1000;
+/** Below these meters the pace changes too much to be useful. */
+const MIN_PACE_METERS = 100;
+
+const SIGNAL_MESSAGES: Record<Distance['signal'], string> = {
+  good: '',
+  searching: 'Looking for the GPS signal. It works outdoors.',
+  off: 'Turn on the location of the phone to measure the distance.',
+  denied: 'Allow the precise location in the settings of the phone to measure the distance.',
+};
 
 /** Workout in progress: its time and the exercises of its routine. */
 @Component({
@@ -56,6 +71,7 @@ const TICK_MILLISECONDS = 1000;
 export class TimerPage implements ViewWillEnter, ViewWillLeave {
   private readonly timers = inject(TimerRepository);
   private readonly routines = inject(RoutineRepository);
+  private readonly tracker = inject(DistanceTracker);
   private readonly profiles = inject(ProfileRepository);
   private readonly navigation = inject(NavController);
   private readonly confirm = inject(ConfirmService);
@@ -76,6 +92,20 @@ export class TimerPage implements ViewWillEnter, ViewWillLeave {
     const timer = this.timer();
     return timer ? formatClock(elapsedSeconds(timer, this.now())) : '';
   });
+  protected readonly distance = signal<Distance | undefined>(undefined);
+  protected readonly pace = computed(() => {
+    const timer = this.timer();
+    const meters = this.distance()?.meters ?? 0;
+    return timer && meters >= MIN_PACE_METERS
+      ? formatPace(elapsedSeconds(timer, this.now()), meters)
+      : '–';
+  });
+  /** Problem that the user can solve. A pause needs no signal. */
+  protected readonly signalMessage = computed(() => {
+    const distance = this.distance();
+    return distance && this.timer()?.runningSince !== null ? SIGNAL_MESSAGES[distance.signal] : '';
+  });
+  protected readonly formatDistance = formatDistance;
   protected readonly exercises = computed(() =>
     (this.routine()?.exercises ?? []).map((exercise) => ({
       id: exercise.id,
@@ -98,19 +128,23 @@ export class TimerPage implements ViewWillEnter, ViewWillLeave {
     this.now.set(new Date());
     this.timer.set(timer);
     this.stopTicking();
-    this.ticking = setInterval(() => this.now.set(new Date()), TICK_MILLISECONDS);
+    this.ticking = setInterval(() => void this.tick(), TICK_MILLISECONDS);
+    // Also when the user returns: Android could have closed the app.
+    await this.trackDistance();
   }
 
   ionViewWillLeave(): void {
     this.stopTicking();
   }
 
-  protected pause(): Promise<void> {
-    return this.change((timer, now) => pauseTimer(timer, now));
+  protected async pause(): Promise<void> {
+    await this.change((timer, now) => pauseTimer(timer, now));
+    await this.trackDistance();
   }
 
-  protected resume(): Promise<void> {
-    return this.change((timer, now) => resumeTimer(timer, now));
+  protected async resume(): Promise<void> {
+    await this.change((timer, now) => resumeTimer(timer, now));
+    await this.trackDistance();
   }
 
   protected toggle(exerciseId: string): Promise<void> {
@@ -124,9 +158,33 @@ export class TimerPage implements ViewWillEnter, ViewWillLeave {
   }
 
   protected async discard(): Promise<void> {
-    if (await this.confirm.confirm('Discard this workout?', 'Its time is lost.', 'Discard')) {
+    if (
+      await this.confirm.confirm('Discard this workout?', 'What was measured is lost.', 'Discard')
+    ) {
       await this.timers.delete();
+      await this.tracker.reset();
       await this.navigation.navigateBack(HOME_URL);
+    }
+  }
+
+  private async tick(): Promise<void> {
+    this.now.set(new Date());
+    await this.readDistance();
+  }
+
+  /** Measures the distance only while the time runs. */
+  private async trackDistance(): Promise<void> {
+    const timer = this.timer();
+    if (timer && hasMeasuredDistance(timer.type)) {
+      await (timer.runningSince === null ? this.tracker.stop() : this.tracker.start());
+      await this.readDistance();
+    }
+  }
+
+  private async readDistance(): Promise<void> {
+    const timer = this.timer();
+    if (timer && hasMeasuredDistance(timer.type)) {
+      this.distance.set(await this.tracker.read());
     }
   }
 

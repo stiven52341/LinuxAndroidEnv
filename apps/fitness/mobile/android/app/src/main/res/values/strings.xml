@@ -4,4 +4,9 @@
     <string name="title_activity_main">Fitness</string>
     <string name="package_name">org.linuxandroidenv.fitness</string>
     <string name="custom_url_scheme">org.linuxandroidenv.fitness</string>
+
+    <!-- Notification shown while the distance is measured. -->
+    <string name="distance_channel">Distance</string>
+    <string name="distance_title">Workout in progress</string>
+    <string name="distance_text">Measuring the distance</string>
 </resources>
