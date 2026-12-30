@@ -2,7 +2,7 @@
 
 What is done and what is left in the Finance app. The plan of the whole project is in the [main roadmap](../../ROADMAP.md). Update this file in the same change that completes an item.
 
-**Now:** the mobile app works on Android, without sync. **Next:** the desktop app, once the sync engine is more advanced. CSV and the signed release are left for later.
+**Now:** the mobile app works on Android, without sync. **Next:** sync, when the engine is ready ([Phase 1](../../ROADMAP.md#phase-1--engine-core)), and then the desktop app. CSV and the signed release are left for later.
 
 ## Done (mobile)
 

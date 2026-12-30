@@ -18,7 +18,7 @@ Development plan for LinuxAndroidEnv. Work is incremental: each phase ends with 
 ## Guiding decisions
 
 - **One sync protocol.** Apps only talk to the engine through one shared sync protocol. No app implements sync on its own.
-- **Finance before the engine.** The engine is paused while the Finance app is built. Apps are useful without it, because each one keeps its data in its own database; sync is added when the engine is ready.
+- **Finance before the engine.** The Finance mobile app was built first, because it is useful without the engine: it keeps its data in its own database. The engine is the next work, in the order of Phase 1, and the Finance desktop app waits until it is more advanced.
 - **Every app is a separate project.** Each app lives in `apps/<app>/` with its own `desktop/` (JavaFX) and `mobile/` (Ionic-Angular) projects, created from `templates/`. Projects do not share code; this means more code, which is an accepted trade-off.
 - **Offline-first.** Every app keeps its data in its own SQLite database, works without a connection and syncs when it can. This requires a conflict resolution strategy (decided in Phase 1).
 - **Notifications are self-hosted.** Android delivery must not depend on Google services (Phase 2 evaluates a persistent connection and UnifiedPush).
@@ -44,6 +44,15 @@ Goal: a repository where anyone can build, test and contribute.
 ## Phase 1 — Engine core
 
 Goal: devices can securely connect and exchange data.
+
+Order of the work, with the design of [ADR 0003](./docs/adr/0003-sync-model.md):
+
+1. **Database and basic sync.** Tables of the engine, and sending and receiving changes without duplicates when the connection fails.
+2. **Conflicts.** Merge what was edited on two devices at the same time, without losing anything.
+3. **Pairing and encryption.** Code or QR to pair a device, and TLS. It needs its own ADR first (0005), which must decide whether the engine is reachable only in the home network or also from outside.
+4. **Finance on the phone.** Connect the mobile app, including the data created before sync existed. Its items are in the [Finance roadmap](./apps/finance/ROADMAP.md).
+
+Until step 3 is done, the engine must only accept connections from its own computer, because nothing protects the data yet. Step 1 starts with this: today the server and its Docker port are open to the whole network, which is harmless only because there is no data.
 
 - [ ] Data model and versioned DB migrations.
 - [ ] Authentication and device pairing (QR code / pairing code); encrypted transport (TLS).
