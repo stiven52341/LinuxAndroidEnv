@@ -1,6 +1,21 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { IonicModule, ViewWillEnter } from '@ionic/angular/lazy';
+import {
+  IonContent,
+  IonFab,
+  IonFabButton,
+  IonHeader,
+  IonIcon,
+  IonItem,
+  IonLabel,
+  IonList,
+  IonProgressBar,
+  IonRouterLink,
+  IonText,
+  IonTitle,
+  IonToolbar,
+  ViewWillEnter,
+} from '@ionic/angular';
 
 import { formatDateRange, monthOf, today } from '../shared/dates';
 import { proportion, subtractAmounts } from '../shared/money';
@@ -15,7 +30,24 @@ import { BudgetRepository } from './budget.repository';
 /** Pay periods of a month and its budgets, grouped by their days and compared with the expenses. */
 @Component({
   selector: 'app-budgets',
-  imports: [IonicModule, MoneyPipe, MonthPickerComponent, RouterLink],
+  imports: [
+    IonContent,
+    IonFab,
+    IonFabButton,
+    IonHeader,
+    IonIcon,
+    IonItem,
+    IonLabel,
+    IonList,
+    IonProgressBar,
+    IonRouterLink,
+    IonText,
+    IonTitle,
+    IonToolbar,
+    MoneyPipe,
+    MonthPickerComponent,
+    RouterLink,
+  ],
   templateUrl: 'budgets.page.html',
   styleUrl: 'budgets.page.scss',
 })

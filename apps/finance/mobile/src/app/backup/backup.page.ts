@@ -1,5 +1,16 @@
 import { Component, inject, signal } from '@angular/core';
-import { IonicModule } from '@ionic/angular/lazy';
+import {
+  IonBackButton,
+  IonButtons,
+  IonContent,
+  IonHeader,
+  IonIcon,
+  IonItem,
+  IonLabel,
+  IonList,
+  IonTitle,
+  IonToolbar,
+} from '@ionic/angular';
 
 import { PaymentReminders } from '../payments/payment-reminders.service';
 import { RecurringTransactionRepository } from '../recurring/recurring-transaction.repository';
@@ -13,7 +24,18 @@ import { BackupRepository } from './backup.repository';
 /** Saves all the data in a file and restores it. */
 @Component({
   selector: 'app-backup',
-  imports: [IonicModule],
+  imports: [
+    IonBackButton,
+    IonButtons,
+    IonContent,
+    IonHeader,
+    IonIcon,
+    IonItem,
+    IonLabel,
+    IonList,
+    IonTitle,
+    IonToolbar,
+  ],
   templateUrl: 'backup.page.html',
 })
 export class BackupPage {

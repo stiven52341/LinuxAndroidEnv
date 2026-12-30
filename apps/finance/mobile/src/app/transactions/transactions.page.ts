@@ -1,6 +1,20 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { IonicModule, ViewWillEnter } from '@ionic/angular/lazy';
+import {
+  IonButton,
+  IonContent,
+  IonFab,
+  IonFabButton,
+  IonHeader,
+  IonIcon,
+  IonItem,
+  IonLabel,
+  IonList,
+  IonRouterLink,
+  IonTitle,
+  IonToolbar,
+  ViewWillEnter,
+} from '@ionic/angular';
 
 import { AccountRepository } from '../accounts/account.repository';
 import { formatDate, monthOf, today } from '../shared/dates';
@@ -12,7 +26,23 @@ import { TransactionRepository } from './transaction.repository';
 /** Transactions of a month. */
 @Component({
   selector: 'app-transactions',
-  imports: [IonicModule, MoneyPipe, MonthPickerComponent, RouterLink],
+  imports: [
+    IonButton,
+    IonContent,
+    IonFab,
+    IonFabButton,
+    IonHeader,
+    IonIcon,
+    IonItem,
+    IonLabel,
+    IonList,
+    IonRouterLink,
+    IonTitle,
+    IonToolbar,
+    MoneyPipe,
+    MonthPickerComponent,
+    RouterLink,
+  ],
   templateUrl: 'transactions.page.html',
   styleUrl: 'transactions.page.scss',
 })

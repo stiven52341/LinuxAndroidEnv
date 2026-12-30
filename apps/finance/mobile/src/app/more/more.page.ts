@@ -1,11 +1,32 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { IonicModule } from '@ionic/angular/lazy';
+import {
+  IonContent,
+  IonHeader,
+  IonIcon,
+  IonItem,
+  IonLabel,
+  IonList,
+  IonRouterLink,
+  IonTitle,
+  IonToolbar,
+} from '@ionic/angular';
 
 /** Links to the less used parts of the app. */
 @Component({
   selector: 'app-more',
-  imports: [IonicModule, RouterLink],
+  imports: [
+    IonContent,
+    IonHeader,
+    IonIcon,
+    IonItem,
+    IonLabel,
+    IonList,
+    IonRouterLink,
+    IonTitle,
+    IonToolbar,
+    RouterLink,
+  ],
   templateUrl: 'more.page.html',
 })
 export class MorePage {}

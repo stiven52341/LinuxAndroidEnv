@@ -1,5 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { NavController } from '@ionic/angular/lazy';
+import { IonApp, IonRouterOutlet, NavController } from '@ionic/angular';
 
 import { AppShortcuts } from './app-shortcuts.service';
 import { PaymentReminders } from './payments/payment-reminders.service';
@@ -10,8 +10,7 @@ import { today } from './shared/dates';
 @Component({
   selector: 'app-root',
   templateUrl: 'app.component.html',
-  styleUrls: ['app.component.scss'],
-  standalone: false,
+  imports: [IonApp, IonRouterOutlet],
   host: { '(document:visibilitychange)': 'updateWhenVisible()' },
 })
 export class AppComponent implements OnInit {

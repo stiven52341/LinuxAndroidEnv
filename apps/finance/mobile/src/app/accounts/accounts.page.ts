@@ -1,6 +1,20 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { IonicModule, ViewWillEnter } from '@ionic/angular/lazy';
+import {
+  IonContent,
+  IonFab,
+  IonFabButton,
+  IonHeader,
+  IonIcon,
+  IonItem,
+  IonLabel,
+  IonList,
+  IonRouterLink,
+  IonText,
+  IonTitle,
+  IonToolbar,
+  ViewWillEnter,
+} from '@ionic/angular';
 
 import { formatShortDate, today } from '../shared/dates';
 import { negateAmount } from '../shared/money';
@@ -13,7 +27,22 @@ import { availableCredit, nextClosingDate } from './credit-card';
 /** Accounts with their balances. */
 @Component({
   selector: 'app-accounts',
-  imports: [IonicModule, MoneyPipe, RouterLink],
+  imports: [
+    IonContent,
+    IonFab,
+    IonFabButton,
+    IonHeader,
+    IonIcon,
+    IonItem,
+    IonLabel,
+    IonList,
+    IonRouterLink,
+    IonText,
+    IonTitle,
+    IonToolbar,
+    MoneyPipe,
+    RouterLink,
+  ],
   templateUrl: 'accounts.page.html',
 })
 export class AccountsPage implements ViewWillEnter {

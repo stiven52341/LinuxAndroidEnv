@@ -1,10 +1,10 @@
 import { Component } from '@angular/core';
-import { IonicModule } from '@ionic/angular/lazy';
+import { IonIcon, IonLabel, IonTabBar, IonTabButton, IonTabs } from '@ionic/angular';
 
 /** Main navigation of the app. */
 @Component({
   selector: 'app-tabs',
-  imports: [IonicModule],
+  imports: [IonIcon, IonLabel, IonTabBar, IonTabButton, IonTabs],
   templateUrl: 'tabs.page.html',
 })
 export class TabsPage {

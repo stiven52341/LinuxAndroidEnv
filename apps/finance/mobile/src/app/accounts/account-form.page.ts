@@ -1,6 +1,21 @@
 import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { IonicModule, NavController } from '@ionic/angular/lazy';
+import {
+  IonBackButton,
+  IonButton,
+  IonButtons,
+  IonContent,
+  IonFooter,
+  IonHeader,
+  IonInput,
+  IonItem,
+  IonList,
+  IonSelect,
+  IonSelectOption,
+  IonTitle,
+  IonToolbar,
+  NavController,
+} from '@ionic/angular';
 
 import { CurrencyPickerComponent } from '../currencies/currency-picker.component';
 import { ConfirmService } from '../shared/confirm.service';
@@ -16,7 +31,23 @@ const LIST_URL = '/tabs/accounts';
 /** Form to create, edit or delete an account. */
 @Component({
   selector: 'app-account-form',
-  imports: [CurrencyPickerComponent, FormsModule, IonicModule],
+  imports: [
+    CurrencyPickerComponent,
+    FormsModule,
+    IonBackButton,
+    IonButton,
+    IonButtons,
+    IonContent,
+    IonFooter,
+    IonHeader,
+    IonInput,
+    IonItem,
+    IonList,
+    IonSelect,
+    IonSelectOption,
+    IonTitle,
+    IonToolbar,
+  ],
   templateUrl: 'account-form.page.html',
 })
 export class AccountFormPage implements OnInit {

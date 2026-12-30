@@ -1,10 +1,10 @@
 import { Component, input, output } from '@angular/core';
-import { IonicModule } from '@ionic/angular/lazy';
+import { IonButton, IonButtons, IonIcon, IonTitle, IonToolbar } from '@ionic/angular';
 
 /** Toolbar with a text and arrows to go to the previous and the next one. */
 @Component({
   selector: 'app-step-toolbar',
-  imports: [IonicModule],
+  imports: [IonButton, IonButtons, IonIcon, IonTitle, IonToolbar],
   template: `
     <ion-toolbar>
       <ion-buttons slot="start">

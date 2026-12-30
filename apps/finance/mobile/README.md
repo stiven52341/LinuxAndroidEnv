@@ -38,6 +38,12 @@ Each folder in `src/app` holds one feature: its types, its repository (SQL) and 
 - `database/`: access to SQLite and versioned migrations. Repositories depend on the abstract `Database`, so the tests run the real SQL in an in-memory database (`src/testing`).
 - `shared/`: money, dates and form helpers.
 
+The app has no NgModules and no `zone.js`:
+
+- Each component imports the Ionic components it uses from `@ionic/angular`, and `IonRouterLink` if it has a `routerLink`. Do not use `IonicModule` or `@ionic/angular/lazy`: Ionic will remove them.
+- Angular only updates the screen when a signal changes, so what a template shows must be in signals.
+- An icon must be in `icons.ts`; otherwise it is not shown.
+
 To change the schema, add a migration at the end of `database/migrations.ts`. Never edit a released one.
 
 ## SQLite in the browser

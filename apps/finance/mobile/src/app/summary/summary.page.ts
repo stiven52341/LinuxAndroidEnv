@@ -1,7 +1,18 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { PercentPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { IonicModule, ViewWillEnter } from '@ionic/angular/lazy';
+import {
+  IonContent,
+  IonHeader,
+  IonInput,
+  IonItem,
+  IonList,
+  IonSegment,
+  IonSegmentButton,
+  IonTitle,
+  IonToolbar,
+  ViewWillEnter,
+} from '@ionic/angular';
 
 import { PayPeriodRepository } from '../pay-periods/pay-period.repository';
 import { today } from '../shared/dates';
@@ -25,7 +36,21 @@ const MODE_KEY = 'summary-mode';
 /** Totals of some days and chart of the expenses by category, for each currency. */
 @Component({
   selector: 'app-summary',
-  imports: [FormsModule, IonicModule, MoneyPipe, PercentPipe, StepToolbarComponent],
+  imports: [
+    FormsModule,
+    IonContent,
+    IonHeader,
+    IonInput,
+    IonItem,
+    IonList,
+    IonSegment,
+    IonSegmentButton,
+    IonTitle,
+    IonToolbar,
+    MoneyPipe,
+    PercentPipe,
+    StepToolbarComponent,
+  ],
   templateUrl: 'summary.page.html',
   styleUrl: 'summary.page.scss',
 })

@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { NavController, ToastController } from '@ionic/angular/lazy';
+import { NavController, ToastController } from '@ionic/angular';
 import { vi } from 'vitest';
 
 import { Database } from '../database/database';

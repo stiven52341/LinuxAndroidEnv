@@ -1,6 +1,24 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { IonicModule, ViewWillEnter } from '@ionic/angular/lazy';
+import {
+  IonBackButton,
+  IonButton,
+  IonButtons,
+  IonContent,
+  IonFab,
+  IonFabButton,
+  IonHeader,
+  IonIcon,
+  IonItem,
+  IonLabel,
+  IonList,
+  IonRouterLink,
+  IonRouterLinkWithHref,
+  IonText,
+  IonTitle,
+  IonToolbar,
+  ViewWillEnter,
+} from '@ionic/angular';
 
 import { ConfirmService } from '../shared/confirm.service';
 import { formatDateRange, today } from '../shared/dates';
@@ -11,7 +29,25 @@ import { PaymentRepository } from './payment.repository';
 /** Payments that are late, the next ones and the last ones made. */
 @Component({
   selector: 'app-payments',
-  imports: [IonicModule, RouterLink],
+  imports: [
+    IonBackButton,
+    IonButton,
+    IonButtons,
+    IonContent,
+    IonFab,
+    IonFabButton,
+    IonHeader,
+    IonIcon,
+    IonItem,
+    IonLabel,
+    IonList,
+    IonRouterLink,
+    IonRouterLinkWithHref,
+    IonText,
+    IonTitle,
+    IonToolbar,
+    RouterLink,
+  ],
   templateUrl: 'payments.page.html',
   styleUrl: 'payments.page.scss',
   host: { '(document:visibilitychange)': 'show()' },

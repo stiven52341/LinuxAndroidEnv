@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { NavController } from '@ionic/angular/lazy';
+import { NavController } from '@ionic/angular';
 import { vi } from 'vitest';
 
 import { AppComponent } from './app.component';
@@ -16,7 +16,6 @@ describe('AppComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [AppComponent],
       providers: [
         { provide: RecurringTransactionRepository, useValue: recurring },
         { provide: PaymentReminders, useValue: reminders },

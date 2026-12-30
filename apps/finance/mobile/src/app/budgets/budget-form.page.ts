@@ -1,6 +1,21 @@
 import { Component, OnInit, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { IonicModule, NavController } from '@ionic/angular/lazy';
+import {
+  IonBackButton,
+  IonButton,
+  IonButtons,
+  IonContent,
+  IonFooter,
+  IonHeader,
+  IonInput,
+  IonItem,
+  IonList,
+  IonSelect,
+  IonSelectOption,
+  IonTitle,
+  IonToolbar,
+  NavController,
+} from '@ionic/angular';
 
 import { AccountRepository } from '../accounts/account.repository';
 import { Category } from '../categories/category';
@@ -19,7 +34,23 @@ const LIST_URL = '/tabs/budgets';
 /** Form to create, edit or delete a budget. */
 @Component({
   selector: 'app-budget-form',
-  imports: [DaysPickerComponent, FormsModule, IonicModule],
+  imports: [
+    DaysPickerComponent,
+    FormsModule,
+    IonBackButton,
+    IonButton,
+    IonButtons,
+    IonContent,
+    IonFooter,
+    IonHeader,
+    IonInput,
+    IonItem,
+    IonList,
+    IonSelect,
+    IonSelectOption,
+    IonTitle,
+    IonToolbar,
+  ],
   templateUrl: 'budget-form.page.html',
 })
 export class BudgetFormPage implements OnInit {

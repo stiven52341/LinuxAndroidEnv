@@ -1,6 +1,6 @@
 import { Component, computed, model } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { IonicModule } from '@ionic/angular/lazy';
+import { IonButton, IonInput, IonItem, IonList, IonToggle } from '@ionic/angular';
 
 import { monthOf, today } from './dates';
 import { Interval, intervalPresets } from './schedule';
@@ -8,7 +8,7 @@ import { Interval, intervalPresets } from './schedule';
 /** Part of a form to choose some days, with shortcuts, and whether they repeat every month. */
 @Component({
   selector: 'app-days-picker',
-  imports: [FormsModule, IonicModule],
+  imports: [FormsModule, IonButton, IonInput, IonItem, IonList, IonToggle],
   templateUrl: 'days-picker.component.html',
   styleUrl: 'days-picker.component.scss',
 })

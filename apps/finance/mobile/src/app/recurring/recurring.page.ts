@@ -1,7 +1,19 @@
 import { Component, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { IonicModule, ViewWillEnter } from '@ionic/angular/lazy';
+import {
+  IonBackButton,
+  IonButtons,
+  IonContent,
+  IonHeader,
+  IonItem,
+  IonLabel,
+  IonList,
+  IonRouterLink,
+  IonTitle,
+  IonToolbar,
+  ViewWillEnter,
+} from '@ionic/angular';
 
 import { Frequency } from '../shared/dates';
 import { MoneyPipe } from '../shared/money.pipe';
@@ -11,7 +23,21 @@ import { RecurringTransactionRepository } from './recurring-transaction.reposito
 /** Recurring transactions and when each one happens next. */
 @Component({
   selector: 'app-recurring',
-  imports: [DatePipe, IonicModule, MoneyPipe, RouterLink],
+  imports: [
+    DatePipe,
+    IonBackButton,
+    IonButtons,
+    IonContent,
+    IonHeader,
+    IonItem,
+    IonLabel,
+    IonList,
+    IonRouterLink,
+    IonTitle,
+    IonToolbar,
+    MoneyPipe,
+    RouterLink,
+  ],
   templateUrl: 'recurring.page.html',
 })
 export class RecurringPage implements ViewWillEnter {

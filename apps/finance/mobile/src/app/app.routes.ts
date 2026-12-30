@@ -1,5 +1,4 @@
-import { NgModule } from '@angular/core';
-import { PreloadAllModules, RouterModule, Routes } from '@angular/router';
+import { Routes } from '@angular/router';
 
 const transactionForm = () =>
   import('./transactions/transaction-form.page').then((m) => m.TransactionFormPage);
@@ -11,7 +10,8 @@ const payPeriodForm = () =>
   import('./pay-periods/pay-period-form.page').then((m) => m.PayPeriodFormPage);
 const paymentForm = () => import('./payments/payment-form.page').then((m) => m.PaymentFormPage);
 
-const routes: Routes = [
+/** Pages of the app. Each one is loaded on its own. */
+export const routes: Routes = [
   { path: '', redirectTo: 'tabs/transactions', pathMatch: 'full' },
   {
     path: 'tabs',
@@ -71,14 +71,3 @@ const routes: Routes = [
   },
   { path: 'recurring/:recurringId', loadComponent: transactionForm },
 ];
-
-@NgModule({
-  imports: [
-    RouterModule.forRoot(routes, {
-      preloadingStrategy: PreloadAllModules,
-      bindToComponentInputs: true,
-    }),
-  ],
-  exports: [RouterModule],
-})
-export class AppRoutingModule {}

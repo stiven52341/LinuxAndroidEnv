@@ -46,6 +46,7 @@ What is done and what is left in the Finance app. The plan of the whole project 
 
 ### Foundation
 
+- [x] Standalone Angular components without `zone.js`.
 - [x] Internal SQLite database with versioned migrations.
 - [x] Exact money: stored as integers in minor units and calculated with `decimal.js`, never with floating point.
 - [x] Android project, tested on a real phone (Android 14), with its own icon and launch screen.
@@ -65,7 +66,6 @@ Until sync exists, uninstalling the app or losing the phone loses everything tha
 ### 2. Complete the mobile app
 
 - [ ] Signed release version. Today it is a debug build that depends on the debug key of one computer.
-- [ ] Replace `IonicModule`, deprecated by Ionic, here and in the mobile template.
 
 ### 3. Desktop app (JavaFX)
 

@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { AlertController } from '@ionic/angular/lazy';
+import { AlertController } from '@ionic/angular';
 
 const CONFIRM_ROLE = 'destructive';
 

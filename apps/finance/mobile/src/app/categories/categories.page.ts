@@ -1,6 +1,21 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { IonicModule, ViewWillEnter } from '@ionic/angular/lazy';
+import {
+  IonBackButton,
+  IonButtons,
+  IonContent,
+  IonFab,
+  IonFabButton,
+  IonHeader,
+  IonIcon,
+  IonItem,
+  IonLabel,
+  IonList,
+  IonRouterLink,
+  IonTitle,
+  IonToolbar,
+  ViewWillEnter,
+} from '@ionic/angular';
 
 import { Category } from './category';
 import { CategoryRepository } from './category.repository';
@@ -8,7 +23,22 @@ import { CategoryRepository } from './category.repository';
 /** Categories grouped by the kind of transaction they classify. */
 @Component({
   selector: 'app-categories',
-  imports: [IonicModule, RouterLink],
+  imports: [
+    IonBackButton,
+    IonButtons,
+    IonContent,
+    IonFab,
+    IonFabButton,
+    IonHeader,
+    IonIcon,
+    IonItem,
+    IonLabel,
+    IonList,
+    IonRouterLink,
+    IonTitle,
+    IonToolbar,
+    RouterLink,
+  ],
   templateUrl: 'categories.page.html',
 })
 export class CategoriesPage implements ViewWillEnter {

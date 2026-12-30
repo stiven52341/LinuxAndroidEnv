@@ -1,6 +1,21 @@
 import { Component, OnInit, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { IonicModule, NavController } from '@ionic/angular/lazy';
+import {
+  IonBackButton,
+  IonButton,
+  IonButtons,
+  IonContent,
+  IonFooter,
+  IonHeader,
+  IonInput,
+  IonItem,
+  IonList,
+  IonSelect,
+  IonSelectOption,
+  IonTitle,
+  IonToolbar,
+  NavController,
+} from '@ionic/angular';
 
 import { AccountRepository } from '../accounts/account.repository';
 import { ConfirmService } from '../shared/confirm.service';
@@ -18,7 +33,23 @@ const DAYS_AFTER_FIRST = 14;
 /** Form to create, edit or delete a pay period. */
 @Component({
   selector: 'app-pay-period-form',
-  imports: [DaysPickerComponent, FormsModule, IonicModule],
+  imports: [
+    DaysPickerComponent,
+    FormsModule,
+    IonBackButton,
+    IonButton,
+    IonButtons,
+    IonContent,
+    IonFooter,
+    IonHeader,
+    IonInput,
+    IonItem,
+    IonList,
+    IonSelect,
+    IonSelectOption,
+    IonTitle,
+    IonToolbar,
+  ],
   templateUrl: 'pay-period-form.page.html',
 })
 export class PayPeriodFormPage implements OnInit {

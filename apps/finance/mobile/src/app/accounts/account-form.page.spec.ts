@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { NavController } from '@ionic/angular/lazy';
+import { NavController } from '@ionic/angular';
 import { vi } from 'vitest';
 
 import { CARD, WALLET, provideMemoryDatabase } from '../../testing/fixtures';

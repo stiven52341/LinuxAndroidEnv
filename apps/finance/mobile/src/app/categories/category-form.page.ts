@@ -1,6 +1,22 @@
 import { Component, OnInit, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { IonicModule, NavController } from '@ionic/angular/lazy';
+import {
+  IonBackButton,
+  IonButton,
+  IonButtons,
+  IonContent,
+  IonFooter,
+  IonHeader,
+  IonInput,
+  IonItem,
+  IonLabel,
+  IonList,
+  IonSegment,
+  IonSegmentButton,
+  IonTitle,
+  IonToolbar,
+  NavController,
+} from '@ionic/angular';
 
 import { ConfirmService } from '../shared/confirm.service';
 import { requireText, toFormError } from '../shared/form-error';
@@ -12,7 +28,23 @@ const LIST_URL = '/categories';
 /** Form to create, rename or delete a category. */
 @Component({
   selector: 'app-category-form',
-  imports: [FormsModule, IonicModule],
+  imports: [
+    FormsModule,
+    IonBackButton,
+    IonButton,
+    IonButtons,
+    IonContent,
+    IonFooter,
+    IonHeader,
+    IonInput,
+    IonItem,
+    IonLabel,
+    IonList,
+    IonSegment,
+    IonSegmentButton,
+    IonTitle,
+    IonToolbar,
+  ],
   templateUrl: 'category-form.page.html',
 })
 export class CategoryFormPage implements OnInit {

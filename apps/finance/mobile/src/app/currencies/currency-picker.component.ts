@@ -1,12 +1,38 @@
 import { Component, computed, input, model, signal, viewChild } from '@angular/core';
-import { IonSearchbar, IonicModule } from '@ionic/angular/lazy';
+import {
+  IonButton,
+  IonButtons,
+  IonContent,
+  IonHeader,
+  IonIcon,
+  IonItem,
+  IonLabel,
+  IonList,
+  IonModal,
+  IonSearchbar,
+  IonTitle,
+  IonToolbar,
+} from '@ionic/angular';
 
 import { currencyLabel, searchCurrencies } from './currency';
 
 /** Form row that shows a currency and opens a searchable list to choose another one. */
 @Component({
   selector: 'app-currency-picker',
-  imports: [IonicModule],
+  imports: [
+    IonButton,
+    IonButtons,
+    IonContent,
+    IonHeader,
+    IonIcon,
+    IonItem,
+    IonLabel,
+    IonList,
+    IonModal,
+    IonSearchbar,
+    IonTitle,
+    IonToolbar,
+  ],
   templateUrl: 'currency-picker.component.html',
   styleUrl: 'currency-picker.component.scss',
 })

@@ -1,12 +1,11 @@
-import { platformBrowserDynamic } from '@angular/platform-browser-dynamic';
+import { bootstrapApplication } from '@angular/platform-browser';
 
-import { AppModule } from './app/app.module';
+import { AppComponent } from './app/app.component';
+import { appConfig } from './app/app.config';
 
 const START_ERROR = 'Finance could not start because its data could not be opened.';
 
-platformBrowserDynamic()
-  .bootstrapModule(AppModule)
-  .catch((error) => {
-    console.error(error);
-    document.body.textContent = START_ERROR;
-  });
+bootstrapApplication(AppComponent, appConfig).catch((error) => {
+  console.error(error);
+  document.body.textContent = START_ERROR;
+});

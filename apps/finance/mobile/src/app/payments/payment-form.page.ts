@@ -1,6 +1,24 @@
 import { Component, OnInit, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { IonicModule, NavController } from '@ionic/angular/lazy';
+import {
+  IonBackButton,
+  IonButton,
+  IonButtons,
+  IonContent,
+  IonFooter,
+  IonHeader,
+  IonInput,
+  IonItem,
+  IonList,
+  IonSegment,
+  IonSegmentButton,
+  IonSelect,
+  IonSelectOption,
+  IonTitle,
+  IonToggle,
+  IonToolbar,
+  NavController,
+} from '@ionic/angular';
 
 import { ConfirmService } from '../shared/confirm.service';
 import { today } from '../shared/dates';
@@ -16,7 +34,25 @@ const DEFAULT_REMIND_DAYS_BEFORE = 3;
 /** Form to create, edit or delete a payment. */
 @Component({
   selector: 'app-payment-form',
-  imports: [FormsModule, IonicModule],
+  imports: [
+    FormsModule,
+    IonBackButton,
+    IonButton,
+    IonButtons,
+    IonContent,
+    IonFooter,
+    IonHeader,
+    IonInput,
+    IonItem,
+    IonList,
+    IonSegment,
+    IonSegmentButton,
+    IonSelect,
+    IonSelectOption,
+    IonTitle,
+    IonToggle,
+    IonToolbar,
+  ],
   templateUrl: 'payment-form.page.html',
 })
 export class PaymentFormPage implements OnInit {

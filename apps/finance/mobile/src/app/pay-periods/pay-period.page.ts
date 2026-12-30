@@ -1,6 +1,20 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { IonicModule, ViewWillEnter } from '@ionic/angular/lazy';
+import {
+  IonBackButton,
+  IonButton,
+  IonButtons,
+  IonContent,
+  IonFooter,
+  IonHeader,
+  IonItem,
+  IonLabel,
+  IonList,
+  IonRouterLink,
+  IonTitle,
+  IonToolbar,
+  ViewWillEnter,
+} from '@ionic/angular';
 
 import { budgetTitle } from '../budgets/budget';
 import { formatDateRange } from '../shared/dates';
@@ -12,7 +26,22 @@ import { PayPeriodRepository } from './pay-period.repository';
 /** Money of a pay period, the expenses planned in it and what is left. */
 @Component({
   selector: 'app-pay-period',
-  imports: [IonicModule, MoneyPipe, RouterLink],
+  imports: [
+    IonBackButton,
+    IonButton,
+    IonButtons,
+    IonContent,
+    IonFooter,
+    IonHeader,
+    IonItem,
+    IonLabel,
+    IonList,
+    IonRouterLink,
+    IonTitle,
+    IonToolbar,
+    MoneyPipe,
+    RouterLink,
+  ],
   templateUrl: 'pay-period.page.html',
 })
 export class PayPeriodPage implements ViewWillEnter {

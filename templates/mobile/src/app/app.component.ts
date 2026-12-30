@@ -1,11 +1,10 @@
 import { Component } from '@angular/core';
+import { IonApp, IonRouterOutlet } from '@ionic/angular';
 
+/** Root of the app. */
 @Component({
   selector: 'app-root',
+  imports: [IonApp, IonRouterOutlet],
   templateUrl: 'app.component.html',
-  styleUrls: ['app.component.scss'],
-  standalone: false,
 })
-export class AppComponent {
-  constructor() {}
-}
+export class AppComponent {}
