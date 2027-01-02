@@ -1,0 +1,50 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button [defaultHref]="'/accounts/' + id()"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Adjust balance</ion-title>
+  </ion-toolbar>
+</ion-header>
+<ion-content>
+  @if (account(); as account) {
+    <div class="figure">
+      <p>{{ account.name }}: {{ isDebt() ? 'owed' : 'balance' }} in the app</p>
+      <strong>{{ applySign(account.balance) | money: account.currency }}</strong>
+    </div>
+    <form id="adjust-balance-form" (ngSubmit)="save(account)">
+      <ion-list class="group">
+        <ion-item>
+          <ion-input
+            name="balance"
+            type="number"
+            step="any"
+            [label]="isDebt() ? 'What you really owe' : 'What you really have'"
+            labelPlacement="stacked"
+            [value]="balanceText()"
+            (ionInput)="balanceText.set($event.detail.value ?? '')"
+          ></ion-input>
+        </ion-item>
+      </ion-list>
+      <div role="status">
+        @if (adjustment(); as adjustment) {
+          <p class="form-note">
+            {{ adjustment.type === 'income' ? 'An income' : 'An expense' }} of
+            {{ adjustment.amount | money: account.currency }} is added today, as a balance
+            adjustment.
+          </p>
+        }
+      </div>
+      @if (error()) {
+        <p class="form-error" role="alert">{{ error() }}</p>
+      }
+    </form>
+  }
+</ion-content>
+<ion-footer>
+  <ion-toolbar>
+    <ion-button type="submit" form="adjust-balance-form" expand="block" [disabled]="saving()">
+      Adjust
+    </ion-button>
+  </ion-toolbar>
+</ion-footer>

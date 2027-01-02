@@ -12,6 +12,7 @@ See the [roadmap](./ROADMAP.md) for what is done and what is left.
 ## What it does
 
 - **Accounts**, each with a type, one currency and an opening balance. Credit cards and debts show what is owed; they are paid with expenses. A credit card can have a limit, to see the credit available, and a closing day. Amounts in different currencies are never added up and there are no exchange rates.
+- **Balance adjustments**: enter what an account really has, or what is really owed, and the difference is recorded, for what was forgotten.
 - **Transactions**: expenses, income and transfers between accounts with money. An expense can pay a credit card or a debt. A transfer between currencies stores both amounts.
 - **Categories** for expenses and income.
 - **Recurring transactions**, every week, month or year. They can be edited and stopped without changing the transactions already created.
@@ -51,6 +52,7 @@ Rules:
 - **Older transfers to debts** are kept and still reduce the debt, and older recurring ones still create transfers. When one is edited, it must become an expense.
 - **Available credit** is the limit minus what is owed. A closing day that a month does not have is its last day.
 - **Balances** are calculated from the transactions, never stored.
+- **A balance adjustment** is an expense or an income of the day it is made, for the difference with the real balance, so it counts in the summary. It has no budget. Its two categories, one of each type, have fixed ids and are created with the first adjustment that needs them: `5b0f4b0e-0c0a-4d53-9a35-3f1d5a1c0009` for expenses and `5b0f4b0e-0c0a-4d53-9a35-3f1d5a1c000a` for income.
 - **Occurrences** of a recurring transaction are created when the app starts or returns to the foreground, including the missed ones. Their ids are derived from the rule and the occurrence number, so two devices do not duplicate them. A monthly rule that starts on the 31st uses the last day of shorter months.
 - **Editing a recurring transaction** changes only the next occurrences. If its frequency or next date changes, it is replaced by one with a new id, so that its occurrences do not get the ids of the ones already created.
 - **A repeated budget** covers the same days of each month. Ending on the last day of a month means until the end of every month.

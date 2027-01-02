@@ -41,6 +41,10 @@ export const routes: Routes = [
   { path: 'transactions/:id', loadComponent: transactionForm },
   { path: 'accounts/new', loadComponent: accountForm },
   { path: 'accounts/:id', loadComponent: accountForm },
+  {
+    path: 'accounts/:id/adjust',
+    loadComponent: () => import('./accounts/adjust-balance.page').then((m) => m.AdjustBalancePage),
+  },
   { path: 'budgets/new', loadComponent: budgetForm },
   { path: 'budgets/:id', loadComponent: budgetForm },
   { path: 'pay-periods/new', loadComponent: payPeriodForm },

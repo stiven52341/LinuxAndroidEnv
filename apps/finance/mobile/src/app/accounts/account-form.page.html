@@ -81,6 +81,11 @@
       <p class="form-error" role="alert">{{ error() }}</p>
     }
   </form>
+  @if (id(); as id) {
+    <ion-button expand="block" fill="clear" [routerLink]="['/accounts', id, 'adjust']">
+      Adjust balance
+    </ion-button>
+  }
   @if (inUse()) {
     <p class="form-note">
       This account has transactions, so its currency cannot change and it cannot be deleted.

@@ -12,6 +12,7 @@ What is done and what is left in the Finance app. The plan of the whole project 
 - [x] Account types: cash, checking, savings, investment, credit card, loan or debt, and other.
 - [x] Credit cards: optional limit, available credit and next closing date.
 - [x] What you have separated from what you owe, with the net worth per currency.
+- [x] Balance adjustments, to match the real balance of an account when something was not recorded.
 - [x] Full currency list with the decimals of ISO 4217, and search by name or code.
 
 ### Transactions

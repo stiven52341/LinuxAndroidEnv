@@ -1,5 +1,6 @@
 import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import {
   IonBackButton,
   IonButton,
@@ -10,6 +11,7 @@ import {
   IonInput,
   IonItem,
   IonList,
+  IonRouterLink,
   IonSelect,
   IonSelectOption,
   IonTitle,
@@ -43,10 +45,12 @@ const LIST_URL = '/tabs/accounts';
     IonInput,
     IonItem,
     IonList,
+    IonRouterLink,
     IonSelect,
     IonSelectOption,
     IonTitle,
     IonToolbar,
+    RouterLink,
   ],
   templateUrl: 'account-form.page.html',
 })
