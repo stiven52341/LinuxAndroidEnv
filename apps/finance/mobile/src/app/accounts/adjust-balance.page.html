@@ -7,12 +7,13 @@
   </ion-toolbar>
 </ion-header>
 <ion-content>
-  @if (account(); as account) {
-    <div class="figure">
-      <p>{{ account.name }}: {{ isDebt() ? 'owed' : 'balance' }} in the app</p>
-      <strong>{{ applySign(account.balance) | money: account.currency }}</strong>
-    </div>
-    <form id="adjust-balance-form" (ngSubmit)="save(account)">
+  <!-- Always present: the button looks for its form only once, before the account is loaded. -->
+  <form id="adjust-balance-form" (ngSubmit)="save()">
+    @if (account(); as account) {
+      <div class="figure">
+        <p>{{ account.name }}: {{ isDebt() ? 'owed' : 'balance' }} in the app</p>
+        <strong>{{ applySign(account.balance) | money: account.currency }}</strong>
+      </div>
       <ion-list class="group">
         <ion-item>
           <ion-input
@@ -38,8 +39,8 @@
       @if (error()) {
         <p class="form-error" role="alert">{{ error() }}</p>
       }
-    </form>
-  }
+    }
+  </form>
 </ion-content>
 <ion-footer>
   <ion-toolbar>

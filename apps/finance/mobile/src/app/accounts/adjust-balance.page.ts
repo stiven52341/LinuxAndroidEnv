@@ -79,8 +79,9 @@ export class AdjustBalancePage implements OnInit {
     return this.isDebt() ? negateAmount(amount) : amount;
   }
 
-  protected async save(account: AccountWithBalance): Promise<void> {
-    if (this.saving()) {
+  protected async save(): Promise<void> {
+    const account = this.account();
+    if (!account || this.saving()) {
       return;
     }
     this.error.set('');

@@ -13,11 +13,10 @@ import { ADJUSTMENT_CATEGORIES } from './balance-adjustment';
 
 /** Gives the tests access to what the template uses. */
 interface Page {
-  account(): Account;
   balanceText: { set(value: string): void };
   adjustment(): { type: string; amount: number } | null;
   error(): string;
-  save(account: Account): Promise<void>;
+  save(): Promise<void>;
 }
 
 describe('AdjustBalancePage', () => {
@@ -29,7 +28,7 @@ describe('AdjustBalancePage', () => {
     await provideMemoryDatabase();
     TestBed.configureTestingModule({
       providers: [{ provide: NavController, useValue: navigation }],
-    }).overrideTemplate(AdjustBalancePage, '');
+    });
     accounts = TestBed.inject(AccountRepository);
     await accounts.save(WALLET);
     await accounts.save(CARD);
@@ -41,13 +40,23 @@ describe('AdjustBalancePage', () => {
     await fixture.componentInstance.ngOnInit();
     const page = fixture.componentInstance as unknown as Page;
     page.balanceText.set(balance);
-    await page.save(page.account());
+    await page.save();
     return page;
   }
 
   async function balanceOf({ id }: Account): Promise<number | undefined> {
     return (await accounts.list()).find((account) => account.id === id)?.balance;
   }
+
+  it('has the form from the start, because the button looks for it only once', () => {
+    const fixture = TestBed.createComponent(AdjustBalancePage);
+    fixture.componentRef.setInput('id', WALLET.id);
+    fixture.detectChanges();
+
+    const { nativeElement } = fixture;
+    const formId = nativeElement.querySelector('ion-button[type=submit]').getAttribute('form');
+    expect(nativeElement.querySelector('form')?.id).toBe(formId);
+  });
 
   it.each([
     ['85', 8500, 'expense', 1500],
