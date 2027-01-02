@@ -27,6 +27,8 @@ The APK is a debug build signed with the local debug key. Uninstalling the app d
 
 Payment reminders use `@capacitor/local-notifications` (MIT): Android shows them without a server or Google services. They are not exact alarms, so that the app does not need that permission. The plugin asks for JDK 21, and `android/build.gradle` makes it use the JDK of the build.
 
+The reminder to add expenses is a small plugin of this app, `ExpenseReminderPlugin.java`, because the other one cannot repeat it only during some hours, and its repeated notifications make no sound while the previous one is still there. Each reminder schedules the next one with an alarm that is not exact, so it can be some minutes late. `ReminderHours.java` calculates the times; its tests run in `pnpm run android:build`. The settings are in the preferences of the app, not in the database, because they are needed while it is closed. Some phones stop the reminders to save battery: if that happens, allow the app to use the battery without restrictions.
+
 The shortcuts of the app icon are in `res/xml/shortcuts.xml`, and `app-shortcuts.service.ts` has the page that each one opens. Change both together.
 
 Backups are saved with the file picker of Android through `BackupFilePlugin.java`, a small plugin of this app, so it needs no storage permission and no dependency. They are restored with a normal file input.

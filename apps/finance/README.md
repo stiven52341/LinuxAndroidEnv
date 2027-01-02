@@ -18,6 +18,7 @@ See the [roadmap](./ROADMAP.md) for what is done and what is left.
 - **Budgets**: a limit for the expenses assigned to it, with a category and currency, for any days, such as each half of the month, that can repeat every month, with an alert when a new expense exceeds it.
 - **Pay periods**: the money available for some days, such as each half-month pay, and what is left after the expenses planned with budgets.
 - **Payment dates**: what to pay on a day, such as the rent, or on any of several days, such as a credit card, once or every month, with reminders on the phone.
+- **Expense reminder**: a notification every 15 minutes, during the hours that the user chooses, to add what was spent.
 - **Summary**: income, expenses, and expenses by category, of each half of the month, a month or any dates.
 - **Backup**: save all the data in a file and restore it, also from the first page of a new phone.
 
@@ -61,6 +62,7 @@ Rules:
 - **Days to pay** keep their number every month, or use the last day of shorter months. Unlike a budget, ending on April 30 does not become May 31: a reminder one day early is safe, and one day late is not.
 - **A paid payment** is identified by the month of its last day, so it stays paid if its days change. Marking it as paid records its transaction in the same step, starting with the values of the last time except the budget; it can also be marked without one, for payments that are already recorded. Undoing it deletes that transaction, but deleting the transaction keeps the payment as paid. Only the last missed time of each payment is shown as overdue.
 - **Reminders** are scheduled on the device around 9:00 for the next 12 months, and again when the app opens or a payment changes. They show the name of the payment, never an amount, because they can appear on the lock screen.
+- **The expense reminder** is a setting of each device, off at first, so it is not in the data model nor in the backups.
 - Accounts and categories in use cannot be deleted, and the currency of an account in use cannot change.
 
 ## Backup file

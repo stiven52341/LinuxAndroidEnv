@@ -1,0 +1,61 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/more"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Expense reminder</ion-title>
+  </ion-toolbar>
+</ion-header>
+<ion-content>
+  <form id="expense-reminder-form" (ngSubmit)="save()">
+    <ion-list class="group">
+      <ion-item>
+        <ion-toggle name="enabled" [(ngModel)]="enabled">Remind me every 15 minutes</ion-toggle>
+      </ion-item>
+      @if (enabled()) {
+        <ion-item>
+          <ion-input
+            name="start"
+            type="time"
+            label="From"
+            labelPlacement="stacked"
+            [(ngModel)]="start"
+          ></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-input
+            name="end"
+            type="time"
+            label="Until"
+            labelPlacement="stacked"
+            [(ngModel)]="end"
+          ></ion-input>
+        </ion-item>
+      }
+    </ion-list>
+    <p class="form-note">
+      Tap the notification to add an expense. It can arrive some minutes late, because the phone
+      saves battery.
+    </p>
+    @if (blocked()) {
+      <ion-list class="group" role="alert">
+        <ion-item>
+          <ion-icon slot="start" name="notifications-off" color="danger" aria-hidden="true">
+          </ion-icon>
+          <ion-label class="ion-text-wrap">
+            <h2>Notifications are off</h2>
+            <p>Allow the notifications of Finance in the settings of the phone.</p>
+          </ion-label>
+        </ion-item>
+      </ion-list>
+    }
+    @if (error()) {
+      <p class="form-error" role="alert">{{ error() }}</p>
+    }
+  </form>
+</ion-content>
+<ion-footer>
+  <ion-toolbar>
+    <ion-button type="submit" form="expense-reminder-form" expand="block">Save</ion-button>
+  </ion-toolbar>
+</ion-footer>

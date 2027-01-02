@@ -42,6 +42,10 @@ What is done and what is left in the Finance app. The plan of the whole project 
 
 - [x] Shortcuts when the app icon is long pressed: add an expense, mark a payment as paid, add a transfer and add income.
 
+### Expense reminder
+
+- [x] Notification every 15 minutes, during the hours chosen, that opens a new expense when tapped.
+
 ### Backup
 
 - [x] Save all the data in a file, where the user chooses, and restore it, also from the first page while there are no accounts. The file is not encrypted.

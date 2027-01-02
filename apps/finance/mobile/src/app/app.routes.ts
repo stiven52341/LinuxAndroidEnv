@@ -62,6 +62,11 @@ export const routes: Routes = [
   { path: 'categories/new', loadComponent: categoryForm },
   { path: 'categories/:id', loadComponent: categoryForm },
   {
+    path: 'expense-reminder',
+    loadComponent: () =>
+      import('./expense-reminder/expense-reminder.page').then((m) => m.ExpenseReminderPage),
+  },
+  {
     path: 'backup',
     loadComponent: () => import('./backup/backup.page').then((m) => m.BackupPage),
   },

@@ -14,4 +14,8 @@
     <string name="shortcut_transfer_long">Add transfer</string>
     <string name="shortcut_income">Income</string>
     <string name="shortcut_income_long">Add income</string>
+
+    <string name="expense_reminder_channel">Expense reminders</string>
+    <string name="expense_reminder_title">Did you spend anything?</string>
+    <string name="expense_reminder_text">Tap to add the expense</string>
 </resources>

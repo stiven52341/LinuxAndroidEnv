@@ -6,6 +6,7 @@ All notable changes to this project are documented here, following [Keep a Chang
 
 ### Added
 
+- Finance: optional reminder to add expenses, every 15 minutes during the hours chosen.
 - Finance: a backup can be restored from the first page of a new installation.
 - Fitness: the distance and pace of runs and walks are measured with the GPS.
 - Fitness: backup of all the data in a file, and its restoration.
